@@ -171,6 +171,36 @@ export default function App() {
     }));
   };
 
+  const updatePageFontSize = (
+    pageId: string,
+    field: TextFrameDef['field'],
+    fontSizePt: number
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        p.id === pageId
+          ? {
+              ...p,
+              fontSizeOverrides: {
+                ...(p.fontSizeOverrides ?? {}),
+                [field]: fontSizePt,
+              },
+            }
+          : p
+      ),
+    }));
+  };
+
+  const resetPageFontSizes = (pageId: string) => {
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        p.id === pageId ? { ...p, fontSizeOverrides: undefined } : p
+      ),
+    }));
+  };
+
   const changePageTemplate = (pageId: string, templateId: PageTemplateId) => {
     setState((prev) => {
       const target = prev.pages.find((p) => p.id === pageId);
@@ -900,6 +930,71 @@ export default function App() {
                     <p className="text-[11px] leading-relaxed text-[#71717A]">
                       切换版式会保留本页已上传的图片编号、裁切参数及文字内容。
                     </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Per-block font size fine-tuning (syncs to preview, PDF, HTML, JPG & JSX) */}
+              {selectedPage && selectedPageGeometry && selectedPageGeometry.textFrames.length > 0 && (
+                <div className="border-b border-[#E2E2DE] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-semibold text-[#18181B]">文字字号 (pt)</h2>
+                    {selectedPage.fontSizeOverrides &&
+                      Object.keys(selectedPage.fontSizeOverrides).length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => resetPageFontSizes(selectedPage.id)}
+                          className="text-[11px] text-[#71717A] hover:text-[#18181B]"
+                        >
+                          恢复默认
+                        </button>
+                      )}
+                  </div>
+                  <div className="space-y-2.5">
+                    {selectedPageGeometry.textFrames
+                      .filter((tf) => tf.field === 'body' || tf.field === 'secondary' || tf.field === 'title' || tf.field === 'toc')
+                      .map((tf) => {
+                        const fieldLabel =
+                          tf.field === 'body'
+                            ? selectedPage.templateId === 'editorial-opener-right'
+                              ? '中文正文'
+                              : '正文'
+                            : tf.field === 'secondary'
+                              ? selectedPage.templateId === 'editorial-opener-right'
+                                ? '英文正文'
+                                : '副文'
+                              : tf.field === 'toc'
+                                ? '目录'
+                                : '标题';
+                        const min = tf.field === 'title' ? 10 : 6;
+                        const max = tf.field === 'title' ? 42 : 24;
+                        return (
+                          <div key={tf.id} className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-[#52525B]">{fieldLabel}</span>
+                              <span className="font-mono text-[#18181B] tabular-nums">
+                                {tf.fontSizePt.toFixed(1)} pt
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              min={min}
+                              max={max}
+                              step={0.2}
+                              value={tf.fontSizePt}
+                              onChange={(e) =>
+                                updatePageFontSize(
+                                  selectedPage.id,
+                                  tf.field,
+                                  parseFloat(e.target.value)
+                                )
+                              }
+                              className="w-full accent-[#1D4ED8]"
+                              aria-label={`${fieldLabel}字号`}
+                            />
+                          </div>
+                        );
+                      })}
                   </div>
                 </div>
               )}

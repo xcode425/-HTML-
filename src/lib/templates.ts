@@ -81,6 +81,21 @@ function pickSlot(page: PortfolioPage, index: number): { id: string; role: strin
  * Used identically by HTML preview, @media print PDF, and Adobe InDesign JSX export.
  */
 export function resolvePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
+  const base = resolveBasePageGeometry(page);
+  const overrides = page.fontSizeOverrides;
+  if (!overrides || Object.keys(overrides).length === 0) return base;
+  return {
+    ...base,
+    textFrames: base.textFrames.map((tf) => {
+      const nextSize = overrides[tf.field];
+      return typeof nextSize === 'number' && nextSize > 0
+        ? { ...tf, fontSizePt: nextSize }
+        : tf;
+    }),
+  };
+}
+
+function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
   const t = page.templateId;
 
   if (t === 'editorial-opener-left') {
@@ -217,7 +232,7 @@ export function resolvePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           field: 'title',
           hint: '章节中文标题',
           x: 12,
-          y: 27.6,
+          y: 27.8,
           w: 58,
           h: 8,
           fontSizePt: 19,
@@ -236,13 +251,13 @@ export function resolvePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           x: 74,
           y: 27,
           w: 124,
-          h: 88,
-          fontSizePt: 8.2,
+          h: 90,
+          fontSizePt: 9.6,
           fontWeight: 400,
           lineHeight: 1.68,
           align: 'left',
           color: '#27272A',
-          paragraphGapMm: 1.6,
+          paragraphGapMm: 2.0,
         },
         {
           id: `${page.id}-secondary`,
@@ -251,14 +266,14 @@ export function resolvePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           x: 12,
           y: 122,
           w: 186,
-          h: 162,
-          fontSizePt: 12.6,
+          h: 164,
+          fontSizePt: 14.6,
           fontWeight: 400,
           lineHeight: 1.36,
           align: 'left',
           color: '#27272A',
           letterSpacing: '-0.005em',
-          paragraphGapMm: 2.6,
+          paragraphGapMm: 3.0,
         },
       ],
       imageSlots: [],

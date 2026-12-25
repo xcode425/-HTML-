@@ -88,6 +88,8 @@ export interface PortfolioPage {
   content: PageContent;
   /** User captions keyed by slot ID */
   slotCaptions: Record<string, string>;
+  /** Optional user-adjusted font size overrides in pt keyed by logical text field */
+  fontSizeOverrides?: Partial<Record<TextFieldKey, number>>;
 }
 
 export interface PortfolioChapter {
