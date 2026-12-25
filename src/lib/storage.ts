@@ -266,10 +266,192 @@ export function loadPortfolioState(): PortfolioDocumentState {
       });
     }
 
+    if (parsedVersion < 15) {
+      const hasFoldL = pages.some((p) => p.id === 'p-02-fold-l');
+      const hasFoldR = pages.some((p) => p.id === 'p-02-fold-r');
+      const seedFoldL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-fold-l');
+      const seedFoldR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-fold-r');
+      const toInsert = [
+        !hasFoldL ? seedFoldL : null,
+        !hasFoldR ? seedFoldR : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-02-story-r', 'p-02-case-r'],
+          'ch-02'
+        );
+      }
+      pages = pages.map((page) => {
+        if (page.id === 'p-02-poster-l') {
+          return {
+            ...page,
+            code: page.code === '018' ? '020' : page.code,
+            label: page.label === '视觉专题 · 018 左页' ? '视觉专题 · 020 左页' : page.label,
+            content: {
+              ...page.content,
+              runningLeft:
+                page.content.runningLeft === '018' ? '020' : page.content.runningLeft,
+            },
+          };
+        }
+        if (page.id === 'p-02-poster-r') {
+          return {
+            ...page,
+            code: page.code === '019' ? '021' : page.code,
+            label: page.label === '视觉专题 · 019 右页' ? '视觉专题 · 021 右页' : page.label,
+            content: {
+              ...page.content,
+              runningLeft:
+                page.content.runningLeft === '019' ? '021' : page.content.runningLeft,
+            },
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 16) {
+      pages = pages.map((page) => {
+        if (
+          (page.id === 'p-02-fold-l' || page.id === 'p-02-fold-r') &&
+          (page.templateId === 'editorial-foldout-left' ||
+            page.templateId === 'editorial-foldout-right')
+        ) {
+          const kept = page.slotIds.includes('02-30')
+            ? '02-30'
+            : page.slotIds[0] || '02-30';
+          return {
+            ...page,
+            slotIds: [kept],
+            slotRoles: ['跨页整图（合并 018–019）'],
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 17) {
+      const hasShowL = pages.some((p) => p.id === 'p-02-show-l');
+      const hasShowR = pages.some((p) => p.id === 'p-02-show-r');
+      const seedShowL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-show-l');
+      const seedShowR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-show-r');
+      const toInsert = [
+        !hasShowL ? seedShowL : null,
+        !hasShowR ? seedShowR : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-02-poster-r', 'p-02-fold-r', 'p-02-story-r'],
+          'ch-02'
+        );
+      }
+    }
+
+    if (parsedVersion < 18) {
+      pages = pages.map((page) => {
+        if (
+          page.id === 'p-02-show-l' &&
+          page.templateId === 'editorial-showcase-left' &&
+          page.slotIds.includes('02-33')
+        ) {
+          const removeIdx = page.slotIds.indexOf('02-33');
+          return {
+            ...page,
+            slotIds: page.slotIds.filter((_, idx) => idx !== removeIdx),
+            slotRoles: page.slotRoles.filter((_, idx) => idx !== removeIdx),
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 19) {
+      const hasDialL = pages.some((p) => p.id === 'p-02-dial-l');
+      const hasDialR = pages.some((p) => p.id === 'p-02-dial-r');
+      const seedDialL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-dial-l');
+      const seedDialR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-dial-r');
+      const toInsert = [
+        !hasDialL ? seedDialL : null,
+        !hasDialR ? seedDialR : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-02-show-r', 'p-02-poster-r', 'p-02-fold-r'],
+          'ch-02'
+        );
+      }
+    }
+
+    if (parsedVersion < 20) {
+      const seedCaseL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-case-l');
+      pages = pages.map((page) => {
+        if (page.id === 'p-02-case-l' && page.templateId === 'editorial-case-left') {
+          const keptBleed = page.slotIds.includes('02-18')
+            ? '02-18'
+            : page.slotIds[page.slotIds.length - 1] || '02-18';
+          const prevMeta = page.content?.meta ?? '';
+          const hasLegacyMeta =
+            !prevMeta.trim() ||
+            prevMeta.includes('Design Studios') ||
+            prevMeta.includes('设计单位 11');
+          return {
+            ...page,
+            slotIds: [keptBleed],
+            slotRoles: ['跨页主视觉（合并 014–015）'],
+            content: {
+              ...page.content,
+              title: '',
+              body: '',
+              toc: '',
+              meta: hasLegacyMeta ? seedCaseL?.content.meta ?? '' : prevMeta,
+            },
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 21) {
+      const seedCaseL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-case-l');
+      pages = pages.map((page) => {
+        if (page.id === 'p-02-case-l' && page.templateId === 'editorial-case-left') {
+          const prevMeta = (page.content?.meta ?? '').trim();
+          if (!prevMeta) {
+            return {
+              ...page,
+              content: { ...page.content, meta: seedCaseL?.content.meta ?? '' },
+            };
+          }
+          if (!prevMeta.includes('No. 01')) {
+            const lines = prevMeta
+              .split(/\n+/)
+              .map((l) => l.trim())
+              .filter(Boolean);
+            if (lines.length > 0 && lines.length <= 25) {
+              const formatted = lines
+                .map((name, idx) => `No. ${String(idx + 1).padStart(2, '0')}\n${name}`)
+                .join('\n\n');
+              return {
+                ...page,
+                content: { ...page.content, meta: formatted },
+              };
+            }
+          }
+        }
+        return page;
+      });
+    }
+
     pages = normalizePagesByChapter(parsed.chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 14),
+      version: Math.max(parsedVersion, 21),
       chapters: parsed.chapters,
       pages,
       crops: parsed.crops ?? {},

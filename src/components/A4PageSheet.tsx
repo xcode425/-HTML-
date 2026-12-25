@@ -374,10 +374,21 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                   }`}
                   style={
                     isSpanRight && slot.spreadSpan
-                      ? {
-                          left: `${slot.spreadSpan.totalW / 2 - slot.spreadSpan.sliceX}mm`,
-                          width: '72mm',
-                        }
+                      ? (() => {
+                          const badgeW = Math.min(72, Math.max(46, slot.w - 4));
+                          const halfBadgeW = badgeW / 2;
+                          const clampedLeft = Math.max(
+                            halfBadgeW,
+                            Math.min(
+                              slot.w - halfBadgeW,
+                              slot.spreadSpan.totalW / 2 - slot.spreadSpan.sliceX
+                            )
+                          );
+                          return {
+                            left: `${clampedLeft}mm`,
+                            width: `${badgeW}mm`,
+                          };
+                        })()
                       : undefined
                   }
                 >

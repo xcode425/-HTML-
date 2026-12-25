@@ -428,22 +428,29 @@ export default function App() {
         templateId === 'editorial-feature-right' ||
         templateId === 'editorial-manifesto-left' ||
         templateId === 'editorial-qa-left' ||
-        templateId === 'editorial-qa-right'
+        templateId === 'editorial-qa-right' ||
+        templateId === 'editorial-dialogue-right'
           ? 0
           : templateId === 'editorial-feature-left' ||
+              templateId === 'editorial-case-left' ||
               templateId === 'editorial-case-right' ||
               templateId === 'editorial-story-left' ||
-              templateId === 'editorial-profile-right'
+              templateId === 'editorial-profile-right' ||
+              templateId === 'editorial-foldout-left' ||
+              templateId === 'editorial-foldout-right' ||
+              templateId === 'editorial-dialogue-left'
             ? 1
-            : templateId === 'editorial-case-left' ||
-                templateId === 'editorial-poster-left' ||
+            : templateId === 'editorial-poster-left' ||
                 templateId === 'bio-profile'
               ? 2
               : templateId === 'gallery-quad' || templateId === 'editorial-poster-right'
                 ? 4
-                : templateId === 'toc-index'
-                  ? 1
-                  : 3;
+                : templateId === 'editorial-showcase-left' ||
+                    templateId === 'editorial-showcase-right'
+                  ? 7
+                  : templateId === 'toc-index'
+                    ? 1
+                    : 3;
 
       const nextSlotIds = [...target.slotIds];
       const nextSlotRoles = [...target.slotRoles];
