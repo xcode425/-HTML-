@@ -1,0 +1,1199 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FileCode2,
+  ImageDown,
+  Plus,
+  Printer,
+  RotateCcw,
+  Trash2,
+  Upload,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import {
+  ActiveTab,
+  CropState,
+  PageTemplateId,
+  PortfolioDocumentState,
+  PortfolioPage,
+  StudioSettings,
+  TextFrameDef,
+} from './types/portfolio';
+import { INITIAL_PORTFOLIO_STATE } from './data/initialPortfolio';
+import {
+  clampOffsetsForCrop,
+  LAYOUT_TEMPLATES,
+  resolvePageGeometry,
+} from './lib/templates';
+import {
+  clearAllSlotImages,
+  deleteSlotImage,
+  loadAllSlotImages,
+  readFileAsDataUrl,
+  saveSlotImage,
+} from './lib/imageStore';
+import {
+  downloadTextFile,
+  getNextSlotId,
+  loadPortfolioState,
+  matchFilenameToSlotId,
+  savePortfolioState,
+} from './lib/storage';
+import { A4PageSheet } from './components/A4PageSheet';
+import { AssetsManagerView } from './components/AssetsManagerView';
+import { CropInspectorView } from './components/CropInspectorView';
+import { JsxExportView } from './components/JsxExportView';
+import { generateStandaloneHtml } from './lib/htmlExporter';
+import { downloadBlob, renderPageToJpgBlob, sanitizeFilename } from './lib/jpgExporter';
+
+export default function App() {
+  const [state, setState] = useState<PortfolioDocumentState>(() => loadPortfolioState());
+  const [images, setImages] = useState<Record<string, string>>({});
+  const [activeTab, setActiveTab] = useState<ActiveTab>('preview');
+  const [selectedPageId, setSelectedPageId] = useState<string | null>(() => {
+    const selectedIds = new Set(state.chapters.filter((c) => c.selected).map((c) => c.id));
+    return state.pages.find((p) => selectedIds.has(p.chapterId))?.id ?? state.pages[0]?.id ?? null;
+  });
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(() => {
+    const selectedIds = new Set(state.chapters.filter((c) => c.selected).map((c) => c.id));
+    const first = state.pages.find((p) => selectedIds.has(p.chapterId)) ?? state.pages[0];
+    return first?.slotIds[0] ?? null;
+  });
+  const [batchNotice, setBatchNotice] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [deletedPageUndo, setDeletedPageUndo] = useState<{
+    page: PortfolioPage;
+    index: number;
+  } | null>(null);
+
+  const inspectorFileRef = useRef<HTMLInputElement | null>(null);
+  const pageRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  // Load persisted uploaded images from IndexedDB on mount
+  useEffect(() => {
+    let active = true;
+    loadAllSlotImages()
+      .then((loaded) => {
+        if (active) setImages(loaded);
+      })
+      .catch(() => {
+        // Ignore IndexedDB unavailable error gracefully
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist structural state, editable text, chapter selection, and crop params in localStorage
+  useEffect(() => {
+    savePortfolioState(state);
+  }, [state]);
+
+  const chapterById = useMemo(
+    () => new Map(state.chapters.map((c) => [c.id, c])),
+    [state.chapters]
+  );
+
+  const visiblePages = useMemo(() => {
+    const selectedIds = new Set(state.chapters.filter((c) => c.selected).map((c) => c.id));
+    return state.pages.filter((p) => selectedIds.has(p.chapterId));
+  }, [state.chapters, state.pages]);
+
+  const selectedPage =
+    state.pages.find((p) => p.id === selectedPageId) ?? visiblePages[0] ?? null;
+
+  const selectedPageGeometry = useMemo(
+    () => (selectedPage ? resolvePageGeometry(selectedPage) : null),
+    [selectedPage]
+  );
+
+  const selectedSlotDef = useMemo(() => {
+    if (!selectedPageGeometry || !selectedSlotId) return null;
+    return selectedPageGeometry.imageSlots.find((s) => s.id === selectedSlotId) ?? null;
+  }, [selectedPageGeometry, selectedSlotId]);
+
+  const selectedCrop = selectedSlotId ? state.crops[selectedSlotId] : undefined;
+  const selectedSlotImage = selectedSlotId ? images[selectedSlotId] : undefined;
+
+  const allValidSlotIds = useMemo(
+    () => state.pages.flatMap((p) => p.slotIds),
+    [state.pages]
+  );
+
+  const updateSettings = (patch: Partial<StudioSettings>) => {
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, ...patch },
+    }));
+  };
+
+  const toggleChapter = (chapterId: string) => {
+    setState((prev) => ({
+      ...prev,
+      chapters: prev.chapters.map((c) =>
+        c.id === chapterId ? { ...c, selected: !c.selected } : c
+      ),
+    }));
+  };
+
+  const toggleAllChapters = (selected: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      chapters: prev.chapters.map((c) => ({ ...c, selected })),
+    }));
+  };
+
+  const updateChapterNote = (
+    chapterId: string,
+    field: 'referenceNote' | 'referencePages' | 'folderName',
+    value: string
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      chapters: prev.chapters.map((c) =>
+        c.id === chapterId ? { ...c, [field]: value } : c
+      ),
+    }));
+  };
+
+  const updatePageText = (pageId: string, field: TextFrameDef['field'], value: string) => {
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        p.id === pageId
+          ? {
+              ...p,
+              label: field === 'title' && value.trim() ? value.trim() : p.label,
+              content: { ...p.content, [field]: value },
+            }
+          : p
+      ),
+    }));
+  };
+
+  const changePageTemplate = (pageId: string, templateId: PageTemplateId) => {
+    setState((prev) => {
+      const target = prev.pages.find((p) => p.id === pageId);
+      if (!target) return prev;
+      const chapter = prev.chapters.find((c) => c.id === target.chapterId);
+      const chapterNumber = chapter?.number ?? '00';
+      const neededCount =
+        templateId === 'editorial-opener-left' || templateId === 'editorial-opener-right'
+          ? 0
+          : templateId === 'gallery-quad'
+            ? 4
+            : templateId === 'toc-index'
+              ? 1
+              : templateId === 'bio-profile'
+                ? 2
+                : 3;
+
+      const nextSlotIds = [...target.slotIds];
+      const nextSlotRoles = [...target.slotRoles];
+      const existingAll = prev.pages.flatMap((p) => p.slotIds);
+
+      while (nextSlotIds.length < neededCount) {
+        const nextId = getNextSlotId(chapterNumber, [...existingAll, ...nextSlotIds]);
+        nextSlotIds.push(nextId);
+        nextSlotRoles.push(`图版 ${nextSlotIds.length}`);
+      }
+
+      return {
+        ...prev,
+        pages: prev.pages.map((p) =>
+          p.id === pageId
+            ? {
+                ...p,
+                templateId,
+                slotIds: nextSlotIds,
+                slotRoles: nextSlotRoles,
+              }
+            : p
+        ),
+      };
+    });
+  };
+
+  const addPageToChapter = (chapterId: string) => {
+    setState((prev) => {
+      const chapter = prev.chapters.find((c) => c.id === chapterId);
+      if (!chapter) return prev;
+      const existingAll = prev.pages.flatMap((p) => p.slotIds);
+      const slotIds: string[] = [];
+      const tempIds = [...existingAll];
+      for (let i = 0; i < 3; i += 1) {
+        const id = getNextSlotId(chapter.number, tempIds);
+        slotIds.push(id);
+        tempIds.push(id);
+      }
+
+      const maxPageNum = prev.pages.reduce((max, p) => {
+        const n = parseInt(p.code.replace(/\D/g, ''), 10);
+        return Number.isNaN(n) ? max : Math.max(max, n);
+      }, 0);
+      const nextCode = `P${String(maxPageNum + 1).padStart(2, '0')}`;
+      const newPage: PortfolioPage = {
+        id: `p-${Date.now()}`,
+        chapterId,
+        code: nextCode,
+        label: '新建页面',
+        templateId: chapter.id === 'ch-05' ? 'gallery-quad' : 'hero-duo',
+        slotIds:
+          chapter.id === 'ch-05'
+            ? [...slotIds, getNextSlotId(chapter.number, tempIds)]
+            : slotIds,
+        slotRoles:
+          chapter.id === 'ch-05'
+            ? ['图版 1', '图版 2', '图版 3', '图版 4']
+            : ['主图', '附图 1', '附图 2'],
+        content: {
+          title: '',
+          meta: '',
+          body: '',
+          secondary: '',
+          toc: '',
+        },
+        slotCaptions: {},
+      };
+
+      const lastIndex = prev.pages
+        .map((p, idx) => (p.chapterId === chapterId ? idx : -1))
+        .reduce((a, b) => Math.max(a, b), -1);
+      const nextPages = [...prev.pages];
+      if (lastIndex >= 0) {
+        nextPages.splice(lastIndex + 1, 0, newPage);
+      } else {
+        nextPages.push(newPage);
+      }
+
+      setSelectedPageId(newPage.id);
+      setSelectedSlotId(newPage.slotIds[0]);
+
+      return {
+        ...prev,
+        chapters: prev.chapters.map((c) =>
+          c.id === chapterId ? { ...c, selected: true } : c
+        ),
+        pages: nextPages,
+      };
+    });
+  };
+
+  const deletePage = (pageId: string) => {
+    setState((prev) => {
+      const targetIndex = prev.pages.findIndex((p) => p.id === pageId);
+      if (targetIndex === -1) return prev;
+      const target = prev.pages[targetIndex];
+      const nextPages = prev.pages.filter((p) => p.id !== pageId);
+      setDeletedPageUndo({ page: target, index: targetIndex });
+      if (selectedPageId === pageId) {
+        const fallback = nextPages[targetIndex] ?? nextPages[targetIndex - 1] ?? nextPages[0] ?? null;
+        setSelectedPageId(fallback?.id ?? null);
+        setSelectedSlotId(fallback?.slotIds[0] ?? null);
+      }
+      return { ...prev, pages: nextPages };
+    });
+  };
+
+  const undoDeletePage = () => {
+    if (!deletedPageUndo) return;
+    const { page, index } = deletedPageUndo;
+    setState((prev) => {
+      if (prev.pages.some((p) => p.id === page.id)) return prev;
+      const nextPages = [...prev.pages];
+      nextPages.splice(Math.min(index, nextPages.length), 0, page);
+      return { ...prev, pages: nextPages };
+    });
+    setSelectedPageId(page.id);
+    setSelectedSlotId(page.slotIds[0] ?? null);
+    setDeletedPageUndo(null);
+  };
+
+  const uploadFileToSlot = async (slotId: string, file: File) => {
+    try {
+      const { dataUrl, naturalWidth, naturalHeight } = await readFileAsDataUrl(file);
+      await saveSlotImage(slotId, dataUrl);
+      setImages((prev) => ({ ...prev, [slotId]: dataUrl }));
+      setState((prev) => ({
+        ...prev,
+        crops: {
+          ...prev.crops,
+          [slotId]: {
+            scale: 1,
+            offsetX: 0,
+            offsetY: 0,
+            naturalWidth,
+            naturalHeight,
+            fileName: file.name,
+            mimeType: file.type || 'image/jpeg',
+            updatedAt: Date.now(),
+          },
+        },
+      }));
+      setBatchNotice(`已放置图片到编号 ${slotId}（${file.name}）。`);
+    } catch {
+      setBatchNotice(`读取 ${file.name} 失败，请检查图片格式。`);
+    }
+  };
+
+  const handleBatchUpload = async (fileList: FileList) => {
+    const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+    let matched = 0;
+    const unmatched: string[] = [];
+
+    for (const file of files) {
+      const slotId = matchFilenameToSlotId(file.name, allValidSlotIds);
+      if (slotId) {
+        await uploadFileToSlot(slotId, file);
+        matched += 1;
+      } else {
+        unmatched.push(file.name);
+      }
+    }
+
+    if (unmatched.length > 0) {
+      setBatchNotice(
+        `批量导入完成：成功匹配 ${matched} 张，未匹配 ${unmatched.length} 张（请确保文件名含编号如 02-01）：${unmatched.slice(0, 5).join('、')}`
+      );
+    } else {
+      setBatchNotice(`批量导入完成：已自动匹配并映射 ${matched} 张图片。`);
+    }
+  };
+
+  const updateCrop = (slotId: string, patch: Partial<CropState>) => {
+    setState((prev) => {
+      const existing = prev.crops[slotId];
+      if (!existing) return prev;
+      return {
+        ...prev,
+        crops: {
+          ...prev.crops,
+          [slotId]: { ...existing, ...patch, updatedAt: Date.now() },
+        },
+      };
+    });
+  };
+
+  const resetCrop = (slotId: string) => {
+    updateCrop(slotId, { scale: 1, offsetX: 0, offsetY: 0 });
+  };
+
+  const removeImage = async (slotId: string) => {
+    try {
+      await deleteSlotImage(slotId);
+    } catch {
+      // ignore
+    }
+    setImages((prev) => {
+      const next = { ...prev };
+      delete next[slotId];
+      return next;
+    });
+    setState((prev) => {
+      const nextCrops = { ...prev.crops };
+      delete nextCrops[slotId];
+      return { ...prev, crops: nextCrops };
+    });
+  };
+
+  const handleExportJson = () => {
+    downloadTextFile(
+      'portfolio-layout-config.json',
+      JSON.stringify(state, null, 2),
+      'application/json;charset=utf-8'
+    );
+  };
+
+  const handleImportJson = async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as PortfolioDocumentState;
+      if (Array.isArray(parsed.chapters) && Array.isArray(parsed.pages)) {
+        setState({
+          ...INITIAL_PORTFOLIO_STATE,
+          ...parsed,
+          settings: {
+            ...INITIAL_PORTFOLIO_STATE.settings,
+            ...(parsed.settings ?? {}),
+          },
+        });
+        setBatchNotice(`已从 ${file.name} 恢复版式与裁切配置。`);
+      }
+    } catch {
+      setBatchNotice('配置文件解析失败，请确认是工作台导出的 JSON 文件。');
+    }
+  };
+
+  const handleResetWorkspace = async () => {
+    await clearAllSlotImages().catch(() => undefined);
+    setImages({});
+    setState(INITIAL_PORTFOLIO_STATE);
+    setSelectedPageId(INITIAL_PORTFOLIO_STATE.pages[0]?.id ?? null);
+    setSelectedSlotId(INITIAL_PORTFOLIO_STATE.pages[0]?.slotIds[0] ?? null);
+    setConfirmReset(false);
+    setBatchNotice('已恢复初始章节结构与编号占位符。');
+  };
+
+  const handleJumpToSlot = (pageId: string, slotId: string) => {
+    const page = state.pages.find((p) => p.id === pageId);
+    if (page) {
+      // Ensure chapter is visible
+      setState((prev) => ({
+        ...prev,
+        chapters: prev.chapters.map((c) =>
+          c.id === page.chapterId ? { ...c, selected: true } : c
+        ),
+      }));
+    }
+    setSelectedPageId(pageId);
+    setSelectedSlotId(slotId);
+    setActiveTab('preview');
+    window.setTimeout(() => {
+      pageRefs.current[pageId]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+  };
+
+  const handleQuickExportHtml = () => {
+    const html = generateStandaloneHtml(state, images, {
+      embedDataUrls: true,
+      includeToolbar: true,
+      includeMotionHooks: true,
+      initialSpreadMode: state.settings.spreadMode,
+    });
+    downloadTextFile('portfolio-a4-delivery.html', html, 'text/html;charset=utf-8');
+  };
+
+  const handleQuickExportJpg = async () => {
+    if (!selectedPage) return;
+    try {
+      const blob = await renderPageToJpgBlob(selectedPage, images, state.crops, {
+        dpi: 150,
+        showGuides: state.settings.printGuides,
+      });
+      await downloadBlob(
+        blob,
+        `${sanitizeFilename(selectedPage.code)}-${sanitizeFilename(selectedPage.label)}.jpg`
+      );
+    } catch {
+      // Ignore canvas error silently
+    }
+  };
+
+  const handlePrintPdf = () => {
+    window.print();
+  };
+
+  const navItems: Array<{ id: ActiveTab; label: string }> = [
+    { id: 'preview', label: '版面预览' },
+    { id: 'assets', label: '章节与素材' },
+    { id: 'crops', label: '裁切参数' },
+    { id: 'jsx', label: '导出交付' },
+  ];
+
+  // Build spread pairs when spreadMode === 'spread'
+  const spreadRows = useMemo(() => {
+    if (state.settings.spreadMode === 'single') {
+      return visiblePages.map((p) => [p]);
+    }
+    const rows: PortfolioPage[][] = [];
+    for (let i = 0; i < visiblePages.length; i += 2) {
+      rows.push(visiblePages.slice(i, i + 2));
+    }
+    return rows;
+  }, [visiblePages, state.settings.spreadMode]);
+
+  return (
+    <div className="min-h-screen bg-[#F3F3F1] text-[#18181B]">
+      {/* Studio Top Bar — strict 3-zone contract */}
+      <header className="no-print sticky top-0 z-40 flex h-14 items-center justify-between gap-8 border-b border-[#E2E2DE] bg-white px-6">
+        {/* Zone 1: Single wordmark */}
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            setActiveTab('preview');
+          }}
+          className="text-base font-semibold tracking-tight text-[#18181B] whitespace-nowrap shrink-0"
+        >
+          A4 作品集工作台
+        </a>
+
+        {/* Zone 2: 4 clean single-line nav links */}
+        <nav className="flex items-center gap-6 text-sm overflow-x-auto">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`relative py-4 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                activeTab === item.id
+                  ? 'text-[#18181B]'
+                  : 'text-[#71717A] hover:text-[#18181B]'
+              }`}
+            >
+              {item.label}
+              {activeTab === item.id && (
+                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#1D4ED8]" />
+              )}
+            </button>
+          ))}
+        </nav>
+
+        {/* Zone 3: 1 primary action */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={handlePrintPdf}
+            disabled={visiblePages.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#18181B] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#27272A] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span>打印导出 PDF</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main workspace (hidden when printing) */}
+      <main className="no-print">
+        {activeTab === 'preview' && (
+          <div className="flex flex-col lg:flex-row lg:h-[calc(100vh-56px)]">
+            {/* Left sidebar: Chapter selection (controls preview & print PDF) */}
+            <aside className="w-full shrink-0 border-b border-[#E2E2DE] bg-white lg:w-72 lg:border-b-0 lg:border-r flex flex-col">
+              <div className="flex items-center justify-between border-b border-[#E2E2DE] px-4 py-3">
+                <h2 className="text-xs font-semibold text-[#18181B]">
+                  章节与打印范围
+                </h2>
+                <div className="flex items-center gap-2 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => toggleAllChapters(true)}
+                    className="text-[#1D4ED8] hover:underline whitespace-nowrap"
+                  >
+                    全选
+                  </button>
+                  <span className="text-[#D4D4D0]">/</span>
+                  <button
+                    type="button"
+                    onClick={() => toggleAllChapters(false)}
+                    className="text-[#71717A] hover:text-[#18181B] whitespace-nowrap"
+                  >
+                    清空
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+                {state.chapters.map((chapter) => {
+                  const chPages = state.pages.filter((p) => p.chapterId === chapter.id);
+                  return (
+                    <div key={chapter.id} className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 px-1 py-1">
+                        <label className="flex items-center gap-2 min-w-0 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={chapter.selected}
+                            onChange={() => toggleChapter(chapter.id)}
+                            className="h-3.5 w-3.5 accent-[#1D4ED8] shrink-0"
+                          />
+                          <span className="truncate text-xs font-semibold text-[#18181B]">
+                            {chapter.number}. {chapter.name}
+                          </span>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => addPageToChapter(chapter.id)}
+                          title="在本章新增一页"
+                          className="rounded p-0.5 text-[#71717A] hover:bg-[#F3F3F1] hover:text-[#1D4ED8] shrink-0"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-0.5 pl-5">
+                        {chPages.length === 0 ? (
+                          <div className="px-2 py-1 text-[11px] text-[#A1A1AA]">
+                            暂无页面，点击右上 + 新增
+                          </div>
+                        ) : (
+                          chPages.map((page) => {
+                            const isCurrent = selectedPage?.id === page.id;
+                            return (
+                              <div
+                                key={page.id}
+                                className={`group flex w-full items-center gap-1 rounded pr-1 transition-colors ${
+                                  isCurrent
+                                    ? 'bg-[#1D4ED8]/[0.08] text-[#1D4ED8]'
+                                    : 'text-[#52525B] hover:bg-[#F3F3F1] hover:text-[#18181B]'
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (!chapter.selected) toggleChapter(chapter.id);
+                                    setSelectedPageId(page.id);
+                                    setSelectedSlotId(page.slotIds[0] ?? null);
+                                    window.setTimeout(() => {
+                                      pageRefs.current[page.id]?.scrollIntoView({
+                                        behavior: 'smooth',
+                                        block: 'center',
+                                      });
+                                    }, 40);
+                                  }}
+                                  className={`flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-xs ${
+                                    isCurrent ? 'font-medium' : ''
+                                  }`}
+                                >
+                                  <span className="font-mono text-[10px] opacity-75 tabular-nums shrink-0">
+                                    {page.code}
+                                  </span>
+                                  <span className="truncate">{page.label}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    deletePage(page.id);
+                                  }}
+                                  title={`删除页面 ${page.code} ${page.label}`}
+                                  aria-label={`删除页面 ${page.code} ${page.label}`}
+                                  className={`rounded p-1 text-[#71717A] transition-opacity hover:bg-[#FEE2E2] hover:text-[#B91C1C] shrink-0 ${
+                                    isCurrent
+                                      ? 'opacity-100'
+                                      : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100'
+                                  }`}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </button>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="border-t border-[#E2E2DE] px-4 py-3 text-[11px] text-[#71717A] flex items-center justify-between">
+                <span>已选打印页数</span>
+                <span className="font-mono font-medium text-[#18181B] tabular-nums">
+                  {visiblePages.length} / {state.pages.length} 页 (A4)
+                </span>
+              </div>
+            </aside>
+
+            {/* Center drafting desk canvas */}
+            <section className="flex flex-1 flex-col min-w-0">
+              {/* Compact desk toolbar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E2DE] bg-white/95 px-4 py-2 text-xs">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-1 rounded-md bg-[#F3F3F1] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => updateSettings({ spreadMode: 'single' })}
+                      className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                        state.settings.spreadMode === 'single'
+                          ? 'bg-white text-[#18181B] shadow-xs'
+                          : 'text-[#71717A] hover:text-[#18181B]'
+                      }`}
+                    >
+                      单页
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateSettings({ spreadMode: 'spread' })}
+                      className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                        state.settings.spreadMode === 'spread'
+                          ? 'bg-white text-[#18181B] shadow-xs'
+                          : 'text-[#71717A] hover:text-[#18181B]'
+                      }`}
+                    >
+                      跨页
+                    </button>
+                  </div>
+
+                  <label className="inline-flex items-center gap-1.5 text-[#3F3F46] cursor-pointer whitespace-nowrap">
+                    <input
+                      type="checkbox"
+                      checked={state.settings.showGuides}
+                      onChange={(e) => updateSettings({ showGuides: e.target.checked })}
+                      className="h-3.5 w-3.5 accent-[#1D4ED8]"
+                    />
+                    <span>编号占位框</span>
+                  </label>
+
+                  <label className="inline-flex items-center gap-1.5 text-[#3F3F46] cursor-pointer whitespace-nowrap">
+                    <input
+                      type="checkbox"
+                      checked={state.settings.showMarginBox}
+                      onChange={(e) => updateSettings({ showMarginBox: e.target.checked })}
+                      className="h-3.5 w-3.5 accent-[#1D4ED8]"
+                    />
+                    <span>版心参考线</span>
+                  </label>
+
+                  <label className="inline-flex items-center gap-1.5 text-[#3F3F46] cursor-pointer whitespace-nowrap">
+                    <input
+                      type="checkbox"
+                      checked={state.settings.printGuides}
+                      onChange={(e) => updateSettings({ printGuides: e.target.checked })}
+                      className="h-3.5 w-3.5 accent-[#1D4ED8]"
+                    />
+                    <span>打印时保留占位框</span>
+                  </label>
+                </div>
+
+                {/* Quick exports + zoom controls */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleQuickExportHtml}
+                    disabled={visiblePages.length === 0}
+                    className="inline-flex items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40 transition-colors whitespace-nowrap"
+                  >
+                    <FileCode2 className="h-3.5 w-3.5" />
+                    <span>导出 HTML</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleQuickExportJpg}
+                    disabled={!selectedPage}
+                    className="inline-flex items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40 transition-colors whitespace-nowrap"
+                    title="导出当前选中页为 A4 JPG（150 DPI）"
+                  >
+                    <ImageDown className="h-3.5 w-3.5" />
+                    <span>导出 JPG</span>
+                  </button>
+                  <span className="h-4 w-px bg-[#E2E2DE] mx-0.5" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSettings({
+                        zoom: Math.max(0.4, Number((state.settings.zoom - 0.1).toFixed(2))),
+                      })
+                    }
+                    className="rounded p-1 text-[#52525B] hover:bg-[#F3F3F1] hover:text-[#18181B]"
+                    aria-label="缩小画布"
+                  >
+                    <ZoomOut className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="w-11 text-center font-mono text-[11px] text-[#18181B] tabular-nums">
+                    {Math.round(state.settings.zoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSettings({
+                        zoom: Math.min(1.25, Number((state.settings.zoom + 0.1).toFixed(2))),
+                      })
+                    }
+                    className="rounded p-1 text-[#52525B] hover:bg-[#F3F3F1] hover:text-[#18181B]"
+                    aria-label="放大画布"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable A4 pages area */}
+              <div className="desk-surface flex-1 overflow-auto px-6 py-10">
+                {visiblePages.length === 0 ? (
+                  <div className="mx-auto mt-20 max-w-sm rounded-lg border border-[#E2E2DE] bg-white p-8 text-center">
+                    <div className="text-sm font-medium text-[#18181B]">尚未勾选任何章节</div>
+                    <p className="mt-1.5 text-xs text-[#71717A]">
+                      请在左侧勾选要预览或导出打印 PDF 的章节。
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => toggleAllChapters(true)}
+                      className="mt-4 rounded-md bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#1E40AF]"
+                    >
+                      显示全部章节
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-12 pb-16">
+                    {spreadRows.map((row, rowIdx) => (
+                      <div
+                        key={rowIdx}
+                        className={`flex flex-wrap justify-center items-start ${
+                          state.settings.spreadMode === 'spread' && row.length === 2
+                            ? 'gap-0.5'
+                            : 'gap-8'
+                        }`}
+                      >
+                        {row.map((page) => {
+                          const ch = chapterById.get(page.chapterId);
+                          return (
+                            <div
+                              key={page.id}
+                              ref={(el) => {
+                                pageRefs.current[page.id] = el;
+                              }}
+                            >
+                              <A4PageSheet
+                                page={page}
+                                chapterFolder={ch?.folderName ?? ''}
+                                images={images}
+                                crops={state.crops}
+                                selectedSlotId={selectedSlotId}
+                                selectedPageId={selectedPage?.id ?? null}
+                                showGuides={state.settings.showGuides}
+                                showCropGhost={state.settings.showCropGhost}
+                                showMarginBox={state.settings.showMarginBox}
+                                zoom={state.settings.zoom}
+                                onSelectPage={(pid) => setSelectedPageId(pid)}
+                                onSelectSlot={(sid, pid) => {
+                                  setSelectedSlotId(sid);
+                                  setSelectedPageId(pid);
+                                }}
+                                onUpdateCrop={updateCrop}
+                                onResetCrop={resetCrop}
+                                onUploadFileToSlot={uploadFileToSlot}
+                                onUpdateText={updatePageText}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Right contextual inspector */}
+            <aside className="w-full shrink-0 border-t border-[#E2E2DE] bg-white lg:w-72 lg:border-t-0 lg:border-l flex flex-col overflow-y-auto">
+              {/* Page layout inspector */}
+              {selectedPage && (
+                <div className="border-b border-[#E2E2DE] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-semibold text-[#18181B]">
+                      当前页版式 · {selectedPage.code}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => deletePage(selectedPage.id)}
+                      className="rounded p-1 text-[#71717A] hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
+                      title="删除此页"
+                      aria-label="删除此页"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] text-[#71717A]">页面基础结构</label>
+                    <select
+                      value={selectedPage.templateId}
+                      onChange={(e) =>
+                        changePageTemplate(selectedPage.id, e.target.value as PageTemplateId)
+                      }
+                      className="w-full rounded border border-[#D4D4D0] bg-white px-2.5 py-1.5 text-xs text-[#18181B]"
+                    >
+                      {LAYOUT_TEMPLATES.map((tpl) => (
+                        <option key={tpl.id} value={tpl.id}>
+                          {tpl.name}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[11px] leading-relaxed text-[#71717A]">
+                      切换版式会保留本页已上传的图片编号、裁切参数及文字内容。
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Selected image slot & crop controls */}
+              <div className="p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-semibold text-[#18181B]">图片裁切与编号</h2>
+                  {selectedSlotDef && (
+                    <span className="font-mono text-[11px] font-medium text-[#1D4ED8]">
+                      {selectedSlotDef.id}
+                    </span>
+                  )}
+                </div>
+
+                {selectedSlotDef && selectedPage ? (
+                  <>
+                    <div className="space-y-1 text-xs">
+                      <div className="flex justify-between text-[#52525B]">
+                        <span>对应目录</span>
+                        <span className="font-mono text-[#18181B] truncate max-w-[150px]">
+                          {chapterById.get(selectedPage.chapterId)?.folderName}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-[#52525B] tabular-nums">
+                        <span>图框尺寸</span>
+                        <span className="font-mono text-[#18181B]">
+                          {selectedSlotDef.w.toFixed(1)} × {selectedSlotDef.h.toFixed(1)} mm
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-[#52525B] tabular-nums">
+                        <span>左上坐标</span>
+                        <span className="font-mono text-[#18181B]">
+                          {selectedSlotDef.x.toFixed(1)}, {selectedSlotDef.y.toFixed(1)} mm
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => inspectorFileRef.current?.click()}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D4D4D0] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors"
+                      >
+                        <Upload className="h-3.5 w-3.5" />
+                        <span>{selectedSlotImage ? '替换图片' : '放置图片'}</span>
+                      </button>
+                      {selectedSlotImage && (
+                        <button
+                          type="button"
+                          onClick={() => removeImage(selectedSlotDef.id)}
+                          className="rounded-md border border-[#E2E2DE] px-2.5 py-1.5 text-[#71717A] hover:border-[#FCA5A5] hover:text-[#B91C1C]"
+                          title="移除图片"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {selectedCrop && selectedSlotImage ? (
+                      <div className="space-y-3 border-t border-[#EFEFEC] pt-3">
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[11px] text-[#52525B]">
+                            <span>缩放比例</span>
+                            <span className="font-mono text-[#18181B] tabular-nums">
+                              {Math.round(selectedCrop.scale * 100)}%
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={1}
+                            max={4}
+                            step={0.01}
+                            value={selectedCrop.scale}
+                            onChange={(e) => {
+                              const nextScale = parseFloat(e.target.value);
+                              const clamped = clampOffsetsForCrop(
+                                selectedSlotDef.w,
+                                selectedSlotDef.h,
+                                selectedCrop.naturalWidth,
+                                selectedCrop.naturalHeight,
+                                nextScale,
+                                selectedCrop.offsetX,
+                                selectedCrop.offsetY
+                              );
+                              updateCrop(selectedSlotDef.id, { scale: nextScale, ...clamped });
+                            }}
+                            className="w-full accent-[#1D4ED8]"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 font-mono text-[11px] text-[#52525B] tabular-nums">
+                          <div className="rounded bg-[#F8F8F6] px-2.5 py-1.5">
+                            X: <span className="text-[#18181B]">{selectedCrop.offsetX.toFixed(3)}</span>
+                          </div>
+                          <div className="rounded bg-[#F8F8F6] px-2.5 py-1.5">
+                            Y: <span className="text-[#18181B]">{selectedCrop.offsetY.toFixed(3)}</span>
+                          </div>
+                        </div>
+
+                        <label className="flex items-center gap-2 text-[11px] text-[#52525B] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={state.settings.showCropGhost}
+                            onChange={(e) =>
+                              updateSettings({ showCropGhost: e.target.checked })
+                            }
+                            className="h-3.5 w-3.5 accent-[#1D4ED8]"
+                          />
+                          <span>拖动时显示裁切外虚影</span>
+                        </label>
+
+                        <button
+                          type="button"
+                          onClick={() => resetCrop(selectedSlotDef.id)}
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E2E2DE] px-3 py-1.5 text-xs text-[#52525B] hover:border-[#D4D4D0] hover:text-[#18181B]"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          <span>复位裁切</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-[11px] leading-relaxed text-[#71717A]">
+                        点击画布上的编号占位框并拖入本地图片，即可直接在框内拖动平移和滚轮缩放预览裁切效果。
+                      </p>
+                    )}
+
+                    <input
+                      ref={inspectorFileRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) uploadFileToSlot(selectedSlotDef.id, file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </>
+                ) : (
+                  <p className="text-xs text-[#71717A]">点击任意编号图框以调整素材与裁切。</p>
+                )}
+              </div>
+
+              {confirmReset && (
+                <div className="mx-4 mb-4 rounded-md border border-[#FCA5A5] bg-[#FEF2F2] p-3 text-xs text-[#7F1D1D] space-y-2">
+                  <p>确认重置为初始 5 章结构并清空已保存图片吗？</p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleResetWorkspace}
+                      className="rounded bg-[#B91C1C] px-2.5 py-1 text-white"
+                    >
+                      确认重置
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-[#18181B]"
+                    >
+                      取消
+                    </button>
+                  </div>
+                </div>
+              )}
+            </aside>
+          </div>
+        )}
+
+        {activeTab === 'assets' && (
+          <AssetsManagerView
+            chapters={state.chapters}
+            pages={state.pages}
+            images={images}
+            crops={state.crops}
+            batchNotice={batchNotice}
+            onToggleChapter={toggleChapter}
+            onUpdateChapterNote={updateChapterNote}
+            onBatchUpload={handleBatchUpload}
+            onUploadSingle={uploadFileToSlot}
+            onRemoveImage={removeImage}
+            onJumpToSlot={handleJumpToSlot}
+            onExportJson={handleExportJson}
+            onImportJson={handleImportJson}
+            onResetWorkspace={() => setConfirmReset(true)}
+          />
+        )}
+
+        {activeTab === 'assets' && confirmReset && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+            <div className="w-full max-w-sm rounded-lg border border-[#E2E2DE] bg-white p-5 shadow-xl space-y-3">
+              <h3 className="text-sm font-semibold text-[#18181B]">重置工作台</h3>
+              <p className="text-xs leading-relaxed text-[#52525B]">
+                将恢复至初始 5 章结构与编号占位符，并清空本地保存的图片与裁切参数。建议先备份配置。
+              </p>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="rounded-md border border-[#D4D4D0] px-3 py-1.5 text-xs font-medium text-[#3F3F46]"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetWorkspace}
+                  className="rounded-md bg-[#B91C1C] px-3 py-1.5 text-xs font-medium text-white"
+                >
+                  确认重置
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'crops' && (
+          <CropInspectorView
+            chapters={state.chapters}
+            pages={state.pages}
+            images={images}
+            crops={state.crops}
+            selectedSlotId={selectedSlotId}
+            onSelectSlot={(sid, pid) => {
+              setSelectedSlotId(sid);
+              setSelectedPageId(pid);
+            }}
+            onUpdateCrop={updateCrop}
+            onResetCrop={resetCrop}
+            onUploadSingle={uploadFileToSlot}
+            onRemoveImage={removeImage}
+          />
+        )}
+
+        {activeTab === 'jsx' && (
+          <JsxExportView
+            state={state}
+            images={images}
+            onUpdateSettings={updateSettings}
+            onToggleChapter={toggleChapter}
+          />
+        )}
+      </main>
+
+      {/* Non-printing inline undo bar after deleting a page */}
+      {deletedPageUndo && (
+        <div className="no-print fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-md border border-[#27272A] bg-[#18181B] px-4 py-2.5 text-xs text-white shadow-lg">
+          <span className="truncate max-w-[260px]">
+            已删除「{deletedPageUndo.page.code} {deletedPageUndo.page.label}」
+          </span>
+          <button
+            type="button"
+            onClick={undoDeletePage}
+            className="font-medium text-[#93C5FD] hover:text-white transition-colors whitespace-nowrap"
+          >
+            撤销
+          </button>
+          <button
+            type="button"
+            onClick={() => setDeletedPageUndo(null)}
+            className="text-[#A1A1AA] hover:text-white transition-colors whitespace-nowrap"
+          >
+            关闭
+          </button>
+        </div>
+      )}
+
+      {/* Dedicated unscaled A4 print container (only visible in @media print) */}
+      <div className="print-only-container hidden">
+        {visiblePages.map((page) => {
+          const ch = chapterById.get(page.chapterId);
+          return (
+            <A4PageSheet
+              key={`print-${page.id}`}
+              page={page}
+              chapterFolder={ch?.folderName ?? ''}
+              images={images}
+              crops={state.crops}
+              selectedSlotId={null}
+              selectedPageId={null}
+              showGuides={state.settings.printGuides}
+              showCropGhost={false}
+              showMarginBox={false}
+              zoom={1}
+              printMode
+              onSelectPage={() => undefined}
+              onSelectSlot={() => undefined}
+              onUpdateCrop={() => undefined}
+              onResetCrop={() => undefined}
+              onUploadFileToSlot={() => undefined}
+              onUpdateText={() => undefined}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}

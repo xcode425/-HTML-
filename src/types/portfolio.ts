@@ -1,0 +1,152 @@
+export const A4_WIDTH_MM = 210;
+export const A4_HEIGHT_MM = 297;
+
+export type PageTemplateId =
+  | 'editorial-opener-left'
+  | 'editorial-opener-right'
+  | 'toc-index'
+  | 'bio-profile'
+  | 'hero-duo'
+  | 'split-editorial'
+  | 'grid-trio'
+  | 'gallery-quad';
+
+export interface MmRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface ImageSlotDef extends MmRect {
+  /** Stable unique ID across the whole portfolio, e.g. "02-01" */
+  id: string;
+  /** Short structural role hint for the placeholder, e.g. "主图", "附图 1" */
+  role: string;
+  /** Optional caption editable by user */
+  caption: string;
+}
+
+export type TextFieldKey =
+  | 'title'
+  | 'meta'
+  | 'body'
+  | 'secondary'
+  | 'toc'
+  | 'runningLeft'
+  | 'runningRight'
+  | 'displayNum'
+  | 'displayLine1'
+  | 'displayLine2';
+
+export interface TextFrameDef extends MmRect {
+  id: string;
+  /** Key identifying the logical field so switching templates keeps text intact */
+  field: TextFieldKey;
+  /** Hint shown only in editor guides when text is empty */
+  hint: string;
+  fontSizePt: number;
+  fontWeight: 400 | 500 | 600 | 700 | 800;
+  lineHeight: number;
+  align: 'left' | 'right' | 'center';
+  color: string;
+  /** Optional rotation around left-top origin in degrees (e.g. -90 for bottom-to-top vertical display type) */
+  rotateDeg?: number;
+  /** Optional CSS letter-spacing value (e.g. "-0.03em" or "0.06em") */
+  letterSpacing?: string;
+  /** Allow overflow past frame box for oversized editorial display numerals/letters */
+  allowOverflow?: boolean;
+  /** Optional paragraph spacing hint for multi-paragraph prose */
+  paragraphGapMm?: number;
+  /** Use clean editorial single-line input instead of multi-line textarea when appropriate */
+  singleLine?: boolean;
+}
+
+export interface PageContent {
+  title: string;
+  meta: string;
+  body: string;
+  secondary: string;
+  toc: string;
+  runningLeft?: string;
+  runningRight?: string;
+  displayNum?: string;
+  displayLine1?: string;
+  displayLine2?: string;
+}
+
+export interface PortfolioPage {
+  id: string;
+  chapterId: string;
+  /** Stable code like "P01" used internally in sidebar & JSX layer labels, not printed on page */
+  code: string;
+  label: string;
+  templateId: PageTemplateId;
+  /** Ordered slot IDs assigned to this page (preserved across template switches) */
+  slotIds: string[];
+  slotRoles: string[];
+  content: PageContent;
+  /** User captions keyed by slot ID */
+  slotCaptions: Record<string, string>;
+}
+
+export interface PortfolioChapter {
+  id: string;
+  number: string;
+  name: string;
+  /** Folder name corresponding to the user's asset directory */
+  folderName: string;
+  /** Reference note for PDF magazine tracking */
+  referenceNote: string;
+  /** Optional reference page count note */
+  referencePages: string;
+  /** Whether this chapter is included in current preview & PDF print export */
+  selected: boolean;
+}
+
+export interface CropState {
+  /** Zoom multiplier >= 1 relative to cover fit */
+  scale: number;
+  /** Normalized pan offset X (-1..1 relative to available horizontal overflow, or mm offset). We store exact fraction of frame width/height for rock-solid CSS & JSX math. */
+  offsetX: number;
+  /** Normalized pan offset Y as fraction of frame height */
+  offsetY: number;
+  naturalWidth: number;
+  naturalHeight: number;
+  fileName: string;
+  mimeType: string;
+  updatedAt: number;
+}
+
+export interface StudioSettings {
+  /** Show dashed frames, slot IDs, and empty text area hints in screen preview */
+  showGuides: boolean;
+  /** Show faint uncropped overflow image while actively dragging/zooming */
+  showCropGhost: boolean;
+  /** Include non-printing guides/IDs when printing PDF (default false for clean export) */
+  printGuides: boolean;
+  /** Show millimeter ruler ticks / margins on A4 sheet in screen preview */
+  showMarginBox: boolean;
+  /** Relative base folder path written into InDesign JSX links */
+  jsxAssetsBasePath: string;
+  /** Facing pages preference in InDesign JSX */
+  jsxFacingPages: boolean;
+  /** Include non-printing reference ID layer in InDesign JSX */
+  jsxIncludeIdLayer: boolean;
+  /** Include placeholder text hint frames in InDesign JSX */
+  jsxIncludeEmptyFrames: boolean;
+  /** Preview zoom scale on screen (0.45 - 1.25) */
+  zoom: number;
+  /** Single page vs spread preview mode */
+  spreadMode: 'single' | 'spread';
+}
+
+export interface PortfolioDocumentState {
+  chapters: PortfolioChapter[];
+  pages: PortfolioPage[];
+  crops: Record<string, CropState>;
+  settings: StudioSettings;
+  version: number;
+}
+
+export type ActiveTab = 'preview' | 'assets' | 'crops' | 'jsx';

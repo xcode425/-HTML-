@@ -1,0 +1,6 @@
+{
+  "name": "A4 作品集 HTML 排版工作台",
+  "description": "面向 A4 杂志风格个人作品集的 HTML 排版预览、图片裁切、按章节打印 PDF 与 Adobe InDesign JSX 导出工具。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

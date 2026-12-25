@@ -1,0 +1,254 @@
+import {
+  A4_HEIGHT_MM,
+  A4_WIDTH_MM,
+  PortfolioDocumentState,
+} from '../types/portfolio';
+import { computeImagePlacementMm, resolvePageGeometry } from './templates';
+
+function escapeJsString(str: string): string {
+  return str
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\r\n/g, '\\r')
+    .replace(/\n/g, '\\r')
+    .replace(/\r/g, '\\r');
+}
+
+function roundMm(val: number): string {
+  return Number(val.toFixed(3)).toString();
+}
+
+export interface JsxMappingReport {
+  pageCount: number;
+  imageSlotCount: number;
+  mappedImageCount: number;
+  textFrameCount: number;
+  chapterNames: string[];
+  code: string;
+}
+
+/**
+ * Generates Adobe InDesign ExtendScript (.jsx) using strict ES3 syntax
+ * so it runs reliably in InDesign CS6 through CC 2025.
+ * Uses the exact same A4 millimeter geometry and crop math as the HTML preview.
+ */
+export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingReport {
+  const selectedChapterIds = new Set(
+    state.chapters.filter((ch) => ch.selected).map((ch) => ch.id)
+  );
+  const chapterById = new Map(state.chapters.map((ch) => [ch.id, ch]));
+  const selectedPages = state.pages.filter((p) => selectedChapterIds.has(p.chapterId));
+  const selectedChapters = state.chapters.filter((ch) => ch.selected);
+
+  const lines: string[] = [];
+  let imageSlotCount = 0;
+  let mappedImageCount = 0;
+  let textFrameCount = 0;
+
+  lines.push('// Adobe InDesign ExtendScript (ES3 compatible)');
+  lines.push('// 由 A4 作品集 HTML 排版工作台依据当前版式与裁切参数生成');
+  lines.push('// 运行方式：InDesign -> 窗口 -> 实用程序 -> 脚本 -> 双击本 .jsx 文件');
+  lines.push('');
+  lines.push('(function () {');
+  lines.push('  var doc = app.documents.add();');
+  lines.push('  doc.viewPreferences.horizontalMeasurementUnits = MeasurementUnits.MILLIMETERS;');
+  lines.push('  doc.viewPreferences.verticalMeasurementUnits = MeasurementUnits.MILLIMETERS;');
+  lines.push('  doc.viewPreferences.rulerOrigin = RulerOrigin.PAGE_ORIGIN;');
+  lines.push('');
+  lines.push('  doc.documentPreferences.pageWidth = "' + A4_WIDTH_MM + 'mm";');
+  lines.push('  doc.documentPreferences.pageHeight = "' + A4_HEIGHT_MM + 'mm";');
+  lines.push('  doc.documentPreferences.facingPages = ' + (state.settings.jsxFacingPages ? 'true' : 'false') + ';');
+  lines.push('  doc.documentPreferences.pagesPerDocument = ' + Math.max(1, selectedPages.length) + ';');
+  lines.push('  doc.documentPreferences.pageOrientation = PageOrientation.PORTRAIT;');
+  lines.push('');
+  lines.push('  // 素材根目录：请根据本机文件夹位置调整（默认相对脚本所在目录）');
+  lines.push('  var scriptFile = File($.fileName);');
+  lines.push('  var baseFolder = scriptFile.parent;');
+  lines.push('  var ASSETS_REL_PATH = "' + escapeJsString(state.settings.jsxAssetsBasePath || './assets') + '";');
+  lines.push('');
+  lines.push('  function resolveAssetFile(relPath) {');
+  lines.push('    var fullPath = baseFolder.fsName + "/" + ASSETS_REL_PATH.replace(/^\\.\\//, "") + "/" + relPath;');
+  lines.push('    var f = new File(fullPath);');
+  lines.push('    return f.exists ? f : null;');
+  lines.push('  }');
+  lines.push('');
+  lines.push('  function ensureLayer(name, printable) {');
+  lines.push('    var layer = doc.layers.itemByName(name);');
+  lines.push('    if (!layer.isValid) {');
+  lines.push('      layer = doc.layers.add({ name: name });');
+  lines.push('    }');
+  lines.push('    layer.printable = printable;');
+  lines.push('    return layer;');
+  lines.push('  }');
+  lines.push('');
+  lines.push('  var imageLayer = ensureLayer("图片框层", true);');
+  lines.push('  var ruleLayer = ensureLayer("分隔线层", true);');
+  lines.push('  var textLayer = ensureLayer("文字框层", true);');
+  if (state.settings.jsxIncludeIdLayer) {
+    lines.push('  var refLayer = ensureLayer("参考编号层（不打印）", false);');
+  }
+  lines.push('');
+  lines.push('  function addColorIfMissing(name, rgb) {');
+  lines.push('    var c = doc.colors.itemByName(name);');
+  lines.push('    if (!c.isValid) {');
+  lines.push('      c = doc.colors.add({ name: name, model: ColorModel.PROCESS, space: ColorSpace.RGB, colorValue: rgb });');
+  lines.push('    }');
+  lines.push('    return c;');
+  lines.push('  }');
+  lines.push('');
+  lines.push('  var placeholderFill = addColorIfMissing("PlaceholderGray", [244, 244, 242]);');
+  lines.push('  var placeholderStroke = addColorIfMissing("PlaceholderLine", [198, 198, 194]);');
+  lines.push('  var ruleColor = addColorIfMissing("RuleInk", [212, 212, 208]);');
+  lines.push('  var inkDark = addColorIfMissing("InkDark", [24, 24, 27]);');
+  lines.push('  var inkMuted = addColorIfMissing("InkMuted", [82, 82, 91]);');
+  lines.push('  var refColor = addColorIfMissing("RefCobalt", [29, 78, 216]);');
+  lines.push('');
+  lines.push('  var missingLinks = [];');
+  lines.push('');
+
+  selectedPages.forEach((page, pageIndex) => {
+    const chapter = chapterById.get(page.chapterId);
+    const folderName = chapter?.folderName ?? '未分类';
+    const geo = resolvePageGeometry(page);
+
+    lines.push('  // --- 第 ' + (pageIndex + 1) + ' 页: ' + escapeJsString(folderName) + ' / ' + escapeJsString(page.label) + ' (' + page.templateId + ') ---');
+    lines.push('  (function () {');
+    lines.push('    var page = doc.pages[' + pageIndex + '];');
+    lines.push('    page.marginPreferences.top = 14;');
+    lines.push('    page.marginPreferences.bottom = 14;');
+    lines.push('    page.marginPreferences.left = 14;');
+    lines.push('    page.marginPreferences.right = 14;');
+    lines.push('');
+
+    // Structural hairline rules
+    geo.rules.forEach((rule) => {
+      lines.push('    var rLine = page.graphicLines.add(ruleLayer, {');
+      lines.push('      geometricBounds: [' + roundMm(rule.y1) + ', ' + roundMm(rule.x1) + ', ' + roundMm(rule.y2) + ', ' + roundMm(rule.x2) + '],');
+      lines.push('      strokeWeight: "0.25mm",');
+      lines.push('      strokeColor: ruleColor');
+      lines.push('    });');
+    });
+
+    // Image frames + exact crop bounds
+    geo.imageSlots.forEach((slot) => {
+      imageSlotCount += 1;
+      const crop = state.crops[slot.id];
+      const extMatch = crop?.fileName?.match(/\.[^/.]+$/);
+      const ext = extMatch ? extMatch[0] : '.jpg';
+      const relFile = folderName + '/' + slot.id + ext;
+      const altRelFile = crop?.fileName ? folderName + '/' + crop.fileName : relFile;
+
+      lines.push('');
+      lines.push('    // 图片框编号: ' + slot.id + ' (' + escapeJsString(slot.role) + ')');
+      lines.push('    var rect = page.rectangles.add(imageLayer, {');
+      lines.push('      geometricBounds: [' + roundMm(slot.y) + ', ' + roundMm(slot.x) + ', ' + roundMm(slot.y + slot.h) + ', ' + roundMm(slot.x + slot.w) + '],');
+      lines.push('      fillColor: placeholderFill,');
+      lines.push('      strokeColor: placeholderStroke,');
+      lines.push('      strokeWeight: "0.25mm",');
+      lines.push('      label: "' + escapeJsString(slot.id) + '"');
+      lines.push('    });');
+      lines.push('    rect.contentType = ContentType.GRAPHIC_TYPE;');
+
+      if (crop) {
+        mappedImageCount += 1;
+        const placement = computeImagePlacementMm(
+          slot.w,
+          slot.h,
+          crop.naturalWidth,
+          crop.naturalHeight,
+          crop.scale,
+          crop.offsetX,
+          crop.offsetY
+        );
+        const gx1 = slot.x + placement.left;
+        const gy1 = slot.y + placement.top;
+        const gx2 = gx1 + placement.width;
+        const gy2 = gy1 + placement.height;
+
+        lines.push('    var imgFile = resolveAssetFile("' + escapeJsString(relFile) + '") || resolveAssetFile("' + escapeJsString(altRelFile) + '");');
+        lines.push('    if (imgFile) {');
+        lines.push('      var placed = rect.place(imgFile)[0];');
+        lines.push('      rect.fillColor = "None";');
+        lines.push('      rect.strokeWeight = 0;');
+        lines.push('      // 复现 HTML 裁切参数: scale=' + crop.scale.toFixed(3) + ', offsetX=' + crop.offsetX.toFixed(4) + ', offsetY=' + crop.offsetY.toFixed(4));
+        lines.push('      placed.geometricBounds = [' + roundMm(gy1) + ', ' + roundMm(gx1) + ', ' + roundMm(gy2) + ', ' + roundMm(gx2) + '];');
+        lines.push('    } else {');
+        lines.push('      missingLinks.push("' + escapeJsString(slot.id + ' -> ' + relFile) + '");');
+        lines.push('    }');
+      } else {
+        lines.push('    var tryFile = resolveAssetFile("' + escapeJsString(relFile) + '");');
+        lines.push('    if (tryFile) {');
+        lines.push('      rect.place(tryFile);');
+        lines.push('      rect.fit(FitOptions.FILL_PROPORTIONALLY);');
+        lines.push('      rect.fit(FitOptions.CENTER_CONTENT);');
+        lines.push('      rect.fillColor = "None";');
+        lines.push('      rect.strokeWeight = 0;');
+        lines.push('    }');
+      }
+
+      if (state.settings.jsxIncludeIdLayer) {
+        lines.push('    var tag = page.textFrames.add(refLayer, {');
+        lines.push('      geometricBounds: [' + roundMm(slot.y + 2) + ', ' + roundMm(slot.x + 2) + ', ' + roundMm(slot.y + 10) + ', ' + roundMm(slot.x + Math.min(slot.w - 4, 48)) + '],');
+        lines.push('      contents: "' + escapeJsString(slot.id + ' · ' + slot.role) + '"');
+        lines.push('    });');
+        lines.push('    tag.parentStory.pointSize = 8;');
+        lines.push('    tag.parentStory.fillColor = refColor;');
+      }
+    });
+
+    // Text frames
+    geo.textFrames.forEach((tf) => {
+      const value = page.content[tf.field] ?? '';
+      const hasText = value.trim().length > 0;
+      if (!hasText && !state.settings.jsxIncludeEmptyFrames) return;
+      textFrameCount += 1;
+
+      const contentText = hasText ? value : '[预留: ' + tf.hint + ']';
+      const justification =
+        tf.align === 'right'
+          ? 'Justification.RIGHT_ALIGN'
+          : tf.align === 'center'
+            ? 'Justification.CENTER_ALIGN'
+            : 'Justification.LEFT_ALIGN';
+
+      lines.push('');
+      lines.push('    // 文本框: ' + tf.field + (hasText ? '' : ' (空预留区)'));
+      lines.push('    var tf = page.textFrames.add(textLayer, {');
+      lines.push('      geometricBounds: [' + roundMm(tf.y) + ', ' + roundMm(tf.x) + ', ' + roundMm(tf.y + tf.h) + ', ' + roundMm(tf.x + tf.w) + '],');
+      lines.push('      contents: "' + escapeJsString(contentText) + '",');
+      lines.push('      label: "' + escapeJsString(page.code + '-' + tf.field) + '"');
+      lines.push('    });');
+      lines.push('    tf.parentStory.pointSize = ' + tf.fontSizePt + ';');
+      lines.push('    tf.parentStory.leading = ' + Number((tf.fontSizePt * tf.lineHeight).toFixed(2)) + ';');
+      lines.push('    tf.parentStory.justification = ' + justification + ';');
+      lines.push('    tf.parentStory.fillColor = ' + (hasText && (tf.color === '#18181B' || tf.color === '#111111') ? 'inkDark' : 'inkMuted') + ';');
+      if (tf.paragraphGapMm) {
+        lines.push('    tf.parentStory.spaceAfter = ' + roundMm(tf.paragraphGapMm) + ';');
+      }
+      if (tf.rotateDeg) {
+        const ccwAngle = -tf.rotateDeg;
+        lines.push('    // 与 HTML transform-origin: left top; rotate(' + tf.rotateDeg + 'deg) 对应的逆时针旋转');
+        lines.push('    tf.transform(CoordinateSpaces.PASTEBOARD_COORDINATES, AnchorPoint.TOP_LEFT_ANCHOR, app.transformationMatrices.add({ counterclockwiseRotationAngle: ' + ccwAngle + ' }));');
+      }
+    });
+
+    lines.push('  })();');
+    lines.push('');
+  });
+
+  lines.push('  if (missingLinks.length > 0) {');
+  lines.push('    alert("已完成版式导入，但有 " + missingLinks.length + " 张图片未在素材目录中找到：\\n" + missingLinks.slice(0, 12).join("\\n"));');
+  lines.push('  } else {');
+  lines.push('    alert("已完成 A4 作品集导入，共 ' + selectedPages.length + ' 页。");');
+  lines.push('  }');
+  lines.push('})();');
+
+  return {
+    pageCount: selectedPages.length,
+    imageSlotCount,
+    mappedImageCount,
+    textFrameCount,
+    chapterNames: selectedChapters.map((c) => `${c.number} ${c.name}`),
+    code: lines.join('\n'),
+  };
+}
