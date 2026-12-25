@@ -85,6 +85,102 @@ export const INITIAL_PORTFOLIO_STATE: PortfolioDocumentState = {
       },
       slotCaptions: {},
     },
+    {
+      id: 'p-01-intro-l',
+      chapterId: 'ch-01',
+      code: '003',
+      label: '导览宣言 · 红页',
+      templateId: 'editorial-manifesto-left',
+      slotIds: [],
+      slotRoles: [],
+      background: {
+        color: '#B84443',
+        inkMode: 'dark',
+      },
+      content: {
+        title:
+          'We are doers. We are scrappy.\nWe are optimistic.\nIf something has to be done,\nwe figure out how to do it.',
+        meta: 'portfolio.design',
+        body: '我们是行动派，保持热忱、乐观与好奇。\n面对任何需要完成的事，我们总会找到方法。',
+        secondary: '',
+        toc: '',
+      },
+      slotCaptions: {},
+    },
+    {
+      id: 'p-01-intro-r',
+      chapterId: 'ch-01',
+      code: '004',
+      label: '导览人物 · 右页',
+      templateId: 'editorial-profile-right',
+      slotIds: ['01-04'],
+      slotRoles: ['个人肖像 / 简介配图'],
+      background: {
+        color: '#FFFFFF',
+        inkMode: 'auto',
+      },
+      content: {
+        title: '个人简介',
+        meta: 'Designer\n姓名 / Personal\n\nYear\n2023 – 2026\n\nLocation\nXiamen, China\n\nFocus Areas\nCuratorial Events\nWeb & Product\nArchitecture\nPhotography\nModel Making',
+        body: '本作品集汇集了过去数年在策划运营、数字产品、建筑空间与个人影像模型中的代表性实践。每一部分都试图在真实场地与日常需求之间寻找清晰的结构与表达。\n\n从校园工作坊走向城市级公共艺术季，再到网页工具与空间设计的跨学科协作，不同尺度的项目共同记录了观察问题、组织资源与推进落地的过程。\n\n关于个人背景与方法\n我习惯以结构化的视角梳理复杂问题，同时保持对材质、光影与细节秩序的敏感度。希望通过这一册作品集，完整呈现过往实践的思考脉络与阶段成果。',
+        secondary:
+          'This portfolio gathers representative works spanning curatorial operations, digital products, architectural design, and personal photography and modeling over recent years. Each chapter searches for clarity between real-world context, human needs, and visual structure.\n\nMoving from hands-on campus workshops to city-scale public art seasons, web tools, and spatial design collaborations, these projects of varying scales record a continuous practice of framing questions, coordinating resources, and carrying concepts through to execution.\n\nBackground and Approach\nI tend to approach complex briefs through structured workflows while remaining attentive to material nuance, light, and typographic order. This edition serves as a calm, cohesive record of the thinking process and outcomes behind each project.',
+        toc: '',
+        creditLabel: 'Portfolio & Curation\n个人作品集 · 编撰',
+        displayLine1: 'PORTFOLIO',
+      },
+      slotCaptions: {},
+    },
+    {
+      id: 'p-01-qa-l',
+      chapterId: 'ch-01',
+      code: '005',
+      label: '导览问答 · 左页',
+      templateId: 'editorial-qa-left',
+      slotIds: [],
+      slotRoles: [],
+      background: {
+        color: '#EDF5F1',
+        inkMode: 'auto',
+      },
+      content: {
+        title: '假如我不是设计师',
+        meta: 'Editor: Personal Edition\n编辑：个人作品集',
+        body: '你有没有想过，如果最初没有走向设计或策划，现在的自己会做些什么？在这一页里，我们暂别项目图纸与排期表，回到日常观察、童年兴趣与跨学科的想象中，记录那些构成个人视角与审美来源的小小线索，看看不同身份背后的共同热忱。',
+        secondary:
+          'Have you ever wondered what you would be if you were not a designer? With all the different dreams and possibilities, do you still remember why you chose this path? Stepping away from schedules and drawings for a moment, this spread gathers candid reflections on curiosity, hobbies, and everyday observations—retracing the small personal sparks that quietly inform our spatial and visual work.',
+        toc: 'Keywords:\n空间策划\n数字产品\n建筑设计\n摄影影像\n实体建造\n日常观察',
+        runningRight: 'PORTFOLIO',
+        displayLine1: 'If I Were Not A Designer',
+      },
+      slotCaptions: {},
+    },
+    {
+      id: 'p-01-qa-r',
+      chapterId: 'ch-01',
+      code: '006',
+      label: '导览问答 · 右页',
+      templateId: 'editorial-qa-right',
+      slotIds: [],
+      slotRoles: [],
+      background: {
+        color: '#EDF5F1',
+        inkMode: 'auto',
+      },
+      content: {
+        title: '导览问答 · 右页',
+        meta: 'What was your childhood dream job?\nFrom a young age I was drawn to making things with my hands and observing how spaces invite people to stay.\n\nWhat do you do in your spare time?\nI spend weekends wandering neighborhoods with a camera, sketching everyday details, and collecting printed matter.\n\nIf you were not a designer, what would you be?\nProbably a filmmaker or a documentary editor—shaping pace, light, and narrative through moving images.',
+        body: '童年的梦想职业是什么？\n小时候总喜欢拆解与搭建日常物件，对空间如何让人停留和交谈充满好奇。\n\n空闲的时候会做什么，有什么爱好？\n平时喜欢阅读建筑与视觉设计类的书籍，也会在傍晚带着相机散步记录光影。\n\n假如你不是设计师，你会做什么？\n或许会成为一名策展人或厨师，同样是在有限的材料与时间里组合出有温度的体验。',
+        secondary:
+          'What was your childhood dream job?\nI loved taking everyday objects apart and imagining how spaces invite people to gather and linger.\n\nWhat do you do in your spare time, do you have any hobbies?\nI rarely pass up a quiet evening reading monographs on architecture and editorial design, or walking the waterfront with a camera.\n\nIf you were not a designer, what would you be?\nMost likely a curator or a chef—crafting memorable sequences from honest materials and careful timing.',
+        toc: '童年的梦想职业是什么？\n很小的时候就喜欢用双手拼搭各种结构，也喜欢记录城市角落里发生的小故事。\n\n空闲的时候会做什么，有什么爱好？\n周末常去老城区拍摄街头光影与肌理，也会整理旅途中的票据与印刷小册子，作为后续排版的灵感库。\n\n假如你不是设计师，你会做什么？\n大概会选择去做纪录片剪辑或出版编辑——同样是通过节奏、留白与顺序来讲述一个完整而真诚的故事。',
+        runningLeft: 'If I Were Not A Designer',
+        runningRight: '006',
+        creditLabel: '姓名 / Name 01\n策划与设计\nXiamen',
+        creditValue: '姓名 / Name 02\n视觉与影像\nXiamen',
+      },
+      slotCaptions: {},
+    },
 
     // 2. 策划运营类 — 章节开篇跨页（参考图 010 / 011）
     {

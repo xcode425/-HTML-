@@ -132,6 +132,7 @@ export function generateStandaloneHtml(
           const motionAttr = options.includeMotionHooks ? ' data-motion-role="media"' : '';
           const mmAttr = `data-mm="${slot.x},${slot.y},${slot.w},${slot.h}"`;
 
+          const radiusStyle = slot.circular ? 'border-radius:50%;' : '';
           if (crop && (options.embedDataUrls ? images[slot.id] : true)) {
             const p = computeSlotImagePlacementMm(
               slot,
@@ -141,12 +142,12 @@ export function generateStandaloneHtml(
               crop.offsetX,
               crop.offsetY
             );
-            return `<figure class="media-slot"${motionAttr} data-slot-id="${escapeHtml(slot.id)}" ${mmAttr} style="left:${slot.x}mm;top:${slot.y}mm;width:${slot.w}mm;height:${slot.h}mm;">
+            return `<figure class="media-slot"${motionAttr} data-slot-id="${escapeHtml(slot.id)}" ${mmAttr} style="left:${slot.x}mm;top:${slot.y}mm;width:${slot.w}mm;height:${slot.h}mm;${radiusStyle}">
           <img src="${escapeHtml(src)}" alt="${escapeHtml(slot.id)}" style="left:${p.left.toFixed(3)}mm;top:${p.top.toFixed(3)}mm;width:${p.width.toFixed(3)}mm;height:${p.height.toFixed(3)}mm;" />
         </figure>`;
           }
 
-          return `<figure class="media-slot media-slot--empty"${motionAttr} data-slot-id="${escapeHtml(slot.id)}" ${mmAttr} style="left:${slot.x}mm;top:${slot.y}mm;width:${slot.w}mm;height:${slot.h}mm;">
+          return `<figure class="media-slot media-slot--empty"${motionAttr} data-slot-id="${escapeHtml(slot.id)}" ${mmAttr} style="left:${slot.x}mm;top:${slot.y}mm;width:${slot.w}mm;height:${slot.h}mm;${radiusStyle}">
           <span>${escapeHtml(slot.id)} · ${escapeHtml(slot.role)}</span>
         </figure>`;
         })
@@ -194,13 +195,25 @@ export function generateStandaloneHtml(
         .filter(Boolean)
         .join('\n        ');
 
-      return `    <article class="portfolio-page" data-page-index="${pageIdx + 1}" data-page-code="${escapeHtml(page.code)}" data-chapter="${escapeHtml(folder)}" data-template="${escapeHtml(page.templateId)}" aria-label="${escapeHtml(page.label)}" style="background:${bgColor};">
+      return `      <article class="portfolio-page" data-page-index="${pageIdx + 1}" data-page-code="${escapeHtml(page.code)}" data-chapter="${escapeHtml(folder)}" data-template="${escapeHtml(page.templateId)}" aria-label="${escapeHtml(page.label)}" style="background:${bgColor};">
         ${bgImageHtml}
         ${rulesHtml}
         ${imagesHtml}
         ${textsHtml}
-    </article>`;
+      </article>`;
+    });
+
+  const chapterGroupsHtml = state.chapters
+    .filter((c) => c.selected)
+    .map((chapter) => {
+      const items = pages
+        .map((p, idx) => ({ p, html: pagesHtml[idx] }))
+        .filter(({ p }) => p.chapterId === chapter.id)
+        .map(({ html }) => html);
+      if (items.length === 0) return '';
+      return `    <section class="portfolio-chapter-group" data-chapter="${escapeHtml(chapter.folderName)}">\n${items.join('\n\n')}\n    </section>`;
     })
+    .filter(Boolean)
     .join('\n\n');
 
   const googleFontsHref = buildGoogleFontsStylesheetUrl(pages, state.settings.fonts);
@@ -407,7 +420,13 @@ export function generateStandaloneHtml(
       align-items: center;
       gap: 28px;
     }
-    .portfolio-stage.is-spread {
+    .portfolio-chapter-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+    .portfolio-stage.is-spread .portfolio-chapter-group {
       display: grid;
       grid-template-columns: repeat(2, var(--page-w));
       justify-content: center;
@@ -471,7 +490,9 @@ export function generateStandaloneHtml(
       }
       .export-toolbar { display: none !important; }
       .portfolio-stage,
-      .portfolio-stage.is-spread {
+      .portfolio-stage.is-spread,
+      .portfolio-chapter-group,
+      .portfolio-stage.is-spread .portfolio-chapter-group {
         display: block !important;
         gap: 0 !important;
       }
@@ -480,7 +501,7 @@ export function generateStandaloneHtml(
         break-after: page;
         page-break-after: always;
       }
-      .portfolio-page:last-child {
+      .portfolio-chapter-group:last-child .portfolio-page:last-child {
         break-after: auto;
         page-break-after: auto;
       }
@@ -493,7 +514,7 @@ export function generateStandaloneHtml(
 </head>
 <body>${toolbarHtml}
   <main class="portfolio-stage${initialMode === 'spread' ? ' is-spread' : ''}">
-${pagesHtml}
+${chapterGroupsHtml}
   </main>${scriptHtml}
 </body>
 </html>

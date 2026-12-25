@@ -227,7 +227,11 @@ export async function renderPageToJpgBlob(
         );
         ctx.save();
         ctx.beginPath();
-        ctx.rect(sx, sy, sw, sh);
+        if (slot.circular) {
+          ctx.arc(sx + sw / 2, sy + sh / 2, Math.min(sw, sh) / 2, 0, Math.PI * 2);
+        } else {
+          ctx.rect(sx, sy, sw, sh);
+        }
         ctx.clip();
         ctx.drawImage(
           img,
@@ -240,16 +244,29 @@ export async function renderPageToJpgBlob(
       } catch {
         // Fallback placeholder if image fails to decode
         ctx.fillStyle = '#F4F4F2';
-        ctx.fillRect(sx, sy, sw, sh);
+        ctx.beginPath();
+        if (slot.circular) {
+          ctx.arc(sx + sw / 2, sy + sh / 2, Math.min(sw, sh) / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(sx, sy, sw, sh);
+        }
       }
     } else if (showGuides) {
       ctx.save();
       ctx.fillStyle = '#F4F4F2';
-      ctx.fillRect(sx, sy, sw, sh);
       ctx.strokeStyle = '#BDBDB7';
       ctx.lineWidth = Math.max(1, 0.3 * pxPerMm);
       ctx.setLineDash([4 * pxPerMm * 0.6, 3 * pxPerMm * 0.6]);
-      ctx.strokeRect(sx, sy, sw, sh);
+      if (slot.circular) {
+        ctx.beginPath();
+        ctx.arc(sx + sw / 2, sy + sh / 2, Math.min(sw, sh) / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillRect(sx, sy, sw, sh);
+        ctx.strokeRect(sx, sy, sw, sh);
+      }
       ctx.setLineDash([]);
       ctx.fillStyle = '#52525B';
       ctx.textAlign = 'center';

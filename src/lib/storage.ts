@@ -215,10 +215,61 @@ export function loadPortfolioState(): PortfolioDocumentState {
       });
     }
 
+    if (parsedVersion < 12) {
+      const hasIntroL = pages.some((p) => p.id === 'p-01-intro-l');
+      const hasIntroR = pages.some((p) => p.id === 'p-01-intro-r');
+      const seedIntroL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-01-intro-l');
+      const seedIntroR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-01-intro-r');
+      const toInsert = [
+        !hasIntroL ? seedIntroL : null,
+        !hasIntroR ? seedIntroR : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-02', 'p-01'],
+          'ch-01'
+        );
+      }
+    }
+
+    if (parsedVersion < 13) {
+      const hasQaL = pages.some((p) => p.id === 'p-01-qa-l');
+      const hasQaR = pages.some((p) => p.id === 'p-01-qa-r');
+      const seedQaL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-01-qa-l');
+      const seedQaR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-01-qa-r');
+      const toInsert = [
+        !hasQaL ? seedQaL : null,
+        !hasQaR ? seedQaR : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-01-intro-r', 'p-01-intro-l', 'p-02'],
+          'ch-01'
+        );
+      }
+    }
+
+    if (parsedVersion < 14) {
+      pages = pages.map((page) => {
+        if (page.id === 'p-01-qa-r' && page.templateId === 'editorial-qa-right') {
+          return {
+            ...page,
+            slotIds: [],
+            slotRoles: [],
+          };
+        }
+        return page;
+      });
+    }
+
     pages = normalizePagesByChapter(parsed.chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 11),
+      version: Math.max(parsedVersion, 14),
       chapters: parsed.chapters,
       pages,
       crops: parsed.crops ?? {},

@@ -172,9 +172,10 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
       const relFile = folderName + '/' + slot.id + ext;
       const altRelFile = crop?.fileName ? folderName + '/' + crop.fileName : relFile;
 
+      const shapeFn = slot.circular ? 'page.ovals.add' : 'page.rectangles.add';
       lines.push('');
       lines.push('    // 图片框编号: ' + slot.id + ' (' + escapeJsString(slot.role) + ')');
-      lines.push('    var rect = page.rectangles.add(imageLayer, {');
+      lines.push('    var rect = ' + shapeFn + '(imageLayer, {');
       lines.push('      geometricBounds: [' + roundMm(slot.y) + ', ' + roundMm(slot.x) + ', ' + roundMm(slot.y + slot.h) + ', ' + roundMm(slot.x + slot.w) + '],');
       lines.push('      fillColor: placeholderFill,');
       lines.push('      strokeColor: placeholderStroke,');

@@ -305,12 +305,14 @@ export default function App() {
   };
 
   const applyBackgroundToSpread = (pageId: string) => {
-    const idx = visiblePages.findIndex((p) => p.id === pageId);
-    if (idx === -1) return;
-    const source = visiblePages[idx];
-    const spreadStart = Math.floor(idx / 2) * 2;
+    const source = visiblePages.find((p) => p.id === pageId);
+    if (!source) return;
+    const chapterPages = visiblePages.filter((p) => p.chapterId === source.chapterId);
+    const localIdx = chapterPages.findIndex((p) => p.id === pageId);
+    if (localIdx === -1) return;
+    const spreadStart = Math.floor(localIdx / 2) * 2;
     const targetIds = new Set(
-      visiblePages.slice(spreadStart, spreadStart + 2).map((p) => p.id)
+      chapterPages.slice(spreadStart, spreadStart + 2).map((p) => p.id)
     );
     const copiedBg = source.background ? { ...source.background } : undefined;
     setState((prev) => ({
@@ -423,11 +425,15 @@ export default function App() {
       const neededCount =
         templateId === 'editorial-opener-left' ||
         templateId === 'editorial-opener-right' ||
-        templateId === 'editorial-feature-right'
+        templateId === 'editorial-feature-right' ||
+        templateId === 'editorial-manifesto-left' ||
+        templateId === 'editorial-qa-left' ||
+        templateId === 'editorial-qa-right'
           ? 0
           : templateId === 'editorial-feature-left' ||
               templateId === 'editorial-case-right' ||
-              templateId === 'editorial-story-left'
+              templateId === 'editorial-story-left' ||
+              templateId === 'editorial-profile-right'
             ? 1
             : templateId === 'editorial-case-left' ||
                 templateId === 'editorial-poster-left' ||
@@ -743,17 +749,21 @@ export default function App() {
     { id: 'jsx', label: '导出交付' },
   ];
 
-  // Build spread pairs when spreadMode === 'spread'
+  // Build spread pairs strictly within each chapter so different chapters never share a row
   const spreadRows = useMemo(() => {
     if (state.settings.spreadMode === 'single') {
       return visiblePages.map((p) => [p]);
     }
     const rows: PortfolioPage[][] = [];
-    for (let i = 0; i < visiblePages.length; i += 2) {
-      rows.push(visiblePages.slice(i, i + 2));
+    for (const chapter of state.chapters) {
+      if (!chapter.selected) continue;
+      const chPages = visiblePages.filter((p) => p.chapterId === chapter.id);
+      for (let i = 0; i < chPages.length; i += 2) {
+        rows.push(chPages.slice(i, i + 2));
+      }
     }
     return rows;
-  }, [visiblePages, state.settings.spreadMode]);
+  }, [state.chapters, visiblePages, state.settings.spreadMode]);
 
   return (
     <div className="min-h-screen bg-[#F3F3F1] text-[#18181B]">

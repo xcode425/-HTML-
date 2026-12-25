@@ -19,10 +19,14 @@ export function getTextFieldLabel(
     case 'displayLine3':
       return '主视觉大标 3';
     case 'title':
+      if (templateId === 'editorial-manifesto-left') return '英文宣言大字';
       return '标题';
     case 'meta':
       if (templateId === 'editorial-case-left') return '参展单位 · 右列';
       if (templateId === 'editorial-opener-right') return '英文译名说明';
+      if (templateId === 'editorial-manifesto-left') return '页脚网址 / 注释';
+      if (templateId === 'editorial-profile-right') return '个人资料清单';
+      if (templateId === 'editorial-qa-right') return '第 2 组英文问答';
       if (
         templateId === 'editorial-story-left' ||
         templateId === 'editorial-poster-left' ||
@@ -37,10 +41,14 @@ export function getTextFieldLabel(
         templateId === 'editorial-case-right' ||
         templateId === 'editorial-story-left' ||
         templateId === 'editorial-poster-left' ||
-        templateId === 'editorial-poster-right'
+        templateId === 'editorial-poster-right' ||
+        templateId === 'editorial-profile-right' ||
+        templateId === 'editorial-qa-left'
       ) {
         return '中文正文';
       }
+      if (templateId === 'editorial-qa-right') return '第 1 组中文问答';
+      if (templateId === 'editorial-manifesto-left') return '中文译文';
       if (templateId === 'editorial-feature-right') return '竖排中文题';
       return '正文';
     case 'secondary':
@@ -50,13 +58,18 @@ export function getTextFieldLabel(
         templateId === 'editorial-feature-right' ||
         templateId === 'editorial-story-left' ||
         templateId === 'editorial-poster-left' ||
-        templateId === 'editorial-poster-right'
+        templateId === 'editorial-poster-right' ||
+        templateId === 'editorial-profile-right' ||
+        templateId === 'editorial-qa-left'
       ) {
         return '英文正文';
       }
+      if (templateId === 'editorial-qa-right') return '第 1 组英文问答';
       return '副文';
     case 'toc':
       if (templateId === 'editorial-case-left') return '参展单位 · 左列';
+      if (templateId === 'editorial-qa-left') return '左侧索引列表';
+      if (templateId === 'editorial-qa-right') return '第 2 组中文问答';
       return '目录';
     case 'creditLabel':
       return '署名标签';

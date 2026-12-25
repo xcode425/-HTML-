@@ -12,6 +12,10 @@ export type PageTemplateId =
   | 'editorial-story-right'
   | 'editorial-poster-left'
   | 'editorial-poster-right'
+  | 'editorial-manifesto-left'
+  | 'editorial-profile-right'
+  | 'editorial-qa-left'
+  | 'editorial-qa-right'
   | 'toc-index'
   | 'bio-profile'
   | 'hero-duo'
@@ -33,6 +37,8 @@ export interface ImageSlotDef extends MmRect {
   role: string;
   /** Optional caption editable by user */
   caption: string;
+  /** Optional circular clipping mask (e.g. for portrait avatars) */
+  circular?: boolean;
   /** Optional cross-spread shared container mapping this clipped slice to a wider virtual image frame */
   spreadSpan?: {
     totalW: number;

@@ -346,6 +346,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                     : 'bg-transparent'
               }`}
               style={{
+                borderRadius: slot.circular ? '9999px' : undefined,
                 borderTop: frameBorderStyle,
                 borderBottom: frameBorderStyle,
                 borderLeft: isSpanRight ? 'none' : frameBorderStyle,
