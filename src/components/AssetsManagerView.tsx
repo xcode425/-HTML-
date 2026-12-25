@@ -45,8 +45,13 @@ export const AssetsManagerView: React.FC<AssetsManagerViewProps> = ({
   const jsonInputRef = useRef<HTMLInputElement | null>(null);
   const targetSlotRef = useRef<string | null>(null);
 
-  const totalSlots = pages.reduce((acc, p) => acc + resolvePageGeometry(p).imageSlots.length, 0);
-  const mappedCount = Object.keys(images).length;
+  const totalSlots = pages.reduce(
+    (acc, p) =>
+      acc +
+      resolvePageGeometry(p).imageSlots.filter((s) => s.spreadSpan?.part !== 'right').length,
+    0
+  );
+  const mappedCount = Object.keys(images).filter((k) => !k.startsWith('bg:')).length;
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-8">
@@ -107,12 +112,14 @@ export const AssetsManagerView: React.FC<AssetsManagerViewProps> = ({
         {chapters.map((chapter) => {
           const chPages = pages.filter((p) => p.chapterId === chapter.id);
           const chRows = chPages.flatMap((page) =>
-            resolvePageGeometry(page).imageSlots.map((slot) => ({
-              page,
-              slot,
-              crop: crops[slot.id],
-              src: images[slot.id],
-            }))
+            resolvePageGeometry(page)
+              .imageSlots.filter((slot) => slot.spreadSpan?.part !== 'right')
+              .map((slot) => ({
+                page,
+                slot,
+                crop: crops[slot.id],
+                src: images[slot.id],
+              }))
           );
 
           return (
@@ -194,7 +201,7 @@ export const AssetsManagerView: React.FC<AssetsManagerViewProps> = ({
                           </div>
                         </td>
                         <td className="px-4 py-2.5 font-mono text-[#52525B] tabular-nums whitespace-nowrap">
-                          {slot.w.toFixed(1)} × {slot.h.toFixed(1)}
+                          {(slot.spreadSpan?.totalW ?? slot.w).toFixed(1)} × {(slot.spreadSpan?.totalH ?? slot.h).toFixed(1)}
                         </td>
                         <td className="px-4 py-2.5">
                           {src && crop ? (

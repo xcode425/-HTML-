@@ -47,12 +47,14 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
     () =>
       pages.flatMap((page) => {
         const ch = chapterById.get(page.chapterId);
-        return resolvePageGeometry(page).imageSlots.map((slot) => ({
-          page,
-          chapter: ch,
-          slot,
-          hasImage: Boolean(images[slot.id] && crops[slot.id]),
-        }));
+        return resolvePageGeometry(page)
+          .imageSlots.filter((slot) => slot.spreadSpan?.part !== 'right')
+          .map((slot) => ({
+            page,
+            chapter: ch,
+            slot,
+            hasImage: Boolean(images[slot.id] && crops[slot.id]),
+          }));
       }),
     [pages, chapterById, images, crops]
   );
@@ -71,19 +73,21 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
 
   const activeSrc = activeItem ? images[activeItem.slot.id] : undefined;
   const activeCrop = activeItem ? crops[activeItem.slot.id] : undefined;
+  const effectiveW = activeItem ? activeItem.slot.spreadSpan?.totalW ?? activeItem.slot.w : 1;
+  const effectiveH = activeItem ? activeItem.slot.spreadSpan?.totalH ?? activeItem.slot.h : 1;
 
   const placement = useMemo(() => {
     if (!activeItem || !activeCrop) return null;
     return computeImagePlacementMm(
-      activeItem.slot.w,
-      activeItem.slot.h,
+      effectiveW,
+      effectiveH,
       activeCrop.naturalWidth,
       activeCrop.naturalHeight,
       activeCrop.scale,
       activeCrop.offsetX,
       activeCrop.offsetY
     );
-  }, [activeItem, activeCrop]);
+  }, [activeItem, activeCrop, effectiveW, effectiveH]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!activeItem || !activeCrop || !activeSrc || !frameRef.current) return;
@@ -106,8 +110,8 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
     const nextX = d.offsetX + (e.clientX - d.startX) / d.rectW;
     const nextY = d.offsetY + (e.clientY - d.startY) / d.rectH;
     const clamped = clampOffsetsForCrop(
-      activeItem.slot.w,
-      activeItem.slot.h,
+      effectiveW,
+      effectiveH,
       activeCrop.naturalWidth,
       activeCrop.naturalHeight,
       activeCrop.scale,
@@ -125,8 +129,8 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
   const handleZoomChange = (nextScale: number) => {
     if (!activeItem || !activeCrop) return;
     const clamped = clampOffsetsForCrop(
-      activeItem.slot.w,
-      activeItem.slot.h,
+      effectiveW,
+      effectiveH,
       activeCrop.naturalWidth,
       activeCrop.naturalHeight,
       nextScale,
@@ -218,7 +222,7 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                     </div>
                     <div className="mt-0.5 truncate text-xs text-[#52525B]">{page.label}</div>
                     <div className="mt-0.5 text-[11px] text-[#A1A1AA] tabular-nums">
-                      {slot.role} · {slot.w.toFixed(0)}×{slot.h.toFixed(0)}mm
+                      {slot.role} · {(slot.spreadSpan?.totalW ?? slot.w).toFixed(0)}×{(slot.spreadSpan?.totalH ?? slot.h).toFixed(0)}mm
                     </div>
                   </div>
                 </button>
@@ -242,7 +246,7 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                   <span className="text-[#71717A]">{activeItem.slot.role}</span>
                 </div>
                 <div className="mt-0.5 font-mono text-[11px] text-[#71717A] tabular-nums">
-                  框尺寸 {activeItem.slot.w.toFixed(1)} × {activeItem.slot.h.toFixed(1)} mm · 坐标 ({activeItem.slot.x.toFixed(1)}, {activeItem.slot.y.toFixed(1)}) mm
+                  框尺寸 {effectiveW.toFixed(1)} × {effectiveH.toFixed(1)} mm · 坐标 ({activeItem.slot.x.toFixed(1)}, {activeItem.slot.y.toFixed(1)}) mm
                 </div>
               </div>
 
@@ -292,8 +296,8 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                 }`}
                 style={{
                   width: '100%',
-                  maxWidth: `${Math.min(540, Math.max(260, (activeItem.slot.w / activeItem.slot.h) * 380))}px`,
-                  aspectRatio: `${activeItem.slot.w} / ${activeItem.slot.h}`,
+                  maxWidth: `${Math.min(540, Math.max(260, (effectiveW / effectiveH) * 380))}px`,
+                  aspectRatio: `${effectiveW} / ${effectiveH}`,
                 }}
                 onClick={() => {
                   if (!activeSrc) fileInputRef.current?.click();
@@ -308,10 +312,10 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                     draggable={false}
                     className="pointer-events-none absolute max-w-none max-h-none opacity-20"
                     style={{
-                      left: `${(placement.left / activeItem.slot.w) * 100}%`,
-                      top: `${(placement.top / activeItem.slot.h) * 100}%`,
-                      width: `${(placement.width / activeItem.slot.w) * 100}%`,
-                      height: `${(placement.height / activeItem.slot.h) * 100}%`,
+                      left: `${(placement.left / effectiveW) * 100}%`,
+                      top: `${(placement.top / effectiveH) * 100}%`,
+                      width: `${(placement.width / effectiveW) * 100}%`,
+                      height: `${(placement.height / effectiveH) * 100}%`,
                     }}
                   />
                 )}
@@ -326,10 +330,10 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                         draggable={false}
                         className="pointer-events-none absolute max-w-none max-h-none"
                         style={{
-                          left: `${(placement.left / activeItem.slot.w) * 100}%`,
-                          top: `${(placement.top / activeItem.slot.h) * 100}%`,
-                          width: `${(placement.width / activeItem.slot.w) * 100}%`,
-                          height: `${(placement.height / activeItem.slot.h) * 100}%`,
+                          left: `${(placement.left / effectiveW) * 100}%`,
+                          top: `${(placement.top / effectiveH) * 100}%`,
+                          width: `${(placement.width / effectiveW) * 100}%`,
+                          height: `${(placement.height / effectiveH) * 100}%`,
                         }}
                       />
                       {/* Drafting rule-of-thirds overlay */}

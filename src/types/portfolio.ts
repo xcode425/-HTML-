@@ -4,6 +4,14 @@ export const A4_HEIGHT_MM = 297;
 export type PageTemplateId =
   | 'editorial-opener-left'
   | 'editorial-opener-right'
+  | 'editorial-feature-left'
+  | 'editorial-feature-right'
+  | 'editorial-case-left'
+  | 'editorial-case-right'
+  | 'editorial-story-left'
+  | 'editorial-story-right'
+  | 'editorial-poster-left'
+  | 'editorial-poster-right'
   | 'toc-index'
   | 'bio-profile'
   | 'hero-duo'
@@ -25,6 +33,14 @@ export interface ImageSlotDef extends MmRect {
   role: string;
   /** Optional caption editable by user */
   caption: string;
+  /** Optional cross-spread shared container mapping this clipped slice to a wider virtual image frame */
+  spreadSpan?: {
+    totalW: number;
+    totalH: number;
+    sliceX: number;
+    sliceY: number;
+    part: 'left' | 'right';
+  };
 }
 
 export type TextFieldKey =
@@ -37,7 +53,10 @@ export type TextFieldKey =
   | 'runningRight'
   | 'displayNum'
   | 'displayLine1'
-  | 'displayLine2';
+  | 'displayLine2'
+  | 'displayLine3'
+  | 'creditLabel'
+  | 'creditValue';
 
 export interface TextFrameDef extends MmRect {
   id: string;
@@ -48,7 +67,9 @@ export interface TextFrameDef extends MmRect {
   fontSizePt: number;
   fontWeight: 400 | 500 | 600 | 700 | 800;
   lineHeight: number;
-  align: 'left' | 'right' | 'center';
+  align: 'left' | 'right' | 'center' | 'justify';
+  /** Enable automatic hyphenation (e.g. for justified English prose) */
+  hyphenate?: boolean;
   color: string;
   /** Optional rotation around left-top origin in degrees (e.g. -90 for bottom-to-top vertical display type) */
   rotateDeg?: number;
@@ -60,6 +81,10 @@ export interface TextFrameDef extends MmRect {
   paragraphGapMm?: number;
   /** Use clean editorial single-line input instead of multi-line textarea when appropriate */
   singleLine?: boolean;
+  /** True upright vertical Chinese/CJK typesetting (writing-mode: vertical-rl) */
+  verticalRl?: boolean;
+  /** Optional subtle zIndex override for layered editorial spreads */
+  zIndex?: number;
 }
 
 export interface PageContent {
@@ -73,6 +98,31 @@ export interface PageContent {
   displayNum?: string;
   displayLine1?: string;
   displayLine2?: string;
+  displayLine3?: string;
+  creditLabel?: string;
+  creditValue?: string;
+}
+
+export interface FontSettings {
+  /** Primary Latin / English body & metadata font family name */
+  latinFont: string;
+  /** Optional display / heading font override (empty string = follow latinFont) */
+  displayFont?: string;
+  /** Primary CJK / Chinese font family name */
+  cjkFont: string;
+}
+
+export type InkMode = 'auto' | 'dark' | 'light';
+
+export interface PageBackgroundSettings {
+  /** Hex background color, defaults to "#FFFFFF" */
+  color: string;
+  /** Optional background image opacity (0.05..1), defaults to 1 */
+  imageOpacity?: number;
+  /** Background image sizing mode, defaults to "cover" */
+  imageFit?: 'cover' | 'contain';
+  /** Ink/rule contrast adaptation mode, defaults to "auto" */
+  inkMode?: InkMode;
 }
 
 export interface PortfolioPage {
@@ -90,6 +140,10 @@ export interface PortfolioPage {
   slotCaptions: Record<string, string>;
   /** Optional user-adjusted font size overrides in pt keyed by logical text field */
   fontSizeOverrides?: Partial<Record<TextFieldKey, number>>;
+  /** Optional per-page background color / image / ink adaptation settings */
+  background?: PageBackgroundSettings;
+  /** Optional per-page font overrides (merged on top of global StudioSettings.fonts) */
+  fontOverrides?: Partial<FontSettings>;
 }
 
 export interface PortfolioChapter {
@@ -141,6 +195,8 @@ export interface StudioSettings {
   zoom: number;
   /** Single page vs spread preview mode */
   spreadMode: 'single' | 'spread';
+  /** Global font scheme applied across pages unless overridden per page */
+  fonts?: FontSettings;
 }
 
 export interface PortfolioDocumentState {

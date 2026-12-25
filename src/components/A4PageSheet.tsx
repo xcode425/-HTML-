@@ -4,11 +4,21 @@ import {
   A4_HEIGHT_MM,
   A4_WIDTH_MM,
   CropState,
+  FontSettings,
   ImageSlotDef,
   PortfolioPage,
   TextFrameDef,
 } from '../types/portfolio';
-import { clampOffsetsForCrop, computeImagePlacementMm, resolvePageGeometry } from '../lib/templates';
+import { clampOffsetsForCrop, computeSlotImagePlacementMm, resolvePageGeometry } from '../lib/templates';
+import {
+  buildFontStackForField,
+  getPageBackgroundColor,
+  getPageBackgroundImageKey,
+  resolveEffectiveFonts,
+  resolveInkIsLight,
+  resolveRuleColor,
+  resolveTextColor,
+} from '../lib/appearance';
 
 /** 1mm in CSS pixels at 96dpi */
 const MM_TO_PX = 96 / 25.4;
@@ -18,6 +28,7 @@ interface A4PageSheetProps {
   chapterFolder: string;
   images: Record<string, string>;
   crops: Record<string, CropState>;
+  globalFonts?: FontSettings;
   selectedSlotId: string | null;
   selectedPageId: string | null;
   showGuides: boolean;
@@ -31,6 +42,7 @@ interface A4PageSheetProps {
   onResetCrop: (slotId: string) => void;
   onUploadFileToSlot: (slotId: string, file: File) => void;
   onUpdateText: (pageId: string, field: TextFrameDef['field'], value: string) => void;
+  onSelectTextField?: (pageId: string, field: TextFrameDef['field']) => void;
 }
 
 export const A4PageSheet: React.FC<A4PageSheetProps> = ({
@@ -38,6 +50,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   chapterFolder,
   images,
   crops,
+  globalFonts,
   selectedSlotId,
   selectedPageId,
   showGuides,
@@ -51,8 +64,15 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   onResetCrop,
   onUploadFileToSlot,
   onUpdateText,
+  onSelectTextField,
 }) => {
   const geo = resolvePageGeometry(page);
+  const bgColor = getPageBackgroundColor(page);
+  const bgImageSrc = images[getPageBackgroundImageKey(page.id)];
+  const bgOpacity = page.background?.imageOpacity ?? 1;
+  const bgFit = page.background?.imageFit ?? 'cover';
+  const lightInk = resolveInkIsLight(page);
+  const effectiveFonts = resolveEffectiveFonts(page, globalFonts);
   const [draggingSlotId, setDraggingSlotId] = useState<string | null>(null);
   const [dropHoverSlotId, setDropHoverSlotId] = useState<string | null>(null);
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
@@ -94,8 +114,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       startClientY: e.clientY,
       startOffsetX: crop.offsetX,
       startOffsetY: crop.offsetY,
-      frameW: slot.w,
-      frameH: slot.h,
+      frameW: slot.spreadSpan?.totalW ?? slot.w,
+      frameH: slot.spreadSpan?.totalH ?? slot.h,
       crop,
     };
   };
@@ -136,8 +156,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
     const delta = e.deltaY < 0 ? 0.08 : -0.08;
     const nextScale = Math.max(1, Math.min(4, Number((crop.scale + delta).toFixed(3))));
     const clamped = clampOffsetsForCrop(
-      slot.w,
-      slot.h,
+      slot.spreadSpan?.totalW ?? slot.w,
+      slot.spreadSpan?.totalH ?? slot.h,
       crop.naturalWidth,
       crop.naturalHeight,
       nextScale,
@@ -167,7 +187,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
 
   const innerSheet = (
     <div
-      className={`relative bg-white ${
+      className={`relative overflow-hidden ${
         printMode
           ? 'print-sheet'
           : `shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_30px_rgba(0,0,0,0.07)] transition-shadow ${
@@ -177,6 +197,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       style={{
         width: `${A4_WIDTH_MM}mm`,
         height: `${A4_HEIGHT_MM}mm`,
+        backgroundColor: bgColor,
         transform: printMode ? undefined : `scale(${zoom})`,
         transformOrigin: 'top left',
       }}
@@ -184,11 +205,26 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
         if (!printMode) onSelectPage(page.id);
       }}
     >
+      {/* Optional full-page background image */}
+      {bgImageSrc && (
+        <img
+          src={bgImageSrc}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full select-none"
+          style={{
+            objectFit: bgFit,
+            opacity: bgOpacity,
+          }}
+        />
+      )}
+
       {/* Optional margin reference guide (screen only) */}
       {!printMode && showMarginBox && (
         <div
           className="pointer-events-none absolute border border-dashed border-[#1D4ED8]/30"
-          style={{ left: '14mm', top: '14mm', width: '182mm', height: '269mm' }}
+          style={{ left: '14mm', top: '14mm', width: '182mm', height: '269mm', zIndex: 40 }}
         />
       )}
 
@@ -196,12 +232,14 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       {geo.rules.map((rule, idx) => (
         <div
           key={idx}
-          className="pointer-events-none absolute bg-[#D4D4D0]"
+          className="pointer-events-none absolute"
           style={{
             left: `${rule.x1}mm`,
             top: `${rule.y1}mm`,
             width: `${Math.max(0.25, rule.x2 - rule.x1)}mm`,
-            height: '0.25mm',
+            height: `${rule.thicknessMm ?? 0.25}mm`,
+            backgroundColor: resolveRuleColor(rule.color, lightInk),
+            zIndex: 5,
           }}
         />
       ))}
@@ -217,9 +255,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
 
         const placement =
           hasImage && crop
-            ? computeImagePlacementMm(
-                slot.w,
-                slot.h,
+            ? computeSlotImagePlacementMm(
+                slot,
                 crop.naturalWidth,
                 crop.naturalHeight,
                 crop.scale,
@@ -227,6 +264,17 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                 crop.offsetY
               )
             : null;
+        const displayW = slot.spreadSpan?.totalW ?? slot.w;
+        const displayH = slot.spreadSpan?.totalH ?? slot.h;
+        const isSpanLeft = slot.spreadSpan?.part === 'left';
+        const isSpanRight = slot.spreadSpan?.part === 'right';
+        const frameBorderStyle = isDropHover
+          ? '0.45mm solid #1D4ED8'
+          : isSelected
+            ? '0.4mm solid #1D4ED8'
+            : !hasImage && showGuides
+              ? '0.3mm dashed #BDBDB7'
+              : 'none';
 
         return (
           <div
@@ -298,14 +346,10 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                     : 'bg-transparent'
               }`}
               style={{
-                border:
-                  isDropHover
-                    ? '0.45mm solid #1D4ED8'
-                    : isSelected
-                      ? '0.4mm solid #1D4ED8'
-                      : !hasImage && showGuides
-                        ? '0.3mm dashed #BDBDB7'
-                        : 'none',
+                borderTop: frameBorderStyle,
+                borderBottom: frameBorderStyle,
+                borderLeft: isSpanRight ? 'none' : frameBorderStyle,
+                borderRight: isSpanLeft ? 'none' : frameBorderStyle,
               }}
             >
               {hasImage && placement ? (
@@ -322,14 +366,26 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                     height: `${placement.height}mm`,
                   }}
                 />
-              ) : showGuides ? (
-                <div className="flex h-full w-full flex-col items-center justify-center p-2 text-center">
+              ) : showGuides && !isSpanLeft ? (
+                <div
+                  className={`flex h-full flex-col items-center justify-center p-2 text-center ${
+                    isSpanRight ? 'absolute inset-y-0 -translate-x-1/2' : 'w-full'
+                  }`}
+                  style={
+                    isSpanRight && slot.spreadSpan
+                      ? {
+                          left: `${slot.spreadSpan.totalW / 2 - slot.spreadSpan.sliceX}mm`,
+                          width: '72mm',
+                        }
+                      : undefined
+                  }
+                >
                   <div className="font-mono text-[10pt] font-medium tracking-wide text-[#18181B]">
                     {slot.id}
                   </div>
                   <div className="mt-1 text-[8pt] text-[#71717A]">{slot.role}</div>
                   <div className="mt-0.5 font-mono text-[6.8pt] text-[#A1A1AA] tabular-nums">
-                    {slot.w.toFixed(1)} × {slot.h.toFixed(1)} mm
+                    {displayW.toFixed(1)} × {displayH.toFixed(1)} mm
                   </div>
                   {!printMode && (
                     <button
@@ -360,7 +416,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               )}
 
               {/* Non-printing slot ID corner tag when guides are enabled */}
-              {showGuides && hasImage && (
+              {showGuides && hasImage && !isSpanRight && (
                 <div className="pointer-events-none absolute left-1 top-1 bg-white/90 px-1.5 py-0.5 font-mono text-[6.5pt] font-medium text-[#18181B]">
                   {slot.id}
                   {crop ? ` · ${Math.round(crop.scale * 100)}%` : ''}
@@ -383,18 +439,30 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             }
           : {};
 
+        const resolvedColor = resolveTextColor(tf.color, lightInk);
+        const fontFamily = buildFontStackForField(effectiveFonts, tf.field);
+
         const baseStyle: React.CSSProperties = {
           left: `${tf.x}mm`,
           top: `${tf.y}mm`,
           width: `${tf.w}mm`,
           height: `${tf.h}mm`,
+          fontFamily,
           fontSize: `${tf.fontSizePt}pt`,
           fontWeight: tf.fontWeight,
           lineHeight: tf.lineHeight,
           letterSpacing: tf.letterSpacing,
           textAlign: tf.align,
-          color: isEmpty ? '#A1A1AA' : tf.color,
+          textAlignLast: tf.align === 'justify' ? 'left' : undefined,
+          hyphens: tf.hyphenate ? 'auto' : undefined,
+          color: isEmpty ? '#A1A1AA' : resolvedColor,
           overflow: tf.allowOverflow ? 'visible' : 'hidden',
+          ...(tf.verticalRl
+            ? {
+                writingMode: 'vertical-rl' as const,
+                textOrientation: 'upright' as const,
+              }
+            : {}),
           ...transformStyle,
         };
 
@@ -405,6 +473,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
           return (
             <div
               key={tf.id}
+              lang={tf.hyphenate ? 'en' : undefined}
               className={`absolute break-words ${tf.singleLine ? 'whitespace-nowrap' : 'whitespace-pre-wrap'}`}
               style={baseStyle}
             >
@@ -434,22 +503,25 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
           return (
             <div
               key={tf.id}
+              lang={tf.hyphenate ? 'en' : undefined}
               role="textbox"
               tabIndex={0}
               aria-label={`${page.label} ${tf.hint}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onSelectPage(page.id);
+                onSelectTextField?.(page.id, tf.field);
                 setEditingFieldId(tf.id);
               }}
               onFocus={() => {
                 onSelectPage(page.id);
+                onSelectTextField?.(page.id, tf.field);
                 setEditingFieldId(tf.id);
               }}
               className="absolute cursor-text break-words hover:ring-1 hover:ring-[#1D4ED8]/30 transition-shadow"
               style={{
                 ...baseStyle,
-                zIndex: 15,
+                zIndex: tf.zIndex ?? 15,
               }}
             >
               {paragraphs.map((para, idx) => (
@@ -475,8 +547,15 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               type="text"
               value={value}
               onChange={(e) => onUpdateText(page.id, tf.field, e.target.value)}
-              onFocus={() => onSelectPage(page.id)}
-              onClick={(e) => e.stopPropagation()}
+              onFocus={() => {
+                onSelectPage(page.id);
+                onSelectTextField?.(page.id, tf.field);
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectPage(page.id);
+                onSelectTextField?.(page.id, tf.field);
+              }}
               placeholder={showGuides ? tf.hint : ''}
               aria-label={`${page.label} ${tf.hint}`}
               spellCheck={false}
@@ -486,8 +565,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               style={{
                 ...baseStyle,
                 height: tf.rotateDeg ? `${tf.h}mm` : 'auto',
-                color: tf.color,
-                zIndex: tf.rotateDeg ? 18 : 15,
+                color: resolvedColor,
+                zIndex: tf.zIndex ?? (tf.rotateDeg ? 14 : 15),
               }}
             />
           );
@@ -496,17 +575,23 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
         return (
           <textarea
             key={tf.id}
+            lang={tf.hyphenate ? 'en' : undefined}
             autoFocus={isEditing}
             value={value}
             onChange={(e) => onUpdateText(page.id, tf.field, e.target.value)}
             onFocus={() => {
               onSelectPage(page.id);
+              onSelectTextField?.(page.id, tf.field);
               setEditingFieldId(tf.id);
             }}
             onBlur={() => {
               setEditingFieldId((curr) => (curr === tf.id ? null : curr));
             }}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectPage(page.id);
+              onSelectTextField?.(page.id, tf.field);
+            }}
             placeholder={showGuides ? tf.hint : ''}
             aria-label={`${page.label} ${tf.hint}`}
             spellCheck={false}
@@ -515,8 +600,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             }`}
             style={{
               ...baseStyle,
-              color: tf.color,
-              zIndex: 16,
+              color: resolvedColor,
+              zIndex: tf.zIndex ?? 16,
             }}
           />
         );

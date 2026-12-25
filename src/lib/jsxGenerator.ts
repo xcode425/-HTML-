@@ -3,7 +3,17 @@ import {
   A4_WIDTH_MM,
   PortfolioDocumentState,
 } from '../types/portfolio';
-import { computeImagePlacementMm, resolvePageGeometry } from './templates';
+import {
+  computeSlotImagePlacementMm,
+  getOrderedSelectedPages,
+  resolvePageGeometry,
+} from './templates';
+import {
+  getPageBackgroundColor,
+  parseHexRgb,
+  resolveEffectiveFonts,
+  resolveInkIsLight,
+} from './appearance';
 
 function escapeJsString(str: string): string {
   return str
@@ -33,11 +43,8 @@ export interface JsxMappingReport {
  * Uses the exact same A4 millimeter geometry and crop math as the HTML preview.
  */
 export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingReport {
-  const selectedChapterIds = new Set(
-    state.chapters.filter((ch) => ch.selected).map((ch) => ch.id)
-  );
-  const chapterById = new Map(state.chapters.map((ch) => [ch.id, ch]));
-  const selectedPages = state.pages.filter((p) => selectedChapterIds.has(p.chapterId));
+  const chapterById = new Map(state.chapters.map((c) => [c.id, c]));
+  const selectedPages = getOrderedSelectedPages(state.chapters, state.pages);
   const selectedChapters = state.chapters.filter((ch) => ch.selected);
 
   const lines: string[] = [];
@@ -81,6 +88,7 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
   lines.push('    return layer;');
   lines.push('  }');
   lines.push('');
+  lines.push('  var bgLayer = ensureLayer("背景色层", true);');
   lines.push('  var imageLayer = ensureLayer("图片框层", true);');
   lines.push('  var ruleLayer = ensureLayer("分隔线层", true);');
   lines.push('  var textLayer = ensureLayer("文字框层", true);');
@@ -101,6 +109,8 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
   lines.push('  var ruleColor = addColorIfMissing("RuleInk", [212, 212, 208]);');
   lines.push('  var inkDark = addColorIfMissing("InkDark", [24, 24, 27]);');
   lines.push('  var inkMuted = addColorIfMissing("InkMuted", [82, 82, 91]);');
+  lines.push('  var inkLight = addColorIfMissing("InkLight", [245, 245, 244]);');
+  lines.push('  var inkLightMuted = addColorIfMissing("InkLightMuted", [212, 212, 216]);');
   lines.push('  var refColor = addColorIfMissing("RefCobalt", [29, 78, 216]);');
   lines.push('');
   lines.push('  var missingLinks = [];');
@@ -114,18 +124,42 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
     lines.push('  // --- 第 ' + (pageIndex + 1) + ' 页: ' + escapeJsString(folderName) + ' / ' + escapeJsString(page.label) + ' (' + page.templateId + ') ---');
     lines.push('  (function () {');
     lines.push('    var page = doc.pages[' + pageIndex + '];');
+    const bgColor = getPageBackgroundColor(page);
+    const lightInk = resolveInkIsLight(page);
+    const effectiveFonts = resolveEffectiveFonts(page, state.settings.fonts);
+
     lines.push('    page.marginPreferences.top = 14;');
     lines.push('    page.marginPreferences.bottom = 14;');
     lines.push('    page.marginPreferences.left = 14;');
     lines.push('    page.marginPreferences.right = 14;');
     lines.push('');
 
+    if (bgColor !== '#FFFFFF') {
+      const [br, bg, bb] = parseHexRgb(bgColor);
+      const swatchName = `Bg_${bgColor.slice(1)}`;
+      lines.push('    var pageBgSwatch = addColorIfMissing("' + swatchName + '", [' + br + ', ' + bg + ', ' + bb + ']);');
+      lines.push('    page.rectangles.add(bgLayer, {');
+      lines.push('      geometricBounds: [0, 0, ' + A4_HEIGHT_MM + ', ' + A4_WIDTH_MM + '],');
+      lines.push('      fillColor: pageBgSwatch,');
+      lines.push('      strokeWeight: 0,');
+      lines.push('      label: "page-bg"');
+      lines.push('    });');
+      lines.push('');
+    }
+
     // Structural hairline rules
     geo.rules.forEach((rule) => {
+      const strokeVar = lightInk
+        ? rule.color === '#18181B'
+          ? 'inkLight'
+          : 'inkLightMuted'
+        : rule.color === '#18181B'
+          ? 'inkDark'
+          : 'ruleColor';
       lines.push('    var rLine = page.graphicLines.add(ruleLayer, {');
       lines.push('      geometricBounds: [' + roundMm(rule.y1) + ', ' + roundMm(rule.x1) + ', ' + roundMm(rule.y2) + ', ' + roundMm(rule.x2) + '],');
-      lines.push('      strokeWeight: "0.25mm",');
-      lines.push('      strokeColor: ruleColor');
+      lines.push('      strokeWeight: "' + roundMm(rule.thicknessMm ?? 0.25) + 'mm",');
+      lines.push('      strokeColor: ' + strokeVar);
       lines.push('    });');
     });
 
@@ -151,9 +185,8 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
 
       if (crop) {
         mappedImageCount += 1;
-        const placement = computeImagePlacementMm(
-          slot.w,
-          slot.h,
+        const placement = computeSlotImagePlacementMm(
+          slot,
           crop.naturalWidth,
           crop.naturalHeight,
           crop.scale,
@@ -209,7 +242,9 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
           ? 'Justification.RIGHT_ALIGN'
           : tf.align === 'center'
             ? 'Justification.CENTER_ALIGN'
-            : 'Justification.LEFT_ALIGN';
+            : tf.align === 'justify'
+              ? 'Justification.LEFT_JUSTIFIED'
+              : 'Justification.LEFT_ALIGN';
 
       lines.push('');
       lines.push('    // 文本框: ' + tf.field + (hasText ? '' : ' (空预留区)'));
@@ -221,9 +256,38 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
       lines.push('    tf.parentStory.pointSize = ' + tf.fontSizePt + ';');
       lines.push('    tf.parentStory.leading = ' + Number((tf.fontSizePt * tf.lineHeight).toFixed(2)) + ';');
       lines.push('    tf.parentStory.justification = ' + justification + ';');
-      lines.push('    tf.parentStory.fillColor = ' + (hasText && (tf.color === '#18181B' || tf.color === '#111111') ? 'inkDark' : 'inkMuted') + ';');
+      if (tf.hyphenate) {
+        lines.push('    tf.parentStory.hyphenation = true;');
+      }
+      const isPrimaryDark = tf.color === '#18181B' || tf.color === '#111111';
+      const fillVar = lightInk
+        ? isPrimaryDark
+          ? 'inkLight'
+          : 'inkLightMuted'
+        : hasText && isPrimaryDark
+          ? 'inkDark'
+          : 'inkMuted';
+      lines.push('    tf.parentStory.fillColor = ' + fillVar + ';');
+      const isDisplay =
+        tf.field === 'displayNum' ||
+        tf.field === 'displayLine1' ||
+        tf.field === 'displayLine2' ||
+        tf.field === 'displayLine3' ||
+        tf.field === 'title';
+      const hasCjk = /[\u4e00-\u9fff]/.test(contentText);
+      const preferredFont = hasCjk
+        ? effectiveFonts.cjkFont
+        : isDisplay && effectiveFonts.displayFont
+          ? effectiveFonts.displayFont
+          : effectiveFonts.latinFont;
+      if (preferredFont) {
+        lines.push('    try { tf.parentStory.appliedFont = "' + escapeJsString(preferredFont) + '"; } catch (e) {}');
+      }
       if (tf.paragraphGapMm) {
         lines.push('    tf.parentStory.spaceAfter = ' + roundMm(tf.paragraphGapMm) + ';');
+      }
+      if (tf.verticalRl) {
+        lines.push('    tf.parentStory.storyPreferences.storyOrientation = StoryOrientation.VERTICAL;');
       }
       if (tf.rotateDeg) {
         const ccwAngle = -tf.rotateDeg;

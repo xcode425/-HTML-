@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FileCode2,
   ImageDown,
+  Pencil,
   Plus,
   Printer,
   RotateCcw,
@@ -13,6 +14,8 @@ import {
 import {
   ActiveTab,
   CropState,
+  FontSettings,
+  PageBackgroundSettings,
   PageTemplateId,
   PortfolioDocumentState,
   PortfolioPage,
@@ -22,7 +25,9 @@ import {
 import { INITIAL_PORTFOLIO_STATE } from './data/initialPortfolio';
 import {
   clampOffsetsForCrop,
+  getOrderedSelectedPages,
   LAYOUT_TEMPLATES,
+  normalizePagesByChapter,
   resolvePageGeometry,
 } from './lib/templates';
 import {
@@ -40,9 +45,20 @@ import {
   savePortfolioState,
 } from './lib/storage';
 import { A4PageSheet } from './components/A4PageSheet';
+import { AppearanceControls } from './components/AppearanceControls';
 import { AssetsManagerView } from './components/AssetsManagerView';
 import { CropInspectorView } from './components/CropInspectorView';
+import {
+  FontSizeControlRow,
+  getTextFieldFontRange,
+  getTextFieldLabel,
+} from './components/FontSizeControlRow';
 import { JsxExportView } from './components/JsxExportView';
+import {
+  DEFAULT_FONT_SETTINGS,
+  ensureGoogleFontLoaded,
+  getPageBackgroundImageKey,
+} from './lib/appearance';
 import { generateStandaloneHtml } from './lib/htmlExporter';
 import { downloadBlob, renderPageToJpgBlob, sanitizeFilename } from './lib/jpgExporter';
 
@@ -65,6 +81,9 @@ export default function App() {
     page: PortfolioPage;
     index: number;
   } | null>(null);
+  const [renamingPageId, setRenamingPageId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [selectedTextField, setSelectedTextField] = useState<TextFrameDef['field'] | null>(null);
 
   const inspectorFileRef = useRef<HTMLInputElement | null>(null);
   const pageRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -89,15 +108,32 @@ export default function App() {
     savePortfolioState(state);
   }, [state]);
 
+  // Dynamically load any saved/selected curated Google Fonts
+  useEffect(() => {
+    const gf = state.settings.fonts;
+    if (gf) {
+      ensureGoogleFontLoaded(gf.latinFont);
+      ensureGoogleFontLoaded(gf.displayFont);
+      ensureGoogleFontLoaded(gf.cjkFont);
+    }
+    for (const p of state.pages) {
+      if (p.fontOverrides) {
+        ensureGoogleFontLoaded(p.fontOverrides.latinFont);
+        ensureGoogleFontLoaded(p.fontOverrides.displayFont);
+        ensureGoogleFontLoaded(p.fontOverrides.cjkFont);
+      }
+    }
+  }, [state.settings.fonts, state.pages]);
+
   const chapterById = useMemo(
     () => new Map(state.chapters.map((c) => [c.id, c])),
     [state.chapters]
   );
 
-  const visiblePages = useMemo(() => {
-    const selectedIds = new Set(state.chapters.filter((c) => c.selected).map((c) => c.id));
-    return state.pages.filter((p) => selectedIds.has(p.chapterId));
-  }, [state.chapters, state.pages]);
+  const visiblePages = useMemo(
+    () => getOrderedSelectedPages(state.chapters, state.pages),
+    [state.chapters, state.pages]
+  );
 
   const selectedPage =
     state.pages.find((p) => p.id === selectedPageId) ?? visiblePages[0] ?? null;
@@ -163,12 +199,40 @@ export default function App() {
         p.id === pageId
           ? {
               ...p,
-              label: field === 'title' && value.trim() ? value.trim() : p.label,
+              label:
+                field === 'title' &&
+                value.trim() &&
+                (!p.label.trim() || p.label === '新建页面')
+                  ? value.trim()
+                  : p.label,
               content: { ...p.content, [field]: value },
             }
           : p
       ),
     }));
+  };
+
+  const renamePage = (pageId: string, nextLabel: string) => {
+    const trimmed = nextLabel.trim();
+    if (!trimmed) return;
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        p.id === pageId ? { ...p, label: trimmed } : p
+      ),
+    }));
+  };
+
+  const startRenamingPage = (page: PortfolioPage) => {
+    setRenamingPageId(page.id);
+    setRenameDraft(page.label);
+  };
+
+  const commitRenamePage = () => {
+    if (renamingPageId && renameDraft.trim()) {
+      renamePage(renamingPageId, renameDraft);
+    }
+    setRenamingPageId(null);
   };
 
   const updatePageFontSize = (
@@ -201,6 +265,155 @@ export default function App() {
     }));
   };
 
+  const updatePageBackground = (
+    pageId: string,
+    patch: Partial<PageBackgroundSettings>
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        p.id === pageId
+          ? {
+              ...p,
+              background: {
+                color: p.background?.color ?? '#FFFFFF',
+                ...p.background,
+                ...patch,
+              },
+            }
+          : p
+      ),
+    }));
+  };
+
+  const resetPageBackground = async (pageId: string) => {
+    const bgKey = getPageBackgroundImageKey(pageId);
+    if (images[bgKey]) {
+      await deleteSlotImage(bgKey).catch(() => undefined);
+      setImages((prev) => {
+        const next = { ...prev };
+        delete next[bgKey];
+        return next;
+      });
+    }
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        p.id === pageId ? { ...p, background: undefined } : p
+      ),
+    }));
+  };
+
+  const applyBackgroundToSpread = (pageId: string) => {
+    const idx = visiblePages.findIndex((p) => p.id === pageId);
+    if (idx === -1) return;
+    const source = visiblePages[idx];
+    const spreadStart = Math.floor(idx / 2) * 2;
+    const targetIds = new Set(
+      visiblePages.slice(spreadStart, spreadStart + 2).map((p) => p.id)
+    );
+    const copiedBg = source.background ? { ...source.background } : undefined;
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        targetIds.has(p.id) ? { ...p, background: copiedBg ? { ...copiedBg } : undefined } : p
+      ),
+    }));
+    setBatchNotice(`已将 ${source.code} 背景配色应用到当前跨页。`);
+  };
+
+  const applyBackgroundToAll = (pageId: string) => {
+    const source = state.pages.find((p) => p.id === pageId);
+    if (!source) return;
+    const copiedBg = source.background ? { ...source.background } : undefined;
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) => ({
+        ...p,
+        background: copiedBg ? { ...copiedBg } : undefined,
+      })),
+    }));
+    setBatchNotice(`已将 ${source.code} 背景配色应用到全部页面。`);
+  };
+
+  const uploadBackgroundImage = async (pageId: string, file: File) => {
+    try {
+      const { dataUrl } = await readFileAsDataUrl(file);
+      const bgKey = getPageBackgroundImageKey(pageId);
+      await saveSlotImage(bgKey, dataUrl);
+      setImages((prev) => ({ ...prev, [bgKey]: dataUrl }));
+      setState((prev) => ({
+        ...prev,
+        pages: prev.pages.map((p) =>
+          p.id === pageId
+            ? {
+                ...p,
+                background: {
+                  color: p.background?.color ?? '#FFFFFF',
+                  imageOpacity: p.background?.imageOpacity ?? 1,
+                  imageFit: p.background?.imageFit ?? 'cover',
+                  inkMode: p.background?.inkMode ?? 'auto',
+                },
+              }
+            : p
+        ),
+      }));
+      setBatchNotice(`已更新页面背景图（${file.name}）。`);
+    } catch {
+      setBatchNotice(`读取背景图 ${file.name} 失败，请检查格式。`);
+    }
+  };
+
+  const removeBackgroundImage = async (pageId: string) => {
+    const bgKey = getPageBackgroundImageKey(pageId);
+    await deleteSlotImage(bgKey).catch(() => undefined);
+    setImages((prev) => {
+      const next = { ...prev };
+      delete next[bgKey];
+      return next;
+    });
+  };
+
+  const updateGlobalFonts = (patch: Partial<FontSettings>) => {
+    setState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        fonts: {
+          ...DEFAULT_FONT_SETTINGS,
+          ...(prev.settings.fonts ?? {}),
+          ...patch,
+        },
+      },
+    }));
+  };
+
+  const updatePageFonts = (pageId: string, patch: Partial<FontSettings>) => {
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        p.id === pageId
+          ? {
+              ...p,
+              fontOverrides: {
+                ...(p.fontOverrides ?? {}),
+                ...patch,
+              },
+            }
+          : p
+      ),
+    }));
+  };
+
+  const resetPageFonts = (pageId: string) => {
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) =>
+        p.id === pageId ? { ...p, fontOverrides: undefined } : p
+      ),
+    }));
+  };
+
   const changePageTemplate = (pageId: string, templateId: PageTemplateId) => {
     setState((prev) => {
       const target = prev.pages.find((p) => p.id === pageId);
@@ -208,15 +421,23 @@ export default function App() {
       const chapter = prev.chapters.find((c) => c.id === target.chapterId);
       const chapterNumber = chapter?.number ?? '00';
       const neededCount =
-        templateId === 'editorial-opener-left' || templateId === 'editorial-opener-right'
+        templateId === 'editorial-opener-left' ||
+        templateId === 'editorial-opener-right' ||
+        templateId === 'editorial-feature-right'
           ? 0
-          : templateId === 'gallery-quad'
-            ? 4
-            : templateId === 'toc-index'
-              ? 1
-              : templateId === 'bio-profile'
-                ? 2
-                : 3;
+          : templateId === 'editorial-feature-left' ||
+              templateId === 'editorial-case-right' ||
+              templateId === 'editorial-story-left'
+            ? 1
+            : templateId === 'editorial-case-left' ||
+                templateId === 'editorial-poster-left' ||
+                templateId === 'bio-profile'
+              ? 2
+              : templateId === 'gallery-quad' || templateId === 'editorial-poster-right'
+                ? 4
+                : templateId === 'toc-index'
+                  ? 1
+                  : 3;
 
       const nextSlotIds = [...target.slotIds];
       const nextSlotRoles = [...target.slotRoles];
@@ -442,6 +663,7 @@ export default function App() {
         setState({
           ...INITIAL_PORTFOLIO_STATE,
           ...parsed,
+          pages: normalizePagesByChapter(parsed.chapters, parsed.pages),
           settings: {
             ...INITIAL_PORTFOLIO_STATE.settings,
             ...(parsed.settings ?? {}),
@@ -499,6 +721,7 @@ export default function App() {
       const blob = await renderPageToJpgBlob(selectedPage, images, state.crops, {
         dpi: 150,
         showGuides: state.settings.printGuides,
+        globalFonts: state.settings.fonts,
       });
       await downloadBlob(
         blob,
@@ -647,6 +870,7 @@ export default function App() {
                         ) : (
                           chPages.map((page) => {
                             const isCurrent = selectedPage?.id === page.id;
+                            const isRenaming = renamingPageId === page.id;
                             return (
                               <div
                                 key={page.id}
@@ -656,44 +880,91 @@ export default function App() {
                                     : 'text-[#52525B] hover:bg-[#F3F3F1] hover:text-[#18181B]'
                                 }`}
                               >
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (!chapter.selected) toggleChapter(chapter.id);
-                                    setSelectedPageId(page.id);
-                                    setSelectedSlotId(page.slotIds[0] ?? null);
-                                    window.setTimeout(() => {
-                                      pageRefs.current[page.id]?.scrollIntoView({
-                                        behavior: 'smooth',
-                                        block: 'center',
-                                      });
-                                    }, 40);
-                                  }}
-                                  className={`flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-xs ${
-                                    isCurrent ? 'font-medium' : ''
-                                  }`}
-                                >
-                                  <span className="font-mono text-[10px] opacity-75 tabular-nums shrink-0">
-                                    {page.code}
-                                  </span>
-                                  <span className="truncate">{page.label}</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    deletePage(page.id);
-                                  }}
-                                  title={`删除页面 ${page.code} ${page.label}`}
-                                  aria-label={`删除页面 ${page.code} ${page.label}`}
-                                  className={`rounded p-1 text-[#71717A] transition-opacity hover:bg-[#FEE2E2] hover:text-[#B91C1C] shrink-0 ${
-                                    isCurrent
-                                      ? 'opacity-100'
-                                      : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100'
-                                  }`}
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </button>
+                                {isRenaming ? (
+                                  <div className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1">
+                                    <span className="font-mono text-[10px] opacity-75 tabular-nums shrink-0">
+                                      {page.code}
+                                    </span>
+                                    <input
+                                      type="text"
+                                      autoFocus
+                                      value={renameDraft}
+                                      onChange={(e) => setRenameDraft(e.target.value)}
+                                      onFocus={(e) => e.currentTarget.select()}
+                                      onBlur={commitRenamePage}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                          commitRenamePage();
+                                        } else if (e.key === 'Escape') {
+                                          e.preventDefault();
+                                          setRenamingPageId(null);
+                                        }
+                                      }}
+                                      aria-label={`重命名页面 ${page.code}`}
+                                      className="min-w-0 flex-1 rounded border border-[#1D4ED8]/60 bg-white px-1.5 py-0.5 text-xs text-[#18181B] outline-none"
+                                    />
+                                  </div>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (!chapter.selected) toggleChapter(chapter.id);
+                                        setSelectedPageId(page.id);
+                                        setSelectedSlotId(page.slotIds[0] ?? null);
+                                        window.setTimeout(() => {
+                                          pageRefs.current[page.id]?.scrollIntoView({
+                                            behavior: 'smooth',
+                                            block: 'center',
+                                          });
+                                        }, 40);
+                                      }}
+                                      onDoubleClick={() => startRenamingPage(page)}
+                                      title="点击切换页面，双击可重命名"
+                                      className={`flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-xs ${
+                                        isCurrent ? 'font-medium' : ''
+                                      }`}
+                                    >
+                                      <span className="font-mono text-[10px] opacity-75 tabular-nums shrink-0">
+                                        {page.code}
+                                      </span>
+                                      <span className="truncate">{page.label}</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        startRenamingPage(page);
+                                      }}
+                                      title={`重命名页面 ${page.code} ${page.label}`}
+                                      aria-label={`重命名页面 ${page.code} ${page.label}`}
+                                      className={`rounded p-1 text-[#71717A] transition-opacity hover:bg-[#E0E7FF] hover:text-[#1D4ED8] shrink-0 ${
+                                        isCurrent
+                                          ? 'opacity-100'
+                                          : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100'
+                                      }`}
+                                    >
+                                      <Pencil className="h-3 w-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        deletePage(page.id);
+                                      }}
+                                      title={`删除页面 ${page.code} ${page.label}`}
+                                      aria-label={`删除页面 ${page.code} ${page.label}`}
+                                      className={`rounded p-1 text-[#71717A] transition-opacity hover:bg-[#FEE2E2] hover:text-[#B91C1C] shrink-0 ${
+                                        isCurrent
+                                          ? 'opacity-100'
+                                          : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100'
+                                      }`}
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                    </button>
+                                  </>
+                                )}
                               </div>
                             );
                           })
@@ -866,6 +1137,7 @@ export default function App() {
                                 chapterFolder={ch?.folderName ?? ''}
                                 images={images}
                                 crops={state.crops}
+                                globalFonts={state.settings.fonts}
                                 selectedSlotId={selectedSlotId}
                                 selectedPageId={selectedPage?.id ?? null}
                                 showGuides={state.settings.showGuides}
@@ -881,6 +1153,10 @@ export default function App() {
                                 onResetCrop={resetCrop}
                                 onUploadFileToSlot={uploadFileToSlot}
                                 onUpdateText={updatePageText}
+                                onSelectTextField={(pid, field) => {
+                                  setSelectedPageId(pid);
+                                  setSelectedTextField(field);
+                                }}
                               />
                             </div>
                           );
@@ -913,6 +1189,31 @@ export default function App() {
                   </div>
 
                   <div className="space-y-1.5">
+                    <label className="block text-[11px] text-[#71717A]">页面名称</label>
+                    <input
+                      type="text"
+                      value={selectedPage.label}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setState((prev) => ({
+                          ...prev,
+                          pages: prev.pages.map((p) =>
+                            p.id === selectedPage.id ? { ...p, label: next } : p
+                          ),
+                        }));
+                      }}
+                      onBlur={(e) => {
+                        if (!e.target.value.trim()) {
+                          renamePage(selectedPage.id, selectedPage.code);
+                        }
+                      }}
+                      aria-label="页面名称"
+                      placeholder="输入页面名称"
+                      className="w-full rounded border border-[#D4D4D0] bg-white px-2.5 py-1.5 text-xs text-[#18181B]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
                     <label className="block text-[11px] text-[#71717A]">页面基础结构</label>
                     <select
                       value={selectedPage.templateId}
@@ -934,6 +1235,24 @@ export default function App() {
                 </div>
               )}
 
+              {/* Page background editor & font replacement */}
+              {selectedPage && (
+                <AppearanceControls
+                  page={selectedPage}
+                  hasBackgroundImage={Boolean(images[getPageBackgroundImageKey(selectedPage.id)])}
+                  globalFonts={state.settings.fonts ?? DEFAULT_FONT_SETTINGS}
+                  onUpdatePageBackground={updatePageBackground}
+                  onResetPageBackground={resetPageBackground}
+                  onApplyBackgroundToSpread={applyBackgroundToSpread}
+                  onApplyBackgroundToAll={applyBackgroundToAll}
+                  onUploadBackgroundImage={uploadBackgroundImage}
+                  onRemoveBackgroundImage={removeBackgroundImage}
+                  onUpdateGlobalFonts={updateGlobalFonts}
+                  onUpdatePageFonts={updatePageFonts}
+                  onResetPageFonts={resetPageFonts}
+                />
+              )}
+
               {/* Per-block font size fine-tuning (syncs to preview, PDF, HTML, JPG & JSX) */}
               {selectedPage && selectedPageGeometry && selectedPageGeometry.textFrames.length > 0 && (
                 <div className="border-b border-[#E2E2DE] p-4 space-y-3">
@@ -950,51 +1269,30 @@ export default function App() {
                         </button>
                       )}
                   </div>
-                  <div className="space-y-2.5">
-                    {selectedPageGeometry.textFrames
-                      .filter((tf) => tf.field === 'body' || tf.field === 'secondary' || tf.field === 'title' || tf.field === 'toc')
-                      .map((tf) => {
-                        const fieldLabel =
-                          tf.field === 'body'
-                            ? selectedPage.templateId === 'editorial-opener-right'
-                              ? '中文正文'
-                              : '正文'
-                            : tf.field === 'secondary'
-                              ? selectedPage.templateId === 'editorial-opener-right'
-                                ? '英文正文'
-                                : '副文'
-                              : tf.field === 'toc'
-                                ? '目录'
-                                : '标题';
-                        const min = tf.field === 'title' ? 10 : 6;
-                        const max = tf.field === 'title' ? 42 : 24;
-                        return (
-                          <div key={tf.id} className="space-y-1">
-                            <div className="flex items-center justify-between text-[11px]">
-                              <span className="text-[#52525B]">{fieldLabel}</span>
-                              <span className="font-mono text-[#18181B] tabular-nums">
-                                {tf.fontSizePt.toFixed(1)} pt
-                              </span>
-                            </div>
-                            <input
-                              type="range"
-                              min={min}
-                              max={max}
-                              step={0.2}
-                              value={tf.fontSizePt}
-                              onChange={(e) =>
-                                updatePageFontSize(
-                                  selectedPage.id,
-                                  tf.field,
-                                  parseFloat(e.target.value)
-                                )
-                              }
-                              className="w-full accent-[#1D4ED8]"
-                              aria-label={`${fieldLabel}字号`}
-                            />
-                          </div>
-                        );
-                      })}
+                  <div className="space-y-1">
+                    {selectedPageGeometry.textFrames.map((tf) => {
+                      const label = getTextFieldLabel(tf.field, selectedPage.templateId);
+                      const range = getTextFieldFontRange(tf);
+                      const isOverridden =
+                        typeof selectedPage.fontSizeOverrides?.[tf.field] === 'number';
+                      const isActive = selectedTextField === tf.field;
+                      return (
+                        <FontSizeControlRow
+                          key={tf.id}
+                          label={label}
+                          valuePt={tf.fontSizePt}
+                          min={range.min}
+                          max={range.max}
+                          step={range.step}
+                          isActive={isActive}
+                          isOverridden={isOverridden}
+                          onFocusField={() => setSelectedTextField(tf.field)}
+                          onChange={(nextPt) =>
+                            updatePageFontSize(selectedPage.id, tf.field, nextPt)
+                          }
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -1022,7 +1320,7 @@ export default function App() {
                       <div className="flex justify-between text-[#52525B] tabular-nums">
                         <span>图框尺寸</span>
                         <span className="font-mono text-[#18181B]">
-                          {selectedSlotDef.w.toFixed(1)} × {selectedSlotDef.h.toFixed(1)} mm
+                          {(selectedSlotDef.spreadSpan?.totalW ?? selectedSlotDef.w).toFixed(1)} × {(selectedSlotDef.spreadSpan?.totalH ?? selectedSlotDef.h).toFixed(1)} mm
                         </span>
                       </div>
                       <div className="flex justify-between text-[#52525B] tabular-nums">
@@ -1072,8 +1370,8 @@ export default function App() {
                             onChange={(e) => {
                               const nextScale = parseFloat(e.target.value);
                               const clamped = clampOffsetsForCrop(
-                                selectedSlotDef.w,
-                                selectedSlotDef.h,
+                                selectedSlotDef.spreadSpan?.totalW ?? selectedSlotDef.w,
+                                selectedSlotDef.spreadSpan?.totalH ?? selectedSlotDef.h,
                                 selectedCrop.naturalWidth,
                                 selectedCrop.naturalHeight,
                                 nextScale,
@@ -1272,6 +1570,7 @@ export default function App() {
               chapterFolder={ch?.folderName ?? ''}
               images={images}
               crops={state.crops}
+              globalFonts={state.settings.fonts}
               selectedSlotId={null}
               selectedPageId={null}
               showGuides={state.settings.printGuides}

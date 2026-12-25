@@ -2,12 +2,19 @@ import {
   A4_HEIGHT_MM,
   A4_WIDTH_MM,
   CropState,
+  FontSettings,
   PortfolioPage,
 } from '../types/portfolio';
-import { computeImagePlacementMm, resolvePageGeometry } from './templates';
-
-const FONT_STACK =
-  '"Manrope", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
+import { computeSlotImagePlacementMm, resolvePageGeometry } from './templates';
+import {
+  buildFontStackForField,
+  getPageBackgroundColor,
+  getPageBackgroundImageKey,
+  resolveEffectiveFonts,
+  resolveInkIsLight,
+  resolveRuleColor,
+  resolveTextColor,
+} from './appearance';
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -70,6 +77,31 @@ function wrapTextParagraph(
   return lines;
 }
 
+function drawJustifiedLine(
+  ctx: CanvasRenderingContext2D,
+  line: string,
+  maxWidth: number,
+  y: number
+) {
+  const words = line.trim().split(/\s+/);
+  if (words.length <= 1) {
+    ctx.fillText(line, 0, y);
+    return;
+  }
+  const wordWidths = words.map((w) => ctx.measureText(w).width);
+  const totalWordsWidth = wordWidths.reduce((sum, w) => sum + w, 0);
+  const spaceWidth = (maxWidth - totalWordsWidth) / (words.length - 1);
+  if (spaceWidth <= 0) {
+    ctx.fillText(line, 0, y);
+    return;
+  }
+  let x = 0;
+  for (let i = 0; i < words.length; i += 1) {
+    ctx.fillText(words[i], x, y);
+    x += wordWidths[i] + spaceWidth;
+  }
+}
+
 function applyLetterSpacing(ctx: CanvasRenderingContext2D, letterSpacing: string | undefined, fontSizePx: number) {
   const ctxAny = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
   if (typeof ctxAny.letterSpacing !== 'string') return;
@@ -89,7 +121,12 @@ export async function renderPageToJpgBlob(
   page: PortfolioPage,
   images: Record<string, string>,
   crops: Record<string, CropState>,
-  options: { dpi?: 150 | 300; showGuides?: boolean; quality?: number } = {}
+  options: {
+    dpi?: 150 | 300;
+    showGuides?: boolean;
+    quality?: number;
+    globalFonts?: FontSettings;
+  } = {}
 ): Promise<Blob> {
   const dpi = options.dpi ?? 150;
   const quality = options.quality ?? 0.94;
@@ -108,20 +145,63 @@ export async function renderPageToJpgBlob(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D unavailable');
 
-  // Crisp pure white A4 paper background
-  ctx.fillStyle = '#FFFFFF';
+  const bgColor = getPageBackgroundColor(page);
+  const bgImageSrc = images[getPageBackgroundImageKey(page.id)];
+  const lightInk = resolveInkIsLight(page);
+  const effectiveFonts = resolveEffectiveFonts(page, options.globalFonts);
+
+  // Page background color
+  ctx.fillStyle = bgColor;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Optional background image (cover or contain with opacity)
+  if (bgImageSrc) {
+    try {
+      const bgImg = await loadImage(bgImageSrc);
+      const fit = page.background?.imageFit ?? 'cover';
+      const opacity = page.background?.imageOpacity ?? 1;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const imgRatio = bgImg.naturalWidth / Math.max(1, bgImg.naturalHeight);
+      const pageRatio = cw / ch;
+      let dw = cw;
+      let dh = ch;
+      if (fit === 'cover') {
+        if (imgRatio > pageRatio) {
+          dh = ch;
+          dw = ch * imgRatio;
+        } else {
+          dw = cw;
+          dh = cw / imgRatio;
+        }
+      } else {
+        if (imgRatio > pageRatio) {
+          dw = cw;
+          dh = cw / imgRatio;
+        } else {
+          dh = ch;
+          dw = ch * imgRatio;
+        }
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.05, Math.min(1, opacity));
+      ctx.drawImage(bgImg, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      ctx.restore();
+    } catch {
+      // Ignore invalid background image gracefully
+    }
+  }
 
   const geo = resolvePageGeometry(page);
 
   // Structural hairline rules
   for (const r of geo.rules) {
-    ctx.fillStyle = '#D4D4D0';
+    ctx.fillStyle = resolveRuleColor(r.color, lightInk);
     ctx.fillRect(
       r.x1 * pxPerMm,
       r.y1 * pxPerMm,
       Math.max(0.25, r.x2 - r.x1) * pxPerMm,
-      Math.max(1, 0.25 * pxPerMm)
+      Math.max(1, (r.thicknessMm ?? 0.25) * pxPerMm)
     );
   }
 
@@ -137,9 +217,8 @@ export async function renderPageToJpgBlob(
     if (src && crop) {
       try {
         const img = await loadImage(src);
-        const placement = computeImagePlacementMm(
-          slot.w,
-          slot.h,
+        const placement = computeSlotImagePlacementMm(
+          slot,
           crop.naturalWidth,
           crop.naturalHeight,
           crop.scale,
@@ -198,17 +277,33 @@ export async function renderPageToJpgBlob(
       ctx.rotate((tf.rotateDeg * Math.PI) / 180);
     }
 
-    ctx.font = `${tf.fontWeight} ${fontSizePx}px ${FONT_STACK}`;
+    const fontStack = buildFontStackForField(effectiveFonts, tf.field);
+    ctx.font = `${tf.fontWeight} ${fontSizePx}px ${fontStack}`;
     applyLetterSpacing(ctx, tf.letterSpacing, fontSizePx);
-    ctx.fillStyle = isEmpty ? '#A1A1AA' : tf.color;
+    ctx.fillStyle = isEmpty ? '#A1A1AA' : resolveTextColor(tf.color, lightInk);
     ctx.textBaseline = 'top';
-    ctx.textAlign = tf.align;
+    ctx.textAlign = tf.align === 'justify' ? 'left' : tf.align;
 
     const frameW = tf.w * pxPerMm;
     const anchorX =
       tf.align === 'right' ? frameW : tf.align === 'center' ? frameW / 2 : 0;
 
-    if (tf.singleLine) {
+    if (tf.verticalRl) {
+      const cols = text.split(/\n+/);
+      const frameW = tf.w * pxPerMm;
+      const colStep = fontSizePx * tf.lineHeight;
+      const charStep = fontSizePx * 1.12;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      cols.forEach((col, colIdx) => {
+        const cx = frameW - fontSizePx * 0.55 - colIdx * colStep;
+        let cy = 0;
+        for (const ch of col) {
+          ctx.fillText(ch, cx, cy);
+          cy += charStep;
+        }
+      });
+    } else if (tf.singleLine) {
       ctx.fillText(text, anchorX, halfLeadingPx);
     } else {
       const paragraphs = text.split(/\n+/);
@@ -217,8 +312,13 @@ export async function renderPageToJpgBlob(
 
       for (let pi = 0; pi < paragraphs.length; pi += 1) {
         const lines = wrapTextParagraph(ctx, paragraphs[pi], frameW);
-        for (const line of lines) {
-          ctx.fillText(line, anchorX, cursorY);
+        for (let li = 0; li < lines.length; li += 1) {
+          const isLastLine = li === lines.length - 1;
+          if (tf.align === 'justify' && !isLastLine) {
+            drawJustifiedLine(ctx, lines[li], frameW, cursorY);
+          } else {
+            ctx.fillText(lines[li], anchorX, cursorY);
+          }
           cursorY += lineHeightPx;
         }
         if (pi < paragraphs.length - 1) {

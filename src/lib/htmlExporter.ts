@@ -4,7 +4,21 @@ import {
   PortfolioDocumentState,
   TextFieldKey,
 } from '../types/portfolio';
-import { computeImagePlacementMm, resolvePageGeometry } from './templates';
+import {
+  computeSlotImagePlacementMm,
+  getOrderedSelectedPages,
+  resolvePageGeometry,
+} from './templates';
+import {
+  buildFontStackForField,
+  buildGoogleFontsStylesheetUrl,
+  getPageBackgroundColor,
+  getPageBackgroundImageKey,
+  resolveEffectiveFonts,
+  resolveInkIsLight,
+  resolveRuleColor,
+  resolveTextColor,
+} from './appearance';
 
 function escapeHtml(str: string): string {
   return str
@@ -20,9 +34,12 @@ function getMotionRole(field: TextFieldKey): string {
       return 'display-num';
     case 'displayLine1':
     case 'displayLine2':
+    case 'displayLine3':
       return 'display-vertical';
     case 'runningLeft':
     case 'runningRight':
+    case 'creditLabel':
+    case 'creditValue':
       return 'running-meta';
     case 'title':
       return 'heading';
@@ -73,9 +90,8 @@ export function generateStandaloneHtml(
           ...embedDataUrlsOrOptions,
         };
 
-  const selectedIds = new Set(state.chapters.filter((c) => c.selected).map((c) => c.id));
   const chapterById = new Map(state.chapters.map((c) => [c.id, c]));
-  const pages = state.pages.filter((p) => selectedIds.has(p.chapterId));
+  const pages = getOrderedSelectedPages(state.chapters, state.pages);
   const basePath = (state.settings.jsxAssetsBasePath || './assets').replace(/\/$/, '');
 
   const pagesHtml = pages
@@ -83,12 +99,24 @@ export function generateStandaloneHtml(
       const ch = chapterById.get(page.chapterId);
       const folder = ch?.folderName ?? '未分类';
       const geo = resolvePageGeometry(page);
+      const bgColor = getPageBackgroundColor(page);
+      const bgImageSrc = options.embedDataUrls ? images[getPageBackgroundImageKey(page.id)] : undefined;
+      const bgOpacity = page.background?.imageOpacity ?? 1;
+      const bgFit = page.background?.imageFit ?? 'cover';
+      const lightInk = resolveInkIsLight(page);
+      const effectiveFonts = resolveEffectiveFonts(page, state.settings.fonts);
+
+      const bgImageHtml = bgImageSrc
+        ? `<img class="page-bg-img" src="${escapeHtml(bgImageSrc)}" alt="" aria-hidden="true" style="object-fit:${bgFit};opacity:${bgOpacity};" />`
+        : '';
 
       const rulesHtml = geo.rules
         .map((r) => {
           const w = Math.max(0.25, r.x2 - r.x1);
+          const h = r.thicknessMm ?? 0.25;
+          const bg = resolveRuleColor(r.color, lightInk);
           const motionAttr = options.includeMotionHooks ? ' data-motion-role="rule"' : '';
-          return `<div class="rule"${motionAttr} data-mm="${r.x1},${r.y1},${w},0.25" style="left:${r.x1}mm;top:${r.y1}mm;width:${w}mm;"></div>`;
+          return `<div class="rule"${motionAttr} data-mm="${r.x1},${r.y1},${w},${h}" style="left:${r.x1}mm;top:${r.y1}mm;width:${w}mm;height:${h}mm;background:${bg};"></div>`;
         })
         .join('\n        ');
 
@@ -105,9 +133,8 @@ export function generateStandaloneHtml(
           const mmAttr = `data-mm="${slot.x},${slot.y},${slot.w},${slot.h}"`;
 
           if (crop && (options.embedDataUrls ? images[slot.id] : true)) {
-            const p = computeImagePlacementMm(
-              slot.w,
-              slot.h,
+            const p = computeSlotImagePlacementMm(
+              slot,
               crop.naturalWidth,
               crop.naturalHeight,
               crop.scale,
@@ -133,15 +160,23 @@ export function generateStandaloneHtml(
             ? ` data-motion-role="${getMotionRole(tf.field)}"`
             : '';
           const mmAttr = `data-mm="${tf.x},${tf.y},${tf.w},${tf.h}"`;
+          const textColor = resolveTextColor(tf.color, lightInk);
+          const fontFamily = buildFontStackForField(effectiveFonts, tf.field);
           const extras = [
+            `font-family:${fontFamily};`,
             tf.letterSpacing ? `letter-spacing:${tf.letterSpacing};` : '',
+            tf.align === 'justify' ? 'text-align-last:left;' : '',
+            tf.hyphenate ? 'hyphens:auto;-webkit-hyphens:auto;' : '',
             tf.allowOverflow ? 'overflow:visible;' : '',
             tf.singleLine ? 'white-space:nowrap;' : '',
             tf.singleLine && !tf.rotateDeg ? 'height:auto;' : `height:${tf.h}mm;`,
+            tf.verticalRl ? 'writing-mode:vertical-rl;text-orientation:upright;' : '',
+            tf.zIndex !== undefined ? `z-index:${tf.zIndex};` : '',
             tf.rotateDeg
               ? `transform-origin:left top;transform:rotate(${tf.rotateDeg}deg);`
               : '',
           ].join('');
+          const langAttr = tf.hyphenate ? ' lang="en"' : '';
           const inner =
             tf.paragraphGapMm && !tf.singleLine
               ? raw
@@ -154,18 +189,21 @@ export function generateStandaloneHtml(
                   )
                   .join('')
               : escapeHtml(raw);
-          return `<div class="text-block"${motionAttr} data-field="${tf.field}" ${mmAttr} style="left:${tf.x}mm;top:${tf.y}mm;width:${tf.w}mm;font-size:${tf.fontSizePt}pt;font-weight:${tf.fontWeight};line-height:${tf.lineHeight};text-align:${tf.align};color:${tf.color};${extras}">${inner}</div>`;
+          return `<div class="text-block"${langAttr}${motionAttr} data-field="${tf.field}" ${mmAttr} style="left:${tf.x}mm;top:${tf.y}mm;width:${tf.w}mm;font-size:${tf.fontSizePt}pt;font-weight:${tf.fontWeight};line-height:${tf.lineHeight};text-align:${tf.align};color:${textColor};${extras}">${inner}</div>`;
         })
         .filter(Boolean)
         .join('\n        ');
 
-      return `    <article class="portfolio-page" data-page-index="${pageIdx + 1}" data-page-code="${escapeHtml(page.code)}" data-chapter="${escapeHtml(folder)}" data-template="${escapeHtml(page.templateId)}" aria-label="${escapeHtml(page.label)}">
+      return `    <article class="portfolio-page" data-page-index="${pageIdx + 1}" data-page-code="${escapeHtml(page.code)}" data-chapter="${escapeHtml(folder)}" data-template="${escapeHtml(page.templateId)}" aria-label="${escapeHtml(page.label)}" style="background:${bgColor};">
+        ${bgImageHtml}
         ${rulesHtml}
         ${imagesHtml}
         ${textsHtml}
     </article>`;
     })
     .join('\n\n');
+
+  const googleFontsHref = buildGoogleFontsStylesheetUrl(pages, state.settings.fonts);
 
   const initialMode = options.initialSpreadMode === 'spread' ? 'spread' : 'single';
   const toolbarHtml = options.includeToolbar
@@ -293,7 +331,7 @@ export function generateStandaloneHtml(
   <title>A4 作品集 HTML 交付稿</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="${googleFontsHref}" rel="stylesheet" />
   <style>
     :root {
       --page-w: ${A4_WIDTH_MM}mm;
@@ -384,10 +422,19 @@ export function generateStandaloneHtml(
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 28px rgba(0, 0, 0, 0.07);
       overflow: hidden;
     }
+    .page-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
     .rule {
       position: absolute;
       height: 0.25mm;
       background: var(--rule);
+      z-index: 5;
     }
     .media-slot {
       position: absolute;

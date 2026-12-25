@@ -5,6 +5,7 @@ import { generateInDesignJsx } from '../lib/jsxGenerator';
 import { generateStandaloneHtml } from '../lib/htmlExporter';
 import { downloadBlob, renderPageToJpgBlob, sanitizeFilename } from '../lib/jpgExporter';
 import { downloadTextFile } from '../lib/storage';
+import { getOrderedSelectedPages } from '../lib/templates';
 
 interface JsxExportViewProps {
   state: PortfolioDocumentState;
@@ -29,10 +30,10 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
 
   const report = useMemo(() => generateInDesignJsx(state), [state]);
 
-  const selectedPages = useMemo(() => {
-    const selectedIds = new Set(state.chapters.filter((c) => c.selected).map((c) => c.id));
-    return state.pages.filter((p) => selectedIds.has(p.chapterId));
-  }, [state.chapters, state.pages]);
+  const selectedPages = useMemo(
+    () => getOrderedSelectedPages(state.chapters, state.pages),
+    [state.chapters, state.pages]
+  );
 
   const handleCopyJsx = async () => {
     try {
@@ -72,6 +73,7 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
         const blob = await renderPageToJpgBlob(page, images, state.crops, {
           dpi: jpgDpi,
           showGuides: state.settings.printGuides,
+          globalFonts: state.settings.fonts,
         });
         const name = `${String(i + 1).padStart(2, '0')}-${sanitizeFilename(page.code)}-${sanitizeFilename(page.label)}.jpg`;
         await downloadBlob(blob, name);
