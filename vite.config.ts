@@ -14,8 +14,9 @@ export default defineConfig(() => {
         apply: 'serve',
         configureServer(server) {
           server.middlewares.use('/api/save-portfolio', (request, response) => {
-            if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress ?? '')) {
-              response.writeHead(403).end('Local access only');
+            const origin = request.headers.origin;
+            if (origin && new URL(origin).host !== request.headers.host) {
+              response.writeHead(403).end('Same-origin access only');
               return;
             }
             if (request.method !== 'POST') {

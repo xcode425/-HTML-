@@ -27,12 +27,19 @@ function insertAfterAnchorOrChapterEnd(
   return nextPages;
 }
 
-const STORAGE_KEY = 'a4-portfolio-studio-state-v2';
+// A new key ensures older browser drafts cannot mask the current project snapshot.
+const STORAGE_KEY = 'a4-portfolio-studio-state-v3';
+const SOURCE_KEY = `${STORAGE_KEY}-source`;
+const SOURCE_REVISION = JSON.stringify(INITIAL_PORTFOLIO_STATE);
 
 export function loadPortfolioState(): PortfolioDocumentState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_PORTFOLIO_STATE;
+    if (localStorage.getItem(SOURCE_KEY) !== SOURCE_REVISION) {
+      localStorage.setItem(`${STORAGE_KEY}-previous-draft`, raw);
+      return INITIAL_PORTFOLIO_STATE;
+    }
     const parsed = JSON.parse(raw) as Partial<PortfolioDocumentState>;
     if (!parsed || !Array.isArray(parsed.chapters) || !Array.isArray(parsed.pages)) {
       return INITIAL_PORTFOLIO_STATE;
@@ -1397,6 +1404,7 @@ export function loadPortfolioState(): PortfolioDocumentState {
 export function savePortfolioState(state: PortfolioDocumentState): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(SOURCE_KEY, SOURCE_REVISION);
   } catch {
     // Ignore storage quota / privacy mode failures gracefully
   }
