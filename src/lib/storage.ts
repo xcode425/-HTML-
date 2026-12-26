@@ -658,11 +658,184 @@ export function loadPortfolioState(): PortfolioDocumentState {
       });
     }
 
-    pages = normalizePagesByChapter(parsed.chapters, pages);
+    let chapters = parsed.chapters;
+
+    if (parsedVersion < 29) {
+      const hasOpener3L = pages.some((p) => p.id === 'p-03-open-l');
+      const hasOpener3R = pages.some((p) => p.id === 'p-03-open-r');
+      const seedOpener3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-open-l');
+      const seedOpener3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-open-r');
+      const toInsert = [
+        !hasOpener3L ? seedOpener3L : null,
+        !hasOpener3R ? seedOpener3R : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        const firstCh3Idx = pages.findIndex((p) => p.chapterId === 'ch-03');
+        if (firstCh3Idx >= 0) {
+          pages = [
+            ...pages.slice(0, firstCh3Idx),
+            ...toInsert,
+            ...pages.slice(firstCh3Idx),
+          ];
+        } else {
+          pages = insertAfterAnchorOrChapterEnd(pages, toInsert, ['p-02-strip-r', 'p-05'], 'ch-03');
+        }
+      }
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                ch.referenceNote === '参考产品类杂志，具体主题与版式待补充。'
+                  ? '开篇跨页参考《brandesign》058–059 页结构（暖黄底色 + 三列竖排大标 + 大数字 2 + 左题右文中文 + 下方通栏英文）。'
+                  : ch.referenceNote,
+              referencePages:
+                ch.referencePages === '待参考确认'
+                  ? '开篇 2 页已排版（其余待补充）'
+                  : ch.referencePages,
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 30) {
+      const hasFeat3L = pages.some((p) => p.id === 'p-03-feat-l');
+      const hasFeat3R = pages.some((p) => p.id === 'p-03-feat-r');
+      const sourceFeatL = pages.find((p) => p.id === 'p-02-feat-l');
+      const sourceFeatR = pages.find((p) => p.id === 'p-02-feat-r');
+      const seedFeat3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-feat-l');
+      const seedFeat3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-feat-r');
+
+      const cloneFeatureStyle = (
+        seed: PortfolioPage | undefined,
+        src: PortfolioPage | undefined
+      ): PortfolioPage | null => {
+        if (!seed) return null;
+        return {
+          ...seed,
+          background: src?.background ? { ...src.background } : seed.background,
+          fontOverrides: src?.fontOverrides ? { ...src.fontOverrides } : undefined,
+          fontSizeOverrides: src?.fontSizeOverrides ? { ...src.fontSizeOverrides } : undefined,
+        };
+      };
+
+      const toInsert = [
+        !hasFeat3L ? cloneFeatureStyle(seedFeat3L, sourceFeatL) : null,
+        !hasFeat3R ? cloneFeatureStyle(seedFeat3R, sourceFeatR) : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-open-r', 'p-03-open-l'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                ch.referenceNote ===
+                '开篇跨页参考《brandesign》058–059 页结构（暖黄底色 + 三列竖排大标 + 大数字 2 + 左题右文中文 + 下方通栏英文）。'
+                  ? '开篇跨页参考《brandesign》058–059 页；首层专题跨页参考第 02 章 012–013 版式（左页肖像/主视觉 + 旋转大标 + 中英简介，右页通栏英文 + 底部中英双语标题）。'
+                  : ch.referenceNote,
+              referencePages:
+                ch.referencePages === '开篇 2 页已排版（其余待补充）'
+                  ? '已排版 4 页（开篇 + 首层专题跨页）'
+                  : ch.referencePages,
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 31) {
+      const hasInt3L = pages.some((p) => p.id === 'p-03-int-l');
+      const hasInt3R = pages.some((p) => p.id === 'p-03-int-r');
+      const seedInt3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-int-l');
+      const seedInt3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-int-r');
+
+      const toInsert = [
+        !hasInt3L ? seedInt3L : null,
+        !hasInt3R ? seedInt3R : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-feat-r', 'p-03-feat-l', 'p-03-open-r'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                ch.referenceNote ===
+                '开篇跨页参考《brandesign》058–059 页；首层专题跨页参考第 02 章 012–013 版式（左页肖像/主视觉 + 旋转大标 + 中英简介，右页通栏英文 + 底部中英双语标题）。'
+                  ? '开篇跨页参考《brandesign》058–059 页；034–035 参考第 02 章 012–013 版式；036–037 参考双栏访谈与上六图展陈跨页版式。'
+                  : ch.referenceNote,
+              referencePages:
+                ch.referencePages === '已排版 4 页（开篇 + 首层专题跨页）'
+                  ? '已排版 6 页（开篇 + 专题 + 访谈展陈跨页）'
+                  : ch.referencePages,
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 32) {
+      const hasGal3L = pages.some((p) => p.id === 'p-03-gal-l');
+      const hasGal3R = pages.some((p) => p.id === 'p-03-gal-r');
+      const seedGal3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-gal-l');
+      const seedGal3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-gal-r');
+
+      const toInsert = [
+        !hasGal3L ? seedGal3L : null,
+        !hasGal3R ? seedGal3R : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-int-r', 'p-03-int-l', 'p-03-feat-r', 'p-03-open-r'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                ch.referenceNote ===
+                '开篇跨页参考《brandesign》058–059 页；034–035 参考第 02 章 012–013 版式；036–037 参考双栏访谈与上六图展陈跨页版式。'
+                  ? '开篇跨页参考《brandesign》058–059 页；034–035 参考第 02 章 012–013；036–037 参考双栏访谈与上六图展陈；038–039 参考图版画廊跨页（3+4图版）。'
+                  : ch.referenceNote,
+              referencePages:
+                ch.referencePages === '已排版 6 页（开篇 + 专题 + 访谈展陈跨页）'
+                  ? '已排版 8 页（开篇 + 专题 + 访谈 + 图版画廊跨页）'
+                  : ch.referencePages,
+            }
+          : ch
+      );
+    }
+
+    pages = normalizePagesByChapter(chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 28),
-      chapters: parsed.chapters,
+      version: Math.max(parsedVersion, 32),
+      chapters,
       pages,
       crops: parsed.crops ?? {},
       settings: {

@@ -40,6 +40,8 @@ export function getTextFieldLabel(
         return '英文主大标';
       }
       if (templateId === 'editorial-studio-right') return '场地 / 团队名称';
+      if (templateId === 'editorial-interview-right') return '图版项目标题';
+      if (templateId === 'editorial-gallery-left') return '底部项目标题';
       return '标题';
     case 'meta':
       if (templateId === 'editorial-case-left') return '19家设计单位列表';
@@ -49,6 +51,8 @@ export function getTextFieldLabel(
       if (templateId === 'editorial-qa-right') return '第 2 组英文问答';
       if (templateId === 'editorial-dialogue-right') return '底部英文右栏';
       if (templateId === 'editorial-studio-right') return '区位与地点信息';
+      if (templateId === 'editorial-interview-right') return '署名与年份';
+      if (templateId === 'editorial-gallery-left') return '底部署名信息';
       if (templateId === 'editorial-toc-left') return '期次 / 年份信息';
       if (templateId === 'editorial-toc-right') return '入口标题 4';
       if (
@@ -63,6 +67,7 @@ export function getTextFieldLabel(
     case 'body':
       if (
         templateId === 'editorial-opener-right' ||
+        templateId === 'editorial-opener3-right' ||
         templateId === 'editorial-case-left' ||
         templateId === 'editorial-case-right' ||
         templateId === 'editorial-story-left' ||
@@ -77,6 +82,12 @@ export function getTextFieldLabel(
       ) {
         return '中文正文';
       }
+      if (
+        templateId === 'editorial-interview-left' ||
+        templateId === 'editorial-interview-right'
+      ) {
+        return '中文问答';
+      }
       if (templateId === 'editorial-toc-left') return '导语与箭头导览';
       if (templateId === 'editorial-toc-right') return '入口标题 5';
       if (templateId === 'editorial-studio-right') return '右栏双语问答';
@@ -87,6 +98,7 @@ export function getTextFieldLabel(
     case 'secondary':
       if (
         templateId === 'editorial-opener-right' ||
+        templateId === 'editorial-opener3-right' ||
         templateId === 'editorial-case-left' ||
         templateId === 'editorial-feature-right' ||
         templateId === 'editorial-story-left' ||
@@ -100,6 +112,12 @@ export function getTextFieldLabel(
         templateId === 'editorial-strip-left'
       ) {
         return '英文正文';
+      }
+      if (
+        templateId === 'editorial-interview-left' ||
+        templateId === 'editorial-interview-right'
+      ) {
+        return '英文问答';
       }
       if (templateId === 'editorial-studio-right') return '中栏英文问答';
       if (templateId === 'editorial-dialogue-right') return '底部英文左栏';
