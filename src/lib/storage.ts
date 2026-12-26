@@ -948,10 +948,125 @@ export function loadPortfolioState(): PortfolioDocumentState {
       );
     }
 
+    if (parsedVersion < 36) {
+      const hasBrand3L = pages.some((p) => p.id === 'p-03-brand-l');
+      const hasBrand3R = pages.some((p) => p.id === 'p-03-brand-r');
+      const seedBrand3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-brand-l');
+      const seedBrand3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-brand-r');
+
+      const toInsert = [
+        !hasBrand3L ? seedBrand3L : null,
+        !hasBrand3R ? seedBrand3R : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-spec-r', 'p-03-spec-l', 'p-03-tilt-r', 'p-03-open-r'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                ch.referenceNote ===
+                '开篇跨页参考《brandesign》058–059 页；034–035 参考 012–013；036–037 参考双栏访谈；038–039 参考图版画廊；040–041 参考双拼全景；042–043 参考斜排大字；044–045 参考 134–135 浅灰底标本图集。'
+                  ? '开篇跨页参考《brandesign》058–059 页；034–045 已排版；046–047 参考品牌视觉与物料九宫格展陈跨页。'
+                  : ch.referenceNote,
+              referencePages:
+                ch.referencePages === '已排版 14 页（开篇 + 专题 + 访谈 + 画廊 + 全景 + 斜排 + 标本跨页）'
+                  ? '已排版 16 页（开篇 + 专题 + 访谈 + 画廊 + 全景 + 斜排 + 标本 + 品牌视觉跨页）'
+                  : ch.referencePages,
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 37) {
+      const hasBrand3L = pages.some((p) => p.id === 'p-03-brand-l');
+      const hasBrand3R = pages.some((p) => p.id === 'p-03-brand-r');
+      const seedBrand3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-brand-l');
+      const seedBrand3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-brand-r');
+
+      const toInsert = [
+        !hasBrand3L ? seedBrand3L : null,
+        !hasBrand3R ? seedBrand3R : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-spec-r', 'p-03-spec-l', 'p-03-tilt-r', 'p-03-open-r'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                '开篇跨页参考《brandesign》058–059 页；034–035 参考 012–013；036–037 参考双栏访谈；038–039 参考图版画廊；040–041 参考双拼全景；042–043 参考斜排大字；044–045 参考 134–135 浅灰底标本图集；046–047 参考品牌视觉与物料展陈跨页。',
+              referencePages:
+                '已排版 16 页（开篇 + 专题 + 访谈 + 画廊 + 全景 + 斜排 + 标本 + 品牌视觉跨页）',
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 38) {
+      const batchIds = [
+        'p-03-open4-l',
+        'p-03-open4-r',
+        'p-03-expo-l',
+        'p-03-expo-r',
+        'p-03-ws-l',
+        'p-03-ws-r',
+        'p-03-way-l',
+        'p-03-way-r',
+        'p-03-arch-l',
+        'p-03-arch-r',
+        'p-03-id-l',
+        'p-03-id-r',
+      ];
+      const toInsert = batchIds
+        .filter((id) => !pages.some((p) => p.id === id))
+        .map((id) => INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-brand-r', 'p-03-brand-l', 'p-03-spec-r', 'p-03-open-r'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                '开篇跨页参考《brandesign》058–059 页；034–047 已排版；新增 048–059 六组跨页（冰蓝开篇、群展总览、工作空间与地图、导视案例、居中档案跨页、双语访谈与主视觉）。',
+              referencePages: '已排版 28 页（032–059）',
+            }
+          : ch
+      );
+    }
+
     pages = normalizePagesByChapter(chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 35),
+      version: Math.max(parsedVersion, 38),
       chapters,
       pages,
       crops: parsed.crops ?? {},

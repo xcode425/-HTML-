@@ -44,7 +44,11 @@ export function getTextFieldLabel(
       }
       if (templateId === 'editorial-studio-right') return '场地 / 团队名称';
       if (templateId === 'editorial-interview-right') return '图版项目标题';
-      if (templateId === 'editorial-gallery-left' || templateId === 'editorial-panorama-left') {
+      if (
+        templateId === 'editorial-gallery-left' ||
+        templateId === 'editorial-panorama-left' ||
+        templateId === 'editorial-brand-left'
+      ) {
         return '底部项目标题';
       }
       if (templateId === 'editorial-tilted-left') return '竖排中文标题';
@@ -60,7 +64,11 @@ export function getTextFieldLabel(
       if (templateId === 'editorial-studio-right') return '区位与地点信息';
       if (templateId === 'editorial-interview-right') return '署名与年份';
       if (templateId === 'editorial-tilted-right') return '中文小标题';
-      if (templateId === 'editorial-gallery-left' || templateId === 'editorial-panorama-left') {
+      if (
+        templateId === 'editorial-gallery-left' ||
+        templateId === 'editorial-panorama-left' ||
+        templateId === 'editorial-brand-left'
+      ) {
         return '底部署名信息';
       }
       if (templateId === 'editorial-toc-left') return '期次 / 年份信息';

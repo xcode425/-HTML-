@@ -445,7 +445,11 @@ export default function App() {
               templateId === 'editorial-foldout-right' ||
               templateId === 'editorial-dialogue-left' ||
               templateId === 'editorial-specimen-left' ||
-              templateId === 'editorial-specimen-right'
+              templateId === 'editorial-specimen-right' ||
+              templateId === 'editorial-expo-left' ||
+              templateId === 'editorial-archival-left' ||
+              templateId === 'editorial-archival-right' ||
+              templateId === 'editorial-identity-right'
             ? 1
             : templateId === 'editorial-poster-left' ||
                 templateId === 'editorial-strip-right' ||
@@ -458,19 +462,24 @@ export default function App() {
                   templateId === 'editorial-studio-right' ||
                   templateId === 'editorial-gallery-right' ||
                   templateId === 'editorial-panorama-left' ||
-                  templateId === 'editorial-panorama-right'
+                  templateId === 'editorial-panorama-right' ||
+                  templateId === 'editorial-brand-left' ||
+                  templateId === 'editorial-workspace-left'
                 ? 4
                 : templateId === 'editorial-studio-left' ||
-                    templateId === 'editorial-strip-left'
+                    templateId === 'editorial-strip-left' ||
+                    templateId === 'editorial-brand-right'
                   ? 5
                   : templateId === 'editorial-interview-right'
                     ? 6
                     : templateId === 'editorial-showcase-left' ||
                         templateId === 'editorial-showcase-right'
                       ? 7
-                      : templateId === 'toc-index'
-                        ? 1
-                        : 3;
+                      : templateId === 'editorial-expo-right'
+                        ? 10
+                        : templateId === 'toc-index'
+                          ? 1
+                          : 3;
 
       const nextSlotIds = [...target.slotIds];
       const nextSlotRoles = [...target.slotRoles];
