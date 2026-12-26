@@ -81,6 +81,7 @@ export default function App() {
     return first?.slotIds[0] ?? null;
   });
   const [batchNotice, setBatchNotice] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [confirmReset, setConfirmReset] = useState(false);
   const [deletedPageUndo, setDeletedPageUndo] = useState<{
     page: PortfolioPage;
@@ -131,6 +132,7 @@ export default function App() {
   // Persist structural state, editable text, chapter selection, and crop params in localStorage
   useEffect(() => {
     savePortfolioState(state);
+    setSaveStatus('idle');
   }, [state]);
 
   // Dynamically load any saved/selected curated Google Fonts
@@ -890,6 +892,21 @@ export default function App() {
     downloadTextFile('portfolio-a4-delivery.html', html, 'text/html;charset=utf-8');
   };
 
+  const handleSaveToProject = async () => {
+    setSaveStatus('saving');
+    try {
+      const response = await fetch('/api/save-portfolio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state),
+      });
+      if (!response.ok) throw new Error('保存失败');
+      setSaveStatus('saved');
+    } catch {
+      setSaveStatus('error');
+    }
+  };
+
   const handleQuickExportJpg = async () => {
     if (!selectedPage) return;
     try {
@@ -1345,6 +1362,9 @@ export default function App() {
 
                 {/* Quick exports + zoom controls */}
                 <div className="flex items-center gap-2 shrink-0">
+                  <button type="button" onClick={handleSaveToProject} disabled={saveStatus === 'saving'} className="inline-flex items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40 transition-colors whitespace-nowrap" title="将当前文字、页面结构和版式设置写入工程源码">
+                    {saveStatus === 'saving' ? '保存中…' : saveStatus === 'saved' ? '已保存到工程' : saveStatus === 'error' ? '保存失败，请重试' : '保存到工程'}
+                  </button>
                   <button
                     type="button"
                     onClick={handleQuickExportHtml}

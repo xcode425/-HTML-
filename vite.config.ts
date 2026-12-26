@@ -9,6 +9,44 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'save-portfolio-to-source',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use('/api/save-portfolio', (request, response) => {
+            if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress ?? '')) {
+              response.writeHead(403).end('Local access only');
+              return;
+            }
+            if (request.method !== 'POST') {
+              response.writeHead(405).end('Method not allowed');
+              return;
+            }
+            let body = '';
+            request.on('data', (chunk: Buffer) => {
+              body += chunk.toString();
+              if (body.length > 5_000_000) request.destroy();
+            });
+            request.on('end', () => {
+              try {
+                const state = JSON.parse(body);
+                if (!Number.isInteger(state.version) || !Array.isArray(state.pages) || !Array.isArray(state.chapters) || !state.settings || !state.crops) {
+                  throw new Error('作品集数据格式无效');
+                }
+                const destination = path.resolve(__dirname, 'src/data/portfolioSnapshot.json');
+                const temporary = `${destination}.tmp`;
+                fs.writeFileSync(temporary, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+                fs.renameSync(temporary, destination);
+                response.setHeader('Content-Type', 'application/json; charset=utf-8');
+                response.end(JSON.stringify({ ok: true, path: 'src/data/portfolioSnapshot.json', pages: state.pages.length }));
+              } catch (error) {
+                response.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+                response.end(JSON.stringify({ ok: false, error: error instanceof Error ? error.message : '保存失败' }));
+              }
+            });
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
