@@ -449,7 +449,12 @@ export default function App() {
               templateId === 'editorial-expo-left' ||
               templateId === 'editorial-archival-left' ||
               templateId === 'editorial-archival-right' ||
-              templateId === 'editorial-identity-right'
+              templateId === 'editorial-identity-right' ||
+              templateId === 'editorial-vintage-left' ||
+              templateId === 'editorial-fullbleed-right' ||
+              templateId === 'editorial-qa-media-right' ||
+              templateId === 'editorial-photo-left' ||
+              templateId === 'editorial-ui-case-right'
             ? 1
             : templateId === 'editorial-poster-left' ||
                 templateId === 'editorial-strip-right' ||
@@ -464,11 +469,14 @@ export default function App() {
                   templateId === 'editorial-panorama-left' ||
                   templateId === 'editorial-panorama-right' ||
                   templateId === 'editorial-brand-left' ||
-                  templateId === 'editorial-workspace-left'
+                  templateId === 'editorial-workspace-left' ||
+                  templateId === 'editorial-trio-right' ||
+                  templateId === 'editorial-ui-case-left'
                 ? 4
                 : templateId === 'editorial-studio-left' ||
                     templateId === 'editorial-strip-left' ||
-                    templateId === 'editorial-brand-right'
+                    templateId === 'editorial-brand-right' ||
+                    templateId === 'editorial-posters-left'
                   ? 5
                   : templateId === 'editorial-interview-right'
                     ? 6
@@ -477,9 +485,11 @@ export default function App() {
                       ? 7
                       : templateId === 'editorial-expo-right'
                         ? 10
-                        : templateId === 'toc-index'
-                          ? 1
-                          : 3;
+                        : templateId === 'editorial-contact-left'
+                          ? 16
+                          : templateId === 'toc-index'
+                            ? 1
+                            : 3;
 
       const nextSlotIds = [...target.slotIds];
       const nextSlotRoles = [...target.slotRoles];

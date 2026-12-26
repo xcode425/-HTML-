@@ -1063,10 +1063,294 @@ export function loadPortfolioState(): PortfolioDocumentState {
       );
     }
 
+    if (parsedVersion < 39) {
+      const movedIds = [
+        'p-03-open4-l',
+        'p-03-open4-r',
+        'p-03-expo-l',
+        'p-03-expo-r',
+        'p-03-ws-l',
+        'p-03-ws-r',
+        'p-03-way-l',
+        'p-03-way-r',
+        'p-03-arch-l',
+        'p-03-arch-r',
+        'p-03-id-l',
+        'p-03-id-r',
+      ];
+      const movedSet = new Set(movedIds);
+      const movedPages = movedIds
+        .map((id) => pages.find((p) => p.id === id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+        .map((p) => ({ ...p, chapterId: 'ch-04' }));
+
+      if (movedPages.length > 0) {
+        const remaining = pages.filter((p) => !movedSet.has(p.id));
+        const firstCh04Idx = remaining.findIndex((p) => p.chapterId === 'ch-04');
+        if (firstCh04Idx >= 0) {
+          remaining.splice(firstCh04Idx, 0, ...movedPages);
+        } else {
+          const lastCh03Idx = remaining
+            .map((p, idx) => (p.chapterId === 'ch-03' ? idx : -1))
+            .reduce((a, b) => Math.max(a, b), -1);
+          if (lastCh03Idx >= 0) {
+            remaining.splice(lastCh03Idx + 1, 0, ...movedPages);
+          } else {
+            remaining.push(...movedPages);
+          }
+        }
+        pages = remaining;
+      }
+
+      chapters = chapters.map((ch) => {
+        if (ch.id === 'ch-03') {
+          return {
+            ...ch,
+            referenceNote:
+              '开篇跨页参考《brandesign》058–059 页；034–035 参考 012–013；036–037 参考双栏访谈；038–039 参考图版画廊；040–041 参考双拼全景；042–043 参考斜排大字；044–045 参考 134–135 浅灰底标本图集；046–047 参考品牌视觉与物料展陈跨页。',
+            referencePages: '已排版 16 页（032–047）',
+          };
+        }
+        if (ch.id === 'ch-04') {
+          return {
+            ...ch,
+            selected: true,
+            referenceNote:
+              '已移入 048–059 六组跨页（冰蓝开篇、群展总览、工作空间与地图、导视案例、居中档案跨页、双语访谈与主视觉）。',
+            referencePages: '已排版 12 页（048–059）',
+          };
+        }
+        return ch;
+      });
+    }
+
+    if (parsedVersion < 40) {
+      const toInsert = ['p-04-vint-l', 'p-04-vint-r']
+        .filter((id) => !pages.some((p) => p.id === id))
+        .map((id) => INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-id-r', 'p-03-id-l', 'p-03-arch-r', 'p-03-open4-r'],
+          'ch-04'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-04'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                '已排版 048–059 六组跨页及 060–061（左页斜标人文布局 + 右页整页满幅图像容器）。',
+              referencePages: '已排版 14 页（048–061）',
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 41) {
+      const batchIds = [
+        'p-04-qam-l',
+        'p-04-qam-r',
+        'p-04-open5-l',
+        'p-04-open5-r',
+        'p-04-grid-l',
+        'p-04-quote-r',
+        'p-04-pic-l',
+        'p-04-pic-r',
+      ];
+      const toInsert = batchIds
+        .filter((id) => !pages.some((p) => p.id === id))
+        .map((id) => INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-04-vint-r', 'p-04-vint-l', 'p-03-id-r'],
+          'ch-04'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-04'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                '已排版 048–069（含冰蓝开篇、群展总览、工作空间、导视改造、档案跨页、双语访谈、斜标人文、物料与问答、米黄开篇 4、红底图阵海报与居中引文、满幅纪实与三联图版）。',
+              referencePages: '已排版 22 页（048–069）',
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 42) {
+      pages = pages.map((page) => {
+        if (page.id === 'p-04-pic-r') {
+          const kept = page.slotIds.slice(0, 6);
+          const extraIds = ['04-36', '04-37', '04-38', '04-39', '04-40', '04-41'];
+          const nextSlotIds = [...kept];
+          for (const id of extraIds) {
+            if (nextSlotIds.length >= 6) break;
+            if (!nextSlotIds.includes(id)) nextSlotIds.push(id);
+          }
+          return {
+            ...page,
+            label: page.label === '三联图版 · 069 右页' ? '六图横版 · 069 右页' : page.label,
+            slotIds: nextSlotIds,
+            slotRoles: nextSlotIds.map((_, i) => `横版图版 ${i + 1}`),
+            content: {
+              ...page.content,
+              title:
+                page.content.title === '三联图版 · 069 右页'
+                  ? '六图横版 · 069 右页'
+                  : page.content.title,
+            },
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 43) {
+      pages = pages.map((page) => {
+        if (page.id === 'p-04-pic-r') {
+          const kept = page.slotIds.slice(0, 4);
+          const fallbackIds = ['04-36', '04-37', '04-38', '04-39'];
+          const nextSlotIds = [...kept];
+          for (const id of fallbackIds) {
+            if (nextSlotIds.length >= 4) break;
+            if (!nextSlotIds.includes(id)) nextSlotIds.push(id);
+          }
+          return {
+            ...page,
+            label:
+              page.label === '六图横版 · 069 右页' || page.label === '三联图版 · 069 右页'
+                ? '四图竖列 · 069 右页'
+                : page.label,
+            slotIds: nextSlotIds,
+            slotRoles: nextSlotIds.map((_, i) => `横版图版 ${i + 1}`),
+            content: {
+              ...page.content,
+              title:
+                page.content.title === '六图横版 · 069 右页' ||
+                page.content.title === '三联图版 · 069 右页'
+                  ? '四图竖列 · 069 右页'
+                  : page.content.title,
+            },
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 44) {
+      const batchIds = [
+        'p-04-dir-l',
+        'p-04-dir-r',
+        'p-04-uic-l',
+        'p-04-uic-r',
+        'p-04-post-l',
+        'p-04-post-r',
+      ];
+      const toInsert = batchIds
+        .filter((id) => !pages.some((p) => p.id === id))
+        .map((id) => INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-04-pic-r', 'p-04-pic-l', 'p-04-vint-r'],
+          'ch-04'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-04'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                '已排版 048–075（含品牌标识扉页、暖金三段目录、界面插画跨页案例与海报跨页展陈）。',
+              referencePages: '已排版 28 页（048–075）',
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 45) {
+      const movedIds = [
+        'p-04-open5-l',
+        'p-04-open5-r',
+        'p-04-grid-l',
+        'p-04-quote-r',
+        'p-04-pic-l',
+        'p-04-pic-r',
+        'p-04-dir-l',
+        'p-04-dir-r',
+        'p-04-uic-l',
+        'p-04-uic-r',
+        'p-04-post-l',
+        'p-04-post-r',
+      ];
+      const movedSet = new Set(movedIds);
+      const movedPages = movedIds
+        .map((id) => pages.find((p) => p.id === id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+        .map((p) => ({ ...p, chapterId: 'ch-05' }));
+
+      if (movedPages.length > 0) {
+        const remaining = pages.filter((p) => !movedSet.has(p.id));
+        const firstCh05Idx = remaining.findIndex((p) => p.chapterId === 'ch-05');
+        if (firstCh05Idx >= 0) {
+          remaining.splice(firstCh05Idx, 0, ...movedPages);
+        } else {
+          const lastCh04Idx = remaining
+            .map((p, idx) => (p.chapterId === 'ch-04' ? idx : -1))
+            .reduce((a, b) => Math.max(a, b), -1);
+          if (lastCh04Idx >= 0) {
+            remaining.splice(lastCh04Idx + 1, 0, ...movedPages);
+          } else {
+            remaining.push(...movedPages);
+          }
+        }
+        pages = remaining;
+      }
+
+      chapters = chapters.map((ch) => {
+        if (ch.id === 'ch-04') {
+          return {
+            ...ch,
+            referenceNote:
+              '已排版 048–063（含冰蓝开篇、群展总览、工作空间与地图、导视改造、档案跨页、双语访谈、斜标人文、物料与问答）。',
+            referencePages: '已排版 16 页（048–063）',
+          };
+        }
+        if (ch.id === 'ch-05') {
+          return {
+            ...ch,
+            selected: true,
+            referenceNote:
+              '已移入 064–075 六组跨页（米黄开篇 4、红底图阵海报与居中引文、满幅纪实与四图竖列、字标扉页与暖金三段目录、跨页案例、海报展陈）。',
+            referencePages: '已排版 12 页（064–075）',
+          };
+        }
+        return ch;
+      });
+    }
+
     pages = normalizePagesByChapter(chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 38),
+      version: Math.max(parsedVersion, 45),
       chapters,
       pages,
       crops: parsed.crops ?? {},
