@@ -7,23 +7,39 @@ export function getTextFieldLabel(
 ): string {
   switch (field) {
     case 'runningLeft':
+      if (templateId === 'editorial-toc-left') return '左栏底部署名';
       return '页眉 / 页码';
     case 'runningRight':
       return '页眉 / 栏目';
     case 'displayNum':
+      if (templateId === 'editorial-toc-right') return '章节页码 3';
       return '巨幅数字';
     case 'displayLine1':
       if (templateId === 'editorial-dialogue-right') return '中文副标题';
+      if (templateId === 'editorial-essay-right') return '竖排中文题';
+      if (templateId === 'editorial-toc-left') return '左下竖排标志';
+      if (templateId === 'editorial-toc-right') return '章节页码 4';
       return '主视觉大标 1';
     case 'displayLine2':
+      if (templateId === 'editorial-toc-left') return '章节页码 1';
+      if (templateId === 'editorial-toc-right') return '章节页码 5';
       return '主视觉大标 2';
     case 'displayLine3':
+      if (templateId === 'editorial-toc-left') return '章节页码 2';
       return '主视觉大标 3';
     case 'title':
       if (templateId === 'editorial-manifesto-left') return '英文宣言大字';
       if (templateId === 'editorial-showcase-left') return '主视觉标题';
       if (templateId === 'editorial-dialogue-left') return '短线小标题';
-      if (templateId === 'editorial-dialogue-right') return '英文主大标';
+      if (templateId === 'editorial-toc-left') return '期刊 / 目录主标';
+      if (templateId === 'editorial-toc-right') return '入口标题 3';
+      if (
+        templateId === 'editorial-dialogue-right' ||
+        templateId === 'editorial-essay-right'
+      ) {
+        return '英文主大标';
+      }
+      if (templateId === 'editorial-studio-right') return '场地 / 团队名称';
       return '标题';
     case 'meta':
       if (templateId === 'editorial-case-left') return '19家设计单位列表';
@@ -32,10 +48,14 @@ export function getTextFieldLabel(
       if (templateId === 'editorial-profile-right') return '个人资料清单';
       if (templateId === 'editorial-qa-right') return '第 2 组英文问答';
       if (templateId === 'editorial-dialogue-right') return '底部英文右栏';
+      if (templateId === 'editorial-studio-right') return '区位与地点信息';
+      if (templateId === 'editorial-toc-left') return '期次 / 年份信息';
+      if (templateId === 'editorial-toc-right') return '入口标题 4';
       if (
         templateId === 'editorial-story-left' ||
         templateId === 'editorial-poster-left' ||
-        templateId === 'editorial-poster-right'
+        templateId === 'editorial-poster-right' ||
+        templateId === 'editorial-strip-left'
       ) {
         return '署名列表';
       }
@@ -43,6 +63,7 @@ export function getTextFieldLabel(
     case 'body':
       if (
         templateId === 'editorial-opener-right' ||
+        templateId === 'editorial-case-left' ||
         templateId === 'editorial-case-right' ||
         templateId === 'editorial-story-left' ||
         templateId === 'editorial-poster-left' ||
@@ -50,10 +71,15 @@ export function getTextFieldLabel(
         templateId === 'editorial-profile-right' ||
         templateId === 'editorial-qa-left' ||
         templateId === 'editorial-dialogue-left' ||
-        templateId === 'editorial-dialogue-right'
+        templateId === 'editorial-dialogue-right' ||
+        templateId === 'editorial-essay-right' ||
+        templateId === 'editorial-strip-left'
       ) {
         return '中文正文';
       }
+      if (templateId === 'editorial-toc-left') return '导语与箭头导览';
+      if (templateId === 'editorial-toc-right') return '入口标题 5';
+      if (templateId === 'editorial-studio-right') return '右栏双语问答';
       if (templateId === 'editorial-qa-right') return '第 1 组中文问答';
       if (templateId === 'editorial-manifesto-left') return '中文译文';
       if (templateId === 'editorial-feature-right') return '竖排中文题';
@@ -69,24 +95,32 @@ export function getTextFieldLabel(
         templateId === 'editorial-profile-right' ||
         templateId === 'editorial-qa-left' ||
         templateId === 'editorial-showcase-left' ||
-        templateId === 'editorial-dialogue-left'
+        templateId === 'editorial-dialogue-left' ||
+        templateId === 'editorial-essay-right' ||
+        templateId === 'editorial-strip-left'
       ) {
         return '英文正文';
       }
+      if (templateId === 'editorial-studio-right') return '中栏英文问答';
       if (templateId === 'editorial-dialogue-right') return '底部英文左栏';
       if (templateId === 'editorial-qa-right') return '第 1 组英文问答';
       return '副文';
     case 'toc':
       if (templateId === 'editorial-qa-left') return '左侧索引列表';
+      if (templateId === 'editorial-toc-left') return '章节目录索引';
       if (templateId === 'editorial-qa-right') return '第 2 组中文问答';
       return '目录';
     case 'creditLabel':
       if (templateId === 'editorial-showcase-left') return '左下署名注释';
       if (templateId === 'editorial-dialogue-right') return '左上编辑署名';
+      if (templateId === 'editorial-essay-right') return '左侧署名';
+      if (templateId === 'editorial-studio-left') return '左下编号注释';
+      if (templateId === 'editorial-toc-left') return '入口标题 1';
       return '署名标签';
     case 'creditValue':
       if (templateId === 'editorial-showcase-left') return '标题副署名';
       if (templateId === 'editorial-dialogue-left') return '图片底部署名';
+      if (templateId === 'editorial-toc-left') return '入口标题 2';
       return '署名内容';
     default:
       return field;

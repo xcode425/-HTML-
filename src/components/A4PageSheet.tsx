@@ -190,7 +190,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       className={`relative overflow-hidden ${
         printMode
           ? 'print-sheet'
-          : `shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_30px_rgba(0,0,0,0.07)] transition-shadow ${
+          : `shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_30px_rgba(0,0,0,0.07)] ${
               selectedPageId === page.id ? 'ring-1 ring-[#1D4ED8]/50' : 'ring-1 ring-black/8'
             }`
       }`}
@@ -229,20 +229,28 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       )}
 
       {/* Structural hairline rules */}
-      {geo.rules.map((rule, idx) => (
-        <div
-          key={idx}
-          className="pointer-events-none absolute"
-          style={{
-            left: `${rule.x1}mm`,
-            top: `${rule.y1}mm`,
-            width: `${Math.max(0.25, rule.x2 - rule.x1)}mm`,
-            height: `${rule.thicknessMm ?? 0.25}mm`,
-            backgroundColor: resolveRuleColor(rule.color, lightInk),
-            zIndex: 5,
-          }}
-        />
-      ))}
+      {geo.rules.map((rule, idx) => {
+        const isVertical = Math.abs(rule.x2 - rule.x1) < Math.abs(rule.y2 - rule.y1);
+        const thickness = rule.thicknessMm ?? 0.25;
+        const left = Math.min(rule.x1, rule.x2);
+        const top = Math.min(rule.y1, rule.y2);
+        const width = isVertical ? thickness : Math.max(thickness, Math.abs(rule.x2 - rule.x1));
+        const height = isVertical ? Math.max(thickness, Math.abs(rule.y2 - rule.y1)) : thickness;
+        return (
+          <div
+            key={idx}
+            className="pointer-events-none absolute"
+            style={{
+              left: `${left}mm`,
+              top: `${top}mm`,
+              width: `${width}mm`,
+              height: `${height}mm`,
+              backgroundColor: resolveRuleColor(rule.color, lightInk),
+              zIndex: 5,
+            }}
+          />
+        );
+      })}
 
       {/* Image Slots */}
       {geo.imageSlots.map((slot) => {
@@ -510,8 +518,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
           );
         }
 
-        // Crisp typographic display mode when not actively editing multi-paragraph prose
-        if (tf.paragraphGapMm && !isEditing && !isEmpty) {
+        // Crisp typographic display mode when not actively editing multi-line text
+        if (!tf.singleLine && !isEditing && !isEmpty) {
           return (
             <div
               key={tf.id}
@@ -530,24 +538,28 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                 onSelectTextField?.(page.id, tf.field);
                 setEditingFieldId(tf.id);
               }}
-              className="absolute cursor-text break-words hover:ring-1 hover:ring-[#1D4ED8]/30 transition-shadow"
+              className={`absolute cursor-text break-words hover:ring-1 hover:ring-[#1D4ED8]/30 ${
+                tf.paragraphGapMm ? '' : 'whitespace-pre-wrap'
+              }`}
               style={{
                 ...baseStyle,
                 zIndex: tf.zIndex ?? 15,
               }}
             >
-              {paragraphs.map((para, idx) => (
-                <p
-                  key={idx}
-                  style={{
-                    marginTop: 0,
-                    marginBottom:
-                      idx < paragraphs.length - 1 ? `${tf.paragraphGapMm}mm` : 0,
-                  }}
-                >
-                  {para}
-                </p>
-              ))}
+              {tf.paragraphGapMm
+                ? paragraphs.map((para, idx) => (
+                    <p
+                      key={idx}
+                      style={{
+                        marginTop: 0,
+                        marginBottom:
+                          idx < paragraphs.length - 1 ? `${tf.paragraphGapMm}mm` : 0,
+                      }}
+                    >
+                      {para}
+                    </p>
+                  ))
+                : value}
             </div>
           );
         }

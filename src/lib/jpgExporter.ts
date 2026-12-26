@@ -196,12 +196,18 @@ export async function renderPageToJpgBlob(
 
   // Structural hairline rules
   for (const r of geo.rules) {
+    const isVertical = Math.abs(r.x2 - r.x1) < Math.abs(r.y2 - r.y1);
+    const thickness = r.thicknessMm ?? 0.25;
+    const x = Math.min(r.x1, r.x2);
+    const y = Math.min(r.y1, r.y2);
+    const w = isVertical ? thickness : Math.max(thickness, Math.abs(r.x2 - r.x1));
+    const h = isVertical ? Math.max(thickness, Math.abs(r.y2 - r.y1)) : thickness;
     ctx.fillStyle = resolveRuleColor(r.color, lightInk);
     ctx.fillRect(
-      r.x1 * pxPerMm,
-      r.y1 * pxPerMm,
-      Math.max(0.25, r.x2 - r.x1) * pxPerMm,
-      Math.max(1, (r.thicknessMm ?? 0.25) * pxPerMm)
+      x * pxPerMm,
+      y * pxPerMm,
+      Math.max(1, w * pxPerMm),
+      Math.max(1, h * pxPerMm)
     );
   }
 
@@ -323,12 +329,17 @@ export async function renderPageToJpgBlob(
     } else if (tf.singleLine) {
       ctx.fillText(text, anchorX, halfLeadingPx);
     } else {
-      const paragraphs = text.split(/\n+/);
+      const paragraphs = tf.paragraphGapMm ? text.split(/\n+/) : text.split('\n');
       const gapPx = (tf.paragraphGapMm ?? 0) * pxPerMm;
       let cursorY = halfLeadingPx;
 
       for (let pi = 0; pi < paragraphs.length; pi += 1) {
-        const lines = wrapTextParagraph(ctx, paragraphs[pi], frameW);
+        const para = paragraphs[pi];
+        if (!para.length) {
+          cursorY += lineHeightPx;
+          continue;
+        }
+        const lines = wrapTextParagraph(ctx, para, frameW);
         for (let li = 0; li < lines.length; li += 1) {
           const isLastLine = li === lines.length - 1;
           if (tf.align === 'justify' && !isLastLine) {

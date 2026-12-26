@@ -429,7 +429,8 @@ export default function App() {
         templateId === 'editorial-manifesto-left' ||
         templateId === 'editorial-qa-left' ||
         templateId === 'editorial-qa-right' ||
-        templateId === 'editorial-dialogue-right'
+        templateId === 'editorial-dialogue-right' ||
+        templateId === 'editorial-essay-right'
           ? 0
           : templateId === 'editorial-feature-left' ||
               templateId === 'editorial-case-left' ||
@@ -441,16 +442,23 @@ export default function App() {
               templateId === 'editorial-dialogue-left'
             ? 1
             : templateId === 'editorial-poster-left' ||
+                templateId === 'editorial-strip-right' ||
+                templateId === 'editorial-toc-left' ||
                 templateId === 'bio-profile'
               ? 2
-              : templateId === 'gallery-quad' || templateId === 'editorial-poster-right'
+              : templateId === 'gallery-quad' ||
+                  templateId === 'editorial-poster-right' ||
+                  templateId === 'editorial-studio-right'
                 ? 4
-                : templateId === 'editorial-showcase-left' ||
-                    templateId === 'editorial-showcase-right'
-                  ? 7
-                  : templateId === 'toc-index'
-                    ? 1
-                    : 3;
+                : templateId === 'editorial-studio-left' ||
+                    templateId === 'editorial-strip-left'
+                  ? 5
+                  : templateId === 'editorial-showcase-left' ||
+                      templateId === 'editorial-showcase-right'
+                    ? 7
+                    : templateId === 'toc-index'
+                      ? 1
+                      : 3;
 
       const nextSlotIds = [...target.slotIds];
       const nextSlotRoles = [...target.slotRoles];
@@ -722,8 +730,10 @@ export default function App() {
     const html = generateStandaloneHtml(state, images, {
       embedDataUrls: true,
       includeToolbar: true,
-      includeMotionHooks: true,
       initialSpreadMode: state.settings.spreadMode,
+      showGuides: state.settings.showGuides,
+      printGuides: state.settings.printGuides,
+      initialZoom: state.settings.zoom,
     });
     downloadTextFile('portfolio-a4-delivery.html', html, 'text/html;charset=utf-8');
   };

@@ -23,7 +23,6 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [embedImagesInHtml, setEmbedImagesInHtml] = useState(true);
   const [includeHtmlToolbar, setIncludeHtmlToolbar] = useState(true);
-  const [includeMotionHooks, setIncludeMotionHooks] = useState(true);
   const [jpgDpi, setJpgDpi] = useState<150 | 300>(150);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [isExportingJpg, setIsExportingJpg] = useState(false);
@@ -54,12 +53,14 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
     const html = generateStandaloneHtml(state, images, {
       embedDataUrls: embedImagesInHtml,
       includeToolbar: includeHtmlToolbar,
-      includeMotionHooks,
       initialSpreadMode: state.settings.spreadMode,
+      showGuides: state.settings.showGuides,
+      printGuides: state.settings.printGuides,
+      initialZoom: state.settings.zoom,
     });
     downloadTextFile('portfolio-a4-delivery.html', html, 'text/html;charset=utf-8');
     setExportStatus(
-      `已导出独立 HTML 交付稿（共 ${selectedPages.length} 页），可直接用浏览器打开打印 PDF 或交付给网站制作动效。`
+      `已导出静态 A4 HTML 交付稿（共 ${selectedPages.length} 页），画面与版面预览一致，可直接打开查看或打印导出 PDF。`
     );
   };
 
@@ -94,7 +95,7 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
             导出交付：HTML / PDF / JPG / InDesign JSX
           </h1>
           <p className="mt-1.5 text-sm text-[#52525B]">
-            以当前 HTML 毫米版式（210 × 297 mm）为单一真源，可导出独立 HTML 交付网站动效制作、生成 A4 JPG，或同步输出 InDesign JSX。
+            以当前 HTML 毫米版式（210 × 297 mm）为单一真源，可导出与预览一致的静态 HTML、生成 A4 JPG，或同步输出 InDesign JSX。
           </p>
         </div>
 
@@ -210,7 +211,7 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
           </section>
 
           <section className="rounded-lg border border-[#E2E2DE] bg-white p-5 space-y-3 text-xs text-[#3F3F46]">
-            <h2 className="text-sm font-semibold text-[#18181B]">HTML 交付与动效选项</h2>
+            <h2 className="text-sm font-semibold text-[#18181B]">HTML 交付与 JPG 选项</h2>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -229,17 +230,8 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
               />
               <span>附带预览与打印 PDF 工具栏（打印隐藏）</span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeMotionHooks}
-                onChange={(e) => setIncludeMotionHooks(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#1D4ED8]"
-              />
-              <span>写入 <span className="font-mono text-[#18181B]">data-motion-role</span> 动效钩子</span>
-            </label>
             <p className="text-[11px] leading-relaxed text-[#71717A] pt-1">
-              导出的 HTML 内置语义化标签、CSS 变量与毫米坐标属性（<span className="font-mono">data-mm</span>），可直接交给前端接入 GSAP / Framer Motion 或滚动动效。
+              导出的 HTML 保持纯静态毫米级排版（无任何交互动效），所见即所得，与工作台预览一致。
             </p>
 
             <div className="border-t border-[#EFEFEC] pt-3 space-y-2">

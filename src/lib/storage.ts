@@ -448,10 +448,220 @@ export function loadPortfolioState(): PortfolioDocumentState {
       });
     }
 
+    if (parsedVersion < 22) {
+      const seedEssayR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-dial-r');
+      pages = pages.map((page) => {
+        if (page.id === 'p-02-dial-r') {
+          const isUntouchedSeed =
+            page.content?.title === 'Walking the\nLine Between\nOrder & Play' &&
+            page.content?.secondary?.startsWith('You mentioned treating curatorial planning');
+          return {
+            ...page,
+            label:
+              page.label === '项目对话 · 025 右页'
+                ? seedEssayR?.label ?? '专题长文 · 025 右页'
+                : page.label,
+            templateId: 'editorial-essay-right',
+            content:
+              isUntouchedSeed && seedEssayR
+                ? { ...seedEssayR.content }
+                : page.content,
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 23) {
+      const hasStudioL = pages.some((p) => p.id === 'p-02-studio-l');
+      const hasStudioR = pages.some((p) => p.id === 'p-02-studio-r');
+      const seedStudioL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-studio-l');
+      const seedStudioR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-studio-r');
+      const toInsert = [
+        !hasStudioL ? seedStudioL : null,
+        !hasStudioR ? seedStudioR : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-02-dial-r', 'p-02-show-r', 'p-02-poster-r'],
+          'ch-02'
+        );
+      }
+    }
+
+    if (parsedVersion < 24) {
+      const studioL = pages.find((p) => p.id === 'p-02-studio-l');
+      const sharedId = studioL?.slotIds[4] || '02-50';
+      pages = pages.map((page) => {
+        if (page.id === 'p-02-studio-l' && page.templateId === 'editorial-studio-left') {
+          const nextRoles = [...page.slotRoles];
+          nextRoles[4] = '跨页底部宽图（合并 026–027）';
+          return { ...page, slotRoles: nextRoles };
+        }
+        if (page.id === 'p-02-studio-r' && page.templateId === 'editorial-studio-right') {
+          const nextIds = [...page.slotIds];
+          const nextRoles = [...page.slotRoles];
+          nextIds[2] = sharedId;
+          nextRoles[2] = '跨页底部宽图（合并 026–027）';
+          return { ...page, slotIds: nextIds, slotRoles: nextRoles };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 25) {
+      const hasStripL = pages.some((p) => p.id === 'p-02-strip-l');
+      const hasStripR = pages.some((p) => p.id === 'p-02-strip-r');
+      const seedStripL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-strip-l');
+      const seedStripR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-strip-r');
+      const toInsert = [
+        !hasStripL ? seedStripL : null,
+        !hasStripR ? seedStripR : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-02-studio-r', 'p-02-dial-r', 'p-02-show-r'],
+          'ch-02'
+        );
+      }
+    }
+
+    if (parsedVersion < 26) {
+      const seedCaseL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-case-l');
+      pages = pages.map((page) => {
+        if (page.id === 'p-02-case-l' && page.templateId === 'editorial-case-left') {
+          return {
+            ...page,
+            content: {
+              ...page.content,
+              title: page.content?.title?.trim()
+                ? page.content.title
+                : seedCaseL?.content.title ?? '',
+              body: page.content?.body?.trim()
+                ? page.content.body
+                : seedCaseL?.content.body ?? '',
+            },
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 27) {
+      const hasTocL = pages.some((p) => p.id === 'p-01-toc-l');
+      const hasTocR = pages.some((p) => p.id === 'p-01-toc-r');
+      const seedTocL = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-01-toc-l');
+      const seedTocR = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-01-toc-r');
+      const toInsert = [
+        !hasTocL ? seedTocL : null,
+        !hasTocR ? seedTocR : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-01-qa-r', 'p-01-qa-l', 'p-01-intro-r', 'p-02', 'p-01'],
+          'ch-01'
+        );
+      }
+    }
+
+    if (parsedVersion < 28) {
+      const hasFold2L = pages.some((p) => p.id === 'p-02-fold2-l');
+      const hasFold2R = pages.some((p) => p.id === 'p-02-fold2-r');
+      const sourceFoldL = pages.find((p) => p.id === 'p-02-fold-l');
+      const sourceFoldR = pages.find((p) => p.id === 'p-02-fold-r');
+      const seedFold2L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-fold2-l');
+      const seedFold2R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-02-fold2-r');
+
+      const cloneFoldPage = (
+        seed: PortfolioPage | undefined,
+        src: PortfolioPage | undefined
+      ): PortfolioPage | null => {
+        if (!seed) return null;
+        return {
+          ...seed,
+          background: src?.background ? { ...src.background } : seed.background,
+          fontOverrides: src?.fontOverrides ? { ...src.fontOverrides } : undefined,
+          fontSizeOverrides: src?.fontSizeOverrides ? { ...src.fontSizeOverrides } : undefined,
+        };
+      };
+
+      const toInsert = [
+        !hasFold2L ? cloneFoldPage(seedFold2L, sourceFoldL) : null,
+        !hasFold2R ? cloneFoldPage(seedFold2R, sourceFoldR) : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-02-dial-r', 'p-02-dial-l', 'p-02-show-r'],
+          'ch-02'
+        );
+      }
+
+      pages = pages.map((page) => {
+        if (page.id === 'p-02-studio-l') {
+          return {
+            ...page,
+            code: page.code === '026' ? '028' : page.code,
+            label: page.label === '空间图集 · 026 左页' ? '空间图集 · 028 左页' : page.label,
+            content: {
+              ...page.content,
+              runningLeft:
+                page.content.runningLeft === '026' ? '028' : page.content.runningLeft,
+            },
+          };
+        }
+        if (page.id === 'p-02-studio-r') {
+          return {
+            ...page,
+            code: page.code === '027' ? '029' : page.code,
+            label: page.label === '空间图集 · 027 右页' ? '空间图集 · 029 右页' : page.label,
+            content: {
+              ...page.content,
+              runningRight:
+                page.content.runningRight === '027' ? '029' : page.content.runningRight,
+            },
+          };
+        }
+        if (page.id === 'p-02-strip-l') {
+          return {
+            ...page,
+            code: page.code === '028' ? '030' : page.code,
+            label: page.label === '连环图辑 · 028 左页' ? '连环图辑 · 030 左页' : page.label,
+            content: {
+              ...page.content,
+              runningLeft:
+                page.content.runningLeft === '028' ? '030' : page.content.runningLeft,
+            },
+          };
+        }
+        if (page.id === 'p-02-strip-r') {
+          return {
+            ...page,
+            code: page.code === '029' ? '031' : page.code,
+            label: page.label === '连环图辑 · 029 右页' ? '连环图辑 · 031 右页' : page.label,
+            content: {
+              ...page.content,
+              runningLeft:
+                page.content.runningLeft === '029' ? '031' : page.content.runningLeft,
+            },
+          };
+        }
+        return page;
+      });
+    }
+
     pages = normalizePagesByChapter(parsed.chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 21),
+      version: Math.max(parsedVersion, 28),
       chapters: parsed.chapters,
       pages,
       crops: parsed.crops ?? {},

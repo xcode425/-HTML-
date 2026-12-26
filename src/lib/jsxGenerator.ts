@@ -148,14 +148,24 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
     }
 
     // Structural hairline rules
-    geo.rules.forEach((rule) => {
-      const strokeVar = lightInk
-        ? rule.color === '#18181B'
-          ? 'inkLight'
-          : 'inkLightMuted'
-        : rule.color === '#18181B'
-          ? 'inkDark'
-          : 'ruleColor';
+    geo.rules.forEach((rule, ruleIdx) => {
+      let strokeVar: string;
+      const resolvedRuleHex = (rule.color ?? '#D4D4D0').toUpperCase();
+      if (lightInk) {
+        strokeVar =
+          resolvedRuleHex === '#18181B' || resolvedRuleHex === '#111111'
+            ? 'inkLight'
+            : 'inkLightMuted';
+      } else if (resolvedRuleHex === '#18181B' || resolvedRuleHex === '#111111') {
+        strokeVar = 'inkDark';
+      } else if (resolvedRuleHex === '#D4D4D0') {
+        strokeVar = 'ruleColor';
+      } else {
+        const [rr, rg, rb] = parseHexRgb(resolvedRuleHex);
+        const ruleSwatch = `ruleCustom_${ruleIdx}_${resolvedRuleHex.slice(1)}`;
+        lines.push('    var ' + ruleSwatch + ' = addColorIfMissing("Rule_' + resolvedRuleHex.slice(1) + '", [' + rr + ', ' + rg + ', ' + rb + ']);');
+        strokeVar = ruleSwatch;
+      }
       lines.push('    var rLine = page.graphicLines.add(ruleLayer, {');
       lines.push('      geometricBounds: [' + roundMm(rule.y1) + ', ' + roundMm(rule.x1) + ', ' + roundMm(rule.y2) + ', ' + roundMm(rule.x2) + '],');
       lines.push('      strokeWeight: "' + roundMm(rule.thicknessMm ?? 0.25) + 'mm",');
@@ -260,14 +270,26 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
       if (tf.hyphenate) {
         lines.push('    tf.parentStory.hyphenation = true;');
       }
-      const isPrimaryDark = tf.color === '#18181B' || tf.color === '#111111';
-      const fillVar = lightInk
-        ? isPrimaryDark
-          ? 'inkLight'
-          : 'inkLightMuted'
-        : hasText && isPrimaryDark
-          ? 'inkDark'
-          : 'inkMuted';
+      const tfHex = tf.color.toUpperCase();
+      const isPrimaryDark = tfHex === '#18181B' || tfHex === '#111111';
+      const isNeutralGray =
+        isPrimaryDark ||
+        tfHex === '#27272A' ||
+        tfHex === '#3F3F46' ||
+        tfHex === '#52525B' ||
+        tfHex === '#71717A' ||
+        tfHex === '#A1A1AA';
+      let fillVar: string;
+      if (lightInk && isNeutralGray) {
+        fillVar = isPrimaryDark ? 'inkLight' : 'inkLightMuted';
+      } else if (isNeutralGray) {
+        fillVar = hasText && isPrimaryDark ? 'inkDark' : 'inkMuted';
+      } else {
+        const [tr, tg, tb] = parseHexRgb(tfHex);
+        const swatchVar = `inkCustom_${tf.field}_${tfHex.slice(1)}`;
+        lines.push('    var ' + swatchVar + ' = addColorIfMissing("Ink_' + tfHex.slice(1) + '", [' + tr + ', ' + tg + ', ' + tb + ']);');
+        fillVar = swatchVar;
+      }
       lines.push('    tf.parentStory.fillColor = ' + fillVar + ';');
       const isDisplay =
         tf.field === 'displayNum' ||
