@@ -19,6 +19,9 @@ export function getTextFieldLabel(
       if (templateId === 'editorial-essay-right') return '竖排中文题';
       if (templateId === 'editorial-toc-left') return '左下竖排标志';
       if (templateId === 'editorial-toc-right') return '章节页码 4';
+      if (templateId === 'editorial-specimen-left' || templateId === 'editorial-specimen-right') {
+        return '竖排边栏标题';
+      }
       return '主视觉大标 1';
     case 'displayLine2':
       if (templateId === 'editorial-toc-left') return '章节页码 1';
@@ -41,7 +44,11 @@ export function getTextFieldLabel(
       }
       if (templateId === 'editorial-studio-right') return '场地 / 团队名称';
       if (templateId === 'editorial-interview-right') return '图版项目标题';
-      if (templateId === 'editorial-gallery-left') return '底部项目标题';
+      if (templateId === 'editorial-gallery-left' || templateId === 'editorial-panorama-left') {
+        return '底部项目标题';
+      }
+      if (templateId === 'editorial-tilted-left') return '竖排中文标题';
+      if (templateId === 'editorial-tilted-right') return '英文小标题';
       return '标题';
     case 'meta':
       if (templateId === 'editorial-case-left') return '19家设计单位列表';
@@ -52,7 +59,10 @@ export function getTextFieldLabel(
       if (templateId === 'editorial-dialogue-right') return '底部英文右栏';
       if (templateId === 'editorial-studio-right') return '区位与地点信息';
       if (templateId === 'editorial-interview-right') return '署名与年份';
-      if (templateId === 'editorial-gallery-left') return '底部署名信息';
+      if (templateId === 'editorial-tilted-right') return '中文小标题';
+      if (templateId === 'editorial-gallery-left' || templateId === 'editorial-panorama-left') {
+        return '底部署名信息';
+      }
       if (templateId === 'editorial-toc-left') return '期次 / 年份信息';
       if (templateId === 'editorial-toc-right') return '入口标题 4';
       if (
@@ -68,6 +78,10 @@ export function getTextFieldLabel(
       if (
         templateId === 'editorial-opener-right' ||
         templateId === 'editorial-opener3-right' ||
+        templateId === 'editorial-tilted-left' ||
+        templateId === 'editorial-tilted-right' ||
+        templateId === 'editorial-specimen-left' ||
+        templateId === 'editorial-specimen-right' ||
         templateId === 'editorial-case-left' ||
         templateId === 'editorial-case-right' ||
         templateId === 'editorial-story-left' ||
@@ -99,6 +113,10 @@ export function getTextFieldLabel(
       if (
         templateId === 'editorial-opener-right' ||
         templateId === 'editorial-opener3-right' ||
+        templateId === 'editorial-tilted-left' ||
+        templateId === 'editorial-tilted-right' ||
+        templateId === 'editorial-specimen-left' ||
+        templateId === 'editorial-specimen-right' ||
         templateId === 'editorial-case-left' ||
         templateId === 'editorial-feature-right' ||
         templateId === 'editorial-story-left' ||

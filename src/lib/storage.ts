@@ -831,10 +831,127 @@ export function loadPortfolioState(): PortfolioDocumentState {
       );
     }
 
+    if (parsedVersion < 33) {
+      const hasPan3L = pages.some((p) => p.id === 'p-03-pan-l');
+      const hasPan3R = pages.some((p) => p.id === 'p-03-pan-r');
+      const seedPan3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-pan-l');
+      const seedPan3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-pan-r');
+
+      const toInsert = [
+        !hasPan3L ? seedPan3L : null,
+        !hasPan3R ? seedPan3R : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-gal-r', 'p-03-gal-l', 'p-03-int-r', 'p-03-open-r'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                ch.referenceNote ===
+                '开篇跨页参考《brandesign》058–059 页；034–035 参考第 02 章 012–013；036–037 参考双栏访谈与上六图展陈；038–039 参考图版画廊跨页（3+4图版）。'
+                  ? '开篇跨页参考《brandesign》058–059 页；034–035 参考第 02 章 012–013；036–037 参考双栏访谈与上六图展陈；038–039 参考图版画廊；040–041 参考跨页双拼全景展陈。'
+                  : ch.referenceNote,
+              referencePages:
+                ch.referencePages === '已排版 8 页（开篇 + 专题 + 访谈 + 图版画廊跨页）'
+                  ? '已排版 10 页（开篇 + 专题 + 访谈 + 画廊 + 全景双拼跨页）'
+                  : ch.referencePages,
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 34) {
+      const hasTilt3L = pages.some((p) => p.id === 'p-03-tilt-l');
+      const hasTilt3R = pages.some((p) => p.id === 'p-03-tilt-r');
+      const seedTilt3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-tilt-l');
+      const seedTilt3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-tilt-r');
+
+      const toInsert = [
+        !hasTilt3L ? seedTilt3L : null,
+        !hasTilt3R ? seedTilt3R : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-pan-r', 'p-03-pan-l', 'p-03-gal-r', 'p-03-open-r'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                ch.referenceNote ===
+                '开篇跨页参考《brandesign》058–059 页；034–035 参考第 02 章 012–013；036–037 参考双栏访谈与上六图展陈；038–039 参考图版画廊；040–041 参考跨页双拼全景展陈。'
+                  ? '开篇跨页参考《brandesign》058–059 页；034–035 参考 012–013；036–037 参考双栏访谈与展陈；038–039 参考图版画廊；040–041 参考双拼全景；042–043 参考斜排大字与方法人物跨页。'
+                  : ch.referenceNote,
+              referencePages:
+                ch.referencePages === '已排版 10 页（开篇 + 专题 + 访谈 + 画廊 + 全景双拼跨页）'
+                  ? '已排版 12 页（开篇 + 专题 + 访谈 + 画廊 + 全景 + 斜排跨页）'
+                  : ch.referencePages,
+            }
+          : ch
+      );
+    }
+
+    if (parsedVersion < 35) {
+      const hasSpec3L = pages.some((p) => p.id === 'p-03-spec-l');
+      const hasSpec3R = pages.some((p) => p.id === 'p-03-spec-r');
+      const seedSpec3L = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-spec-l');
+      const seedSpec3R = INITIAL_PORTFOLIO_STATE.pages.find((p) => p.id === 'p-03-spec-r');
+
+      const toInsert = [
+        !hasSpec3L ? seedSpec3L : null,
+        !hasSpec3R ? seedSpec3R : null,
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+      if (toInsert.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          toInsert,
+          ['p-03-tilt-r', 'p-03-tilt-l', 'p-03-pan-r', 'p-03-open-r'],
+          'ch-03'
+        );
+      }
+
+      chapters = chapters.map((ch) =>
+        ch.id === 'ch-03'
+          ? {
+              ...ch,
+              selected: true,
+              referenceNote:
+                ch.referenceNote ===
+                '开篇跨页参考《brandesign》058–059 页；034–035 参考 012–013；036–037 参考双栏访谈与展陈；038–039 参考图版画廊；040–041 参考双拼全景；042–043 参考斜排大字与方法人物跨页。'
+                  ? '开篇跨页参考《brandesign》058–059 页；034–035 参考 012–013；036–037 参考双栏访谈；038–039 参考图版画廊；040–041 参考双拼全景；042–043 参考斜排大字；044–045 参考 134–135 浅灰底标本图集。'
+                  : ch.referenceNote,
+              referencePages:
+                ch.referencePages === '已排版 12 页（开篇 + 专题 + 访谈 + 画廊 + 全景 + 斜排跨页）'
+                  ? '已排版 14 页（开篇 + 专题 + 访谈 + 画廊 + 全景 + 斜排 + 标本跨页）'
+                  : ch.referencePages,
+            }
+          : ch
+      );
+    }
+
     pages = normalizePagesByChapter(chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 32),
+      version: Math.max(parsedVersion, 35),
       chapters,
       pages,
       crops: parsed.crops ?? {},

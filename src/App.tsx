@@ -429,6 +429,7 @@ export default function App() {
         templateId === 'editorial-opener3-right' ||
         templateId === 'editorial-feature-right' ||
         templateId === 'editorial-interview-left' ||
+        templateId === 'editorial-tilted-left' ||
         templateId === 'editorial-manifesto-left' ||
         templateId === 'editorial-qa-left' ||
         templateId === 'editorial-qa-right' ||
@@ -442,17 +443,22 @@ export default function App() {
               templateId === 'editorial-profile-right' ||
               templateId === 'editorial-foldout-left' ||
               templateId === 'editorial-foldout-right' ||
-              templateId === 'editorial-dialogue-left'
+              templateId === 'editorial-dialogue-left' ||
+              templateId === 'editorial-specimen-left' ||
+              templateId === 'editorial-specimen-right'
             ? 1
             : templateId === 'editorial-poster-left' ||
                 templateId === 'editorial-strip-right' ||
                 templateId === 'editorial-toc-left' ||
+                templateId === 'editorial-tilted-right' ||
                 templateId === 'bio-profile'
               ? 2
               : templateId === 'gallery-quad' ||
                   templateId === 'editorial-poster-right' ||
                   templateId === 'editorial-studio-right' ||
-                  templateId === 'editorial-gallery-right'
+                  templateId === 'editorial-gallery-right' ||
+                  templateId === 'editorial-panorama-left' ||
+                  templateId === 'editorial-panorama-right'
                 ? 4
                 : templateId === 'editorial-studio-left' ||
                     templateId === 'editorial-strip-left'
