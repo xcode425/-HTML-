@@ -1,5 +1,14 @@
-import React, { useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  Bold,
+  Italic,
+  Minus,
+  Plus,
+  RemoveFormatting,
+  Underline,
+  Upload,
+} from 'lucide-react';
 import {
   A4_HEIGHT_MM,
   A4_WIDTH_MM,
@@ -19,6 +28,17 @@ import {
   resolveRuleColor,
   resolveTextColor,
 } from '../lib/appearance';
+import {
+  applyInlineStyleToSelection,
+  getSelectionOffsets,
+  InlineStylePatch,
+  inspectSelectionStyle,
+  populateContentEditable,
+  renderRichTextNodes,
+  SelectionStyleState,
+  serializeEditableElement,
+  TextOffsets,
+} from '../lib/richText';
 
 /** 1mm in CSS pixels at 96dpi */
 const MM_TO_PX = 96 / 25.4;
@@ -76,6 +96,25 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   const [draggingSlotId, setDraggingSlotId] = useState<string | null>(null);
   const [dropHoverSlotId, setDropHoverSlotId] = useState<string | null>(null);
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
+  const [floatingBar, setFloatingBar] = useState<{
+    fieldId: string;
+    field: TextFrameDef['field'];
+    singleLine: boolean;
+    x: number;
+    y: number;
+    placement: 'above' | 'below';
+    offsets: TextOffsets;
+    style: SelectionStyleState;
+  } | null>(null);
+  const [fontSizeDraft, setFontSizeDraft] = useState('');
+  const [fontInputFocused, setFontInputFocused] = useState(false);
+
+  const editableRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const populatedFieldRef = useRef<string | null>(null);
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
+  const fontInputFocusedRef = useRef(false);
+  fontInputFocusedRef.current = fontInputFocused;
+
   const dragStateRef = useRef<{
     slotId: string;
     startClientX: number;
@@ -89,6 +128,137 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingUploadSlotRef = useRef<string | null>(null);
+
+  const activeEditingTf = editingFieldId
+    ? geo.textFrames.find((t) => t.id === editingFieldId) ?? null
+    : null;
+
+  // Populate contentEditable DOM safely when entering edit mode
+  useEffect(() => {
+    if (!editingFieldId || !activeEditingTf) {
+      populatedFieldRef.current = null;
+      setFloatingBar(null);
+      return;
+    }
+    const el = editableRefs.current[editingFieldId];
+    if (!el) return;
+    if (populatedFieldRef.current !== editingFieldId) {
+      populateContentEditable(
+        el,
+        page.content[activeEditingTf.field] ?? '',
+        Boolean(activeEditingTf.singleLine)
+      );
+      populatedFieldRef.current = editingFieldId;
+      el.focus();
+    }
+  }, [editingFieldId, activeEditingTf, page.content]);
+
+  const updateToolbarFromSelection = useCallback(() => {
+    if (printMode || !editingFieldId || !activeEditingTf) {
+      setFloatingBar(null);
+      return;
+    }
+    if (fontInputFocusedRef.current) return;
+
+    const root = editableRefs.current[editingFieldId];
+    const sel = window.getSelection();
+    if (!root || !sel || sel.rangeCount === 0 || sel.isCollapsed) {
+      setFloatingBar(null);
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) {
+      setFloatingBar(null);
+      return;
+    }
+    const offsets = getSelectionOffsets(root, range);
+    if (!offsets) {
+      setFloatingBar(null);
+      return;
+    }
+
+    const rect = range.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      setFloatingBar(null);
+      return;
+    }
+
+    const toolbarApproxHalfW = 148;
+    const clampedX = Math.min(
+      window.innerWidth - toolbarApproxHalfW - 12,
+      Math.max(toolbarApproxHalfW + 12, rect.left + rect.width / 2)
+    );
+    const showAbove = rect.top > 56;
+    const y = showAbove ? rect.top - 10 : rect.bottom + 10;
+    const style = inspectSelectionStyle(range, activeEditingTf.fontSizePt);
+
+    setFloatingBar({
+      fieldId: activeEditingTf.id,
+      field: activeEditingTf.field,
+      singleLine: Boolean(activeEditingTf.singleLine),
+      x: clampedX,
+      y,
+      placement: showAbove ? 'above' : 'below',
+      offsets,
+      style,
+    });
+    setFontSizeDraft(String(style.fontSizePt));
+  }, [printMode, editingFieldId, activeEditingTf]);
+
+  useEffect(() => {
+    if (printMode || !editingFieldId) return;
+    const onSelChange = () => updateToolbarFromSelection();
+    const onScrollOrResize = () => updateToolbarFromSelection();
+    document.addEventListener('selectionchange', onSelChange);
+    window.addEventListener('scroll', onScrollOrResize, true);
+    window.addEventListener('resize', onScrollOrResize);
+    return () => {
+      document.removeEventListener('selectionchange', onSelChange);
+      window.removeEventListener('scroll', onScrollOrResize, true);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [printMode, editingFieldId, updateToolbarFromSelection]);
+
+  const applySelectionFormat = useCallback(
+    (patch: InlineStylePatch) => {
+      if (!floatingBar) return;
+      const root = editableRefs.current[floatingBar.fieldId];
+      if (!root) return;
+      const nextHtml = applyInlineStyleToSelection(
+        root,
+        floatingBar.offsets,
+        patch,
+        floatingBar.singleLine
+      );
+      onUpdateText(page.id, floatingBar.field, nextHtml);
+
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        const range = sel.getRangeAt(0);
+        const tf = geo.textFrames.find((t) => t.id === floatingBar.fieldId);
+        const nextStyle = inspectSelectionStyle(range, tf?.fontSizePt ?? floatingBar.style.fontSizePt);
+        setFloatingBar((curr) =>
+          curr ? { ...curr, style: nextStyle } : null
+        );
+        if (!fontInputFocusedRef.current) {
+          setFontSizeDraft(String(nextStyle.fontSizePt));
+        }
+      }
+    },
+    [floatingBar, geo.textFrames, onUpdateText, page.id]
+  );
+
+  const commitFontSizeDraft = useCallback(() => {
+    if (!floatingBar) return;
+    const parsed = parseFloat(fontSizeDraft);
+    if (!Number.isFinite(parsed)) {
+      setFontSizeDraft(String(floatingBar.style.fontSizePt));
+      return;
+    }
+    const clamped = Math.min(240, Math.max(4, Math.round(parsed * 2) / 2));
+    applySelectionFormat({ fontSizePt: clamped });
+    setFontSizeDraft(String(clamped));
+  }, [floatingBar, fontSizeDraft, applySelectionFormat]);
 
   const sheetWidthPx = A4_WIDTH_MM * MM_TO_PX * (printMode ? 1 : zoom);
   const sheetHeightPx = A4_HEIGHT_MM * MM_TO_PX * (printMode ? 1 : zoom);
@@ -508,18 +678,18 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                         idx < paragraphs.length - 1 ? `${tf.paragraphGapMm}mm` : 0,
                     }}
                   >
-                    {para}
+                    {renderRichTextNodes(para, `${tf.id}-p-${idx}`)}
                   </p>
                 ))
               ) : (
-                value
+                renderRichTextNodes(value, tf.id)
               )}
             </div>
           );
         }
 
-        // Crisp typographic display mode when not actively editing multi-line text
-        if (!tf.singleLine && !isEditing && !isEmpty) {
+        // Crisp typographic display mode when not actively editing this text frame
+        if (!isEditing) {
           return (
             <div
               key={tf.id}
@@ -539,93 +709,173 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                 setEditingFieldId(tf.id);
               }}
               className={`absolute cursor-text break-words hover:ring-1 hover:ring-[#1D4ED8]/30 ${
-                tf.paragraphGapMm ? '' : 'whitespace-pre-wrap'
-              }`}
+                tf.singleLine
+                  ? 'whitespace-nowrap'
+                  : tf.paragraphGapMm
+                    ? ''
+                    : 'whitespace-pre-wrap'
+              } ${isEmpty && showGuides ? 'ring-1 ring-dashed ring-[#D4D4D0]' : ''}`}
               style={{
                 ...baseStyle,
-                zIndex: tf.zIndex ?? 15,
+                height: tf.singleLine && !tf.rotateDeg ? 'auto' : `${tf.h}mm`,
+                minHeight: tf.singleLine ? undefined : `${tf.h}mm`,
+                zIndex: tf.zIndex ?? (tf.singleLine && tf.rotateDeg ? 14 : 15),
               }}
             >
-              {tf.paragraphGapMm
-                ? paragraphs.map((para, idx) => (
-                    <p
-                      key={idx}
-                      style={{
-                        marginTop: 0,
-                        marginBottom:
-                          idx < paragraphs.length - 1 ? `${tf.paragraphGapMm}mm` : 0,
-                      }}
-                    >
-                      {para}
-                    </p>
-                  ))
-                : value}
+              {isEmpty ? (
+                showGuides ? (
+                  <span className="text-[#A1A1AA]">{tf.hint}</span>
+                ) : null
+              ) : tf.paragraphGapMm && !tf.singleLine ? (
+                paragraphs.map((para, idx) => (
+                  <p
+                    key={idx}
+                    style={{
+                      marginTop: 0,
+                      marginBottom:
+                        idx < paragraphs.length - 1 ? `${tf.paragraphGapMm}mm` : 0,
+                    }}
+                  >
+                    {renderRichTextNodes(para, `${tf.id}-d-${idx}`)}
+                  </p>
+                ))
+              ) : (
+                renderRichTextNodes(value, tf.id)
+              )}
             </div>
           );
         }
 
-        if (tf.singleLine) {
-          return (
-            <input
-              key={tf.id}
-              type="text"
-              value={value}
-              onChange={(e) => onUpdateText(page.id, tf.field, e.target.value)}
-              onFocus={() => {
-                onSelectPage(page.id);
-                onSelectTextField?.(page.id, tf.field);
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectPage(page.id);
-                onSelectTextField?.(page.id, tf.field);
-              }}
-              placeholder={showGuides ? tf.hint : ''}
-              aria-label={`${page.label} ${tf.hint}`}
-              spellCheck={false}
-              className={`absolute block border-0 bg-transparent p-0 outline-none placeholder:text-[#A1A1AA] hover:ring-1 hover:ring-[#1D4ED8]/25 focus:bg-[#1D4ED8]/[0.03] focus:ring-1 focus:ring-[#1D4ED8]/40 ${
-                isEmpty && showGuides ? 'ring-1 ring-dashed ring-[#D4D4D0]' : ''
-              }`}
-              style={{
-                ...baseStyle,
-                height: tf.rotateDeg ? `${tf.h}mm` : 'auto',
-                color: resolvedColor,
-                zIndex: tf.zIndex ?? (tf.rotateDeg ? 14 : 15),
-              }}
-            />
-          );
-        }
-
+        // Active WYSIWYG contentEditable mode (supports mixed bold / italic / underline / font-size)
         return (
-          <textarea
-            key={tf.id}
+          <div
+            key={`${tf.id}-edit`}
+            ref={(node) => {
+              editableRefs.current[tf.id] = node;
+            }}
+            contentEditable
+            suppressContentEditableWarning
             lang={tf.hyphenate ? 'en' : undefined}
-            autoFocus={isEditing}
-            value={value}
-            onChange={(e) => onUpdateText(page.id, tf.field, e.target.value)}
-            onFocus={() => {
-              onSelectPage(page.id);
-              onSelectTextField?.(page.id, tf.field);
-              setEditingFieldId(tf.id);
-            }}
-            onBlur={() => {
-              setEditingFieldId((curr) => (curr === tf.id ? null : curr));
-            }}
+            role="textbox"
+            aria-multiline={!tf.singleLine}
+            aria-label={`${page.label} ${tf.hint}`}
+            spellCheck={false}
+            data-placeholder={showGuides ? tf.hint : ''}
             onClick={(e) => {
               e.stopPropagation();
               onSelectPage(page.id);
               onSelectTextField?.(page.id, tf.field);
             }}
-            placeholder={showGuides ? tf.hint : ''}
-            aria-label={`${page.label} ${tf.hint}`}
-            spellCheck={false}
-            className={`absolute resize-none bg-transparent p-0 outline-none placeholder:text-[#A1A1AA] focus:bg-[#1D4ED8]/[0.03] focus:ring-1 focus:ring-[#1D4ED8]/40 ${
-              isEmpty && showGuides ? 'ring-1 ring-dashed ring-[#D4D4D0]' : ''
+            onMouseUp={() => {
+              window.setTimeout(updateToolbarFromSelection, 0);
+            }}
+            onKeyUp={() => {
+              updateToolbarFromSelection();
+            }}
+            onInput={(e) => {
+              const el = e.currentTarget;
+              const nextVal = serializeEditableElement(el, Boolean(tf.singleLine));
+              onUpdateText(page.id, tf.field, nextVal);
+            }}
+            onPaste={(e) => {
+              e.preventDefault();
+              const plain = e.clipboardData.getData('text/plain');
+              const textToInsert = tf.singleLine ? plain.replace(/\r?\n/g, ' ') : plain;
+              const sel = window.getSelection();
+              if (!sel || sel.rangeCount === 0) return;
+              const range = sel.getRangeAt(0);
+              range.deleteContents();
+              if (tf.singleLine) {
+                const tn = document.createTextNode(textToInsert);
+                range.insertNode(tn);
+                range.setStartAfter(tn);
+                range.setEndAfter(tn);
+              } else {
+                const lines = textToInsert.split(/\r?\n/);
+                const frag = document.createDocumentFragment();
+                let lastNode: Node | null = null;
+                lines.forEach((line, idx) => {
+                  const tn = document.createTextNode(line);
+                  frag.appendChild(tn);
+                  lastNode = tn;
+                  if (idx < lines.length - 1) {
+                    const br = document.createElement('br');
+                    frag.appendChild(br);
+                    lastNode = br;
+                  }
+                });
+                range.insertNode(frag);
+                if (lastNode) {
+                  range.setStartAfter(lastNode);
+                  range.setEndAfter(lastNode);
+                }
+              }
+              sel.removeAllRanges();
+              sel.addRange(range);
+              const nextVal = serializeEditableElement(e.currentTarget, Boolean(tf.singleLine));
+              onUpdateText(page.id, tf.field, nextVal);
+            }}
+            onKeyDown={(e) => {
+              if (tf.singleLine && e.key === 'Enter') {
+                e.preventDefault();
+                e.currentTarget.blur();
+                return;
+              }
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                e.currentTarget.blur();
+                return;
+              }
+              if (e.metaKey || e.ctrlKey) {
+                const key = e.key.toLowerCase();
+                if (key === 'b' || key === 'i' || key === 'u') {
+                  const root = e.currentTarget;
+                  const sel = window.getSelection();
+                  if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+                    const range = sel.getRangeAt(0);
+                    const offsets = getSelectionOffsets(root, range);
+                    if (offsets) {
+                      e.preventDefault();
+                      const current = inspectSelectionStyle(range, tf.fontSizePt);
+                      const patch: InlineStylePatch =
+                        key === 'b'
+                          ? { bold: !current.bold }
+                          : key === 'i'
+                            ? { italic: !current.italic }
+                            : { underline: !current.underline };
+                      const nextVal = applyInlineStyleToSelection(
+                        root,
+                        offsets,
+                        patch,
+                        Boolean(tf.singleLine)
+                      );
+                      onUpdateText(page.id, tf.field, nextVal);
+                      window.setTimeout(updateToolbarFromSelection, 0);
+                    }
+                  }
+                }
+              }
+            }}
+            onBlur={(e) => {
+              const nextTarget = e.relatedTarget as Node | null;
+              if (nextTarget && toolbarRef.current?.contains(nextTarget)) {
+                return;
+              }
+              const nextVal = serializeEditableElement(e.currentTarget, Boolean(tf.singleLine));
+              onUpdateText(page.id, tf.field, nextVal);
+              populatedFieldRef.current = null;
+              setFloatingBar(null);
+              setEditingFieldId((curr) => (curr === tf.id ? null : curr));
+            }}
+            className={`absolute break-words bg-[#1D4ED8]/[0.03] outline-none ring-1 ring-[#1D4ED8]/50 ${
+              tf.singleLine ? 'whitespace-nowrap' : 'whitespace-pre-wrap'
             }`}
             style={{
               ...baseStyle,
+              height: tf.singleLine && !tf.rotateDeg ? 'auto' : `${tf.h}mm`,
               color: resolvedColor,
-              zIndex: tf.zIndex ?? 16,
+              zIndex: tf.zIndex ?? 18,
+              cursor: 'text',
             }}
           />
         );
@@ -679,6 +929,175 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
           pendingUploadSlotRef.current = null;
         }}
       />
+
+      {/* Floating text-selection formatting toolbar (viewport-fixed portal) */}
+      {floatingBar &&
+        createPortal(
+          <div
+            ref={toolbarRef}
+            role="toolbar"
+            aria-label="文字格式工具栏"
+            onMouseDown={(e) => {
+              // Keep contentEditable text selection intact unless clicking the numeric font-size input
+              if ((e.target as HTMLElement).tagName.toLowerCase() !== 'input') {
+                e.preventDefault();
+              }
+            }}
+            className="fixed z-[120] flex items-center gap-0.5 rounded border border-[#27272A] bg-[#18181B] px-1.5 py-1 text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+            style={{
+              left: `${floatingBar.x}px`,
+              top: `${floatingBar.y}px`,
+              transform:
+                floatingBar.placement === 'above'
+                  ? 'translate(-50%, -100%)'
+                  : 'translate(-50%, 0)',
+            }}
+          >
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applySelectionFormat({ bold: !floatingBar.style.bold })}
+              title="加粗 (Ctrl/⌘ + B)"
+              aria-label="加粗"
+              aria-pressed={floatingBar.style.bold}
+              className={`rounded p-1.5 ${
+                floatingBar.style.bold
+                  ? 'bg-[#1D4ED8] text-white'
+                  : 'text-[#E4E4E7] hover:bg-[#27272A]'
+              }`}
+            >
+              <Bold className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applySelectionFormat({ italic: !floatingBar.style.italic })}
+              title="倾斜 (Ctrl/⌘ + I)"
+              aria-label="倾斜"
+              aria-pressed={floatingBar.style.italic}
+              className={`rounded p-1.5 ${
+                floatingBar.style.italic
+                  ? 'bg-[#1D4ED8] text-white'
+                  : 'text-[#E4E4E7] hover:bg-[#27272A]'
+              }`}
+            >
+              <Italic className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() =>
+                applySelectionFormat({ underline: !floatingBar.style.underline })
+              }
+              title="下划线 (Ctrl/⌘ + U)"
+              aria-label="下划线"
+              aria-pressed={floatingBar.style.underline}
+              className={`rounded p-1.5 ${
+                floatingBar.style.underline
+                  ? 'bg-[#1D4ED8] text-white'
+                  : 'text-[#E4E4E7] hover:bg-[#27272A]'
+              }`}
+            >
+              <Underline className="h-3.5 w-3.5" />
+            </button>
+
+            <span className="mx-1 h-4 w-px bg-[#3F3F46]" aria-hidden="true" />
+
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                const next = Math.max(4, Math.round((floatingBar.style.fontSizePt - 1) * 2) / 2);
+                applySelectionFormat({ fontSizePt: next });
+                setFontSizeDraft(String(next));
+              }}
+              title="减小字号"
+              aria-label="减小字号"
+              className="rounded p-1 text-[#E4E4E7] hover:bg-[#27272A]"
+            >
+              <Minus className="h-3 w-3" />
+            </button>
+
+            <div className="flex items-center gap-0.5 rounded bg-[#27272A] px-1.5 py-0.5">
+              <input
+                type="number"
+                min={4}
+                max={240}
+                step={0.5}
+                value={fontSizeDraft}
+                onFocus={(e) => {
+                  setFontInputFocused(true);
+                  e.currentTarget.select();
+                }}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setFontSizeDraft(val);
+                  const num = parseFloat(val);
+                  if (Number.isFinite(num) && num >= 4 && num <= 240) {
+                    applySelectionFormat({ fontSizePt: num });
+                  }
+                }}
+                onBlur={() => {
+                  setFontInputFocused(false);
+                  commitFontSizeDraft();
+                  const root = editableRefs.current[floatingBar.fieldId];
+                  if (root && !root.contains(document.activeElement)) {
+                    const sel = window.getSelection();
+                    if (!sel || sel.isCollapsed) {
+                      setFloatingBar(null);
+                      setEditingFieldId(null);
+                    }
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commitFontSizeDraft();
+                    const root = editableRefs.current[floatingBar.fieldId];
+                    root?.focus();
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setFontSizeDraft(String(floatingBar.style.fontSizePt));
+                    const root = editableRefs.current[floatingBar.fieldId];
+                    root?.focus();
+                  }
+                }}
+                aria-label="选中文本字号 (pt)"
+                className="w-10 bg-transparent text-center font-mono text-[11px] text-white outline-none tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <span className="font-mono text-[10px] text-[#A1A1AA]">pt</span>
+            </div>
+
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                const next = Math.min(240, Math.round((floatingBar.style.fontSizePt + 1) * 2) / 2);
+                applySelectionFormat({ fontSizePt: next });
+                setFontSizeDraft(String(next));
+              }}
+              title="增大字号"
+              aria-label="增大字号"
+              className="rounded p-1 text-[#E4E4E7] hover:bg-[#27272A]"
+            >
+              <Plus className="h-3 w-3" />
+            </button>
+
+            <span className="mx-1 h-4 w-px bg-[#3F3F46]" aria-hidden="true" />
+
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applySelectionFormat({ clear: true })}
+              title="清除选中文字格式"
+              aria-label="清除格式"
+              className="rounded p-1.5 text-[#D4D4D8] hover:bg-[#27272A] hover:text-white"
+            >
+              <RemoveFormatting className="h-3.5 w-3.5" />
+            </button>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

@@ -14,6 +14,7 @@ import {
   resolveEffectiveFonts,
   resolveInkIsLight,
 } from './appearance';
+import { stripRichTags } from './richText';
 
 function escapeJsString(str: string): string {
   return str
@@ -242,7 +243,7 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
 
     // Text frames
     geo.textFrames.forEach((tf) => {
-      const value = page.content[tf.field] ?? '';
+      const value = stripRichTags(page.content[tf.field] ?? '');
       const hasText = value.trim().length > 0;
       if (!hasText && !state.settings.jsxIncludeEmptyFrames) return;
       textFrameCount += 1;

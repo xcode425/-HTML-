@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
   FileCode2,
+  GripVertical,
   ImageDown,
   Pencil,
   Plus,
@@ -84,6 +87,15 @@ export default function App() {
   const [renamingPageId, setRenamingPageId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [selectedTextField, setSelectedTextField] = useState<TextFrameDef['field'] | null>(null);
+  const [draggingPageId, setDraggingPageId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<{
+    kind: 'page';
+    pageId: string;
+    position: 'before' | 'after';
+  } | {
+    kind: 'chapter';
+    chapterId: string;
+  } | null>(null);
 
   const inspectorFileRef = useRef<HTMLInputElement | null>(null);
   const pageRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -612,6 +624,75 @@ export default function App() {
     setDeletedPageUndo(null);
   };
 
+  const reorderPage = (
+    draggedId: string,
+    targetPageId: string,
+    position: 'before' | 'after'
+  ) => {
+    if (!draggedId || draggedId === targetPageId) return;
+    setState((prev) => {
+      const draggedIndex = prev.pages.findIndex((p) => p.id === draggedId);
+      const targetPage = prev.pages.find((p) => p.id === targetPageId);
+      if (draggedIndex === -1 || !targetPage) return prev;
+
+      const updatedDragged: PortfolioPage = {
+        ...prev.pages[draggedIndex],
+        chapterId: targetPage.chapterId,
+      };
+      const withoutDragged = prev.pages.filter((p) => p.id !== draggedId);
+      const targetIndex = withoutDragged.findIndex((p) => p.id === targetPageId);
+      if (targetIndex === -1) return prev;
+
+      const insertIndex = position === 'before' ? targetIndex : targetIndex + 1;
+      withoutDragged.splice(insertIndex, 0, updatedDragged);
+
+      return {
+        ...prev,
+        pages: normalizePagesByChapter(prev.chapters, withoutDragged),
+      };
+    });
+  };
+
+  const movePageIntoChapter = (draggedId: string, targetChapterId: string) => {
+    if (!draggedId) return;
+    setState((prev) => {
+      const dragged = prev.pages.find((p) => p.id === draggedId);
+      if (!dragged) return prev;
+      const updatedDragged: PortfolioPage = { ...dragged, chapterId: targetChapterId };
+      const withoutDragged = prev.pages.filter((p) => p.id !== draggedId);
+      withoutDragged.push(updatedDragged);
+      return {
+        ...prev,
+        pages: normalizePagesByChapter(prev.chapters, withoutDragged),
+      };
+    });
+  };
+
+  const movePageRelative = (pageId: string, direction: -1 | 1) => {
+    setState((prev) => {
+      const ordered = normalizePagesByChapter(prev.chapters, prev.pages);
+      const idx = ordered.findIndex((p) => p.id === pageId);
+      if (idx === -1) return prev;
+      const nextIdx = idx + direction;
+      if (nextIdx < 0 || nextIdx >= ordered.length) return prev;
+
+      const moving = ordered[idx];
+      const neighbor = ordered[nextIdx];
+      const updatedMoving: PortfolioPage =
+        moving.chapterId === neighbor.chapterId
+          ? moving
+          : { ...moving, chapterId: neighbor.chapterId };
+
+      const nextList = [...ordered];
+      nextList.splice(idx, 1);
+      nextList.splice(nextIdx, 0, updatedMoving);
+      return {
+        ...prev,
+        pages: normalizePagesByChapter(prev.chapters, nextList),
+      };
+    });
+  };
+
   const uploadFileToSlot = async (slotId: string, file: File) => {
     try {
       const { dataUrl, naturalWidth, naturalHeight } = await readFileAsDataUrl(file);
@@ -920,22 +1001,110 @@ export default function App() {
                         </button>
                       </div>
 
-                      <div className="space-y-0.5 pl-5">
+                      <div
+                        className="space-y-0.5 pl-3"
+                        onDragOver={(e) => {
+                          if (!draggingPageId || chPages.length > 0) return;
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          setDropTarget({ kind: 'chapter', chapterId: chapter.id });
+                        }}
+                        onDrop={(e) => {
+                          if (!draggingPageId || chPages.length > 0) return;
+                          e.preventDefault();
+                          const dragged = e.dataTransfer.getData('text/plain') || draggingPageId;
+                          movePageIntoChapter(dragged, chapter.id);
+                          setDraggingPageId(null);
+                          setDropTarget(null);
+                        }}
+                      >
                         {chPages.length === 0 ? (
-                          <div className="px-2 py-1 text-[11px] text-[#A1A1AA]">
-                            暂无页面，点击右上 + 新增
+                          <div
+                            className={`rounded px-2 py-1.5 text-[11px] ${
+                              dropTarget?.kind === 'chapter' &&
+                              dropTarget.chapterId === chapter.id
+                                ? 'border border-dashed border-[#1D4ED8] bg-[#1D4ED8]/[0.06] text-[#1D4ED8]'
+                                : 'text-[#A1A1AA]'
+                            }`}
+                          >
+                            {dropTarget?.kind === 'chapter' &&
+                            dropTarget.chapterId === chapter.id
+                              ? '松开移入本章'
+                              : '暂无页面，点击右上 + 新增'}
                           </div>
                         ) : (
                           chPages.map((page) => {
                             const isCurrent = selectedPage?.id === page.id;
                             const isRenaming = renamingPageId === page.id;
+                            const isDragging = draggingPageId === page.id;
+                            const globalIdx = state.pages.findIndex((p) => p.id === page.id);
+                            const canMoveUp = globalIdx > 0;
+                            const canMoveDown =
+                              globalIdx !== -1 && globalIdx < state.pages.length - 1;
+                            const showBeforeLine =
+                              dropTarget?.kind === 'page' &&
+                              dropTarget.pageId === page.id &&
+                              dropTarget.position === 'before' &&
+                              draggingPageId !== page.id;
+                            const showAfterLine =
+                              dropTarget?.kind === 'page' &&
+                              dropTarget.pageId === page.id &&
+                              dropTarget.position === 'after' &&
+                              draggingPageId !== page.id;
+
                             return (
                               <div
                                 key={page.id}
-                                className={`group flex w-full items-center gap-1 rounded pr-1 transition-colors ${
+                                draggable={!isRenaming}
+                                onDragStart={(e) => {
+                                  if (isRenaming) {
+                                    e.preventDefault();
+                                    return;
+                                  }
+                                  setDraggingPageId(page.id);
+                                  e.dataTransfer.effectAllowed = 'move';
+                                  e.dataTransfer.setData('text/plain', page.id);
+                                }}
+                                onDragOver={(e) => {
+                                  if (!draggingPageId || draggingPageId === page.id) return;
+                                  e.preventDefault();
+                                  e.dataTransfer.dropEffect = 'move';
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  const position: 'before' | 'after' =
+                                    e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+                                  setDropTarget((curr) =>
+                                    curr?.kind === 'page' &&
+                                    curr.pageId === page.id &&
+                                    curr.position === position
+                                      ? curr
+                                      : { kind: 'page', pageId: page.id, position }
+                                  );
+                                }}
+                                onDrop={(e) => {
+                                  e.preventDefault();
+                                  const dragged =
+                                    e.dataTransfer.getData('text/plain') || draggingPageId;
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  const position: 'before' | 'after' =
+                                    e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+                                  if (dragged && dragged !== page.id) {
+                                    reorderPage(dragged, page.id, position);
+                                  }
+                                  setDraggingPageId(null);
+                                  setDropTarget(null);
+                                }}
+                                onDragEnd={() => {
+                                  setDraggingPageId(null);
+                                  setDropTarget(null);
+                                }}
+                                className={`group relative flex w-full items-center gap-0.5 rounded pr-1 ${
                                   isCurrent
                                     ? 'bg-[#1D4ED8]/[0.08] text-[#1D4ED8]'
                                     : 'text-[#52525B] hover:bg-[#F3F3F1] hover:text-[#18181B]'
+                                } ${isDragging ? 'opacity-40' : ''} ${
+                                  showBeforeLine ? 'border-t-2 border-[#1D4ED8]' : 'border-t-2 border-transparent'
+                                } ${
+                                  showAfterLine ? 'border-b-2 border-[#1D4ED8]' : 'border-b-2 border-transparent'
                                 }`}
                               >
                                 {isRenaming ? (
@@ -965,6 +1134,12 @@ export default function App() {
                                   </div>
                                 ) : (
                                   <>
+                                    <span
+                                      title="拖动以调整页面顺序（可跨章节）"
+                                      className="cursor-grab pl-1 text-[#A1A1AA] hover:text-[#52525B] active:cursor-grabbing shrink-0"
+                                    >
+                                      <GripVertical className="h-3 w-3" />
+                                    </span>
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -979,8 +1154,8 @@ export default function App() {
                                         }, 40);
                                       }}
                                       onDoubleClick={() => startRenamingPage(page)}
-                                      title="点击切换页面，双击可重命名"
-                                      className={`flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-xs ${
+                                      title="点击切换页面，双击重命名，拖动调整顺序"
+                                      className={`flex min-w-0 flex-1 items-center gap-1.5 px-1 py-1 text-left text-xs ${
                                         isCurrent ? 'font-medium' : ''
                                       }`}
                                     >
@@ -989,38 +1164,64 @@ export default function App() {
                                       </span>
                                       <span className="truncate">{page.label}</span>
                                     </button>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        startRenamingPage(page);
-                                      }}
-                                      title={`重命名页面 ${page.code} ${page.label}`}
-                                      aria-label={`重命名页面 ${page.code} ${page.label}`}
-                                      className={`rounded p-1 text-[#71717A] transition-opacity hover:bg-[#E0E7FF] hover:text-[#1D4ED8] shrink-0 ${
+                                    <div
+                                      className={`flex items-center shrink-0 ${
                                         isCurrent
                                           ? 'opacity-100'
-                                          : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100'
+                                          : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100'
                                       }`}
                                     >
-                                      <Pencil className="h-3 w-3" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        deletePage(page.id);
-                                      }}
-                                      title={`删除页面 ${page.code} ${page.label}`}
-                                      aria-label={`删除页面 ${page.code} ${page.label}`}
-                                      className={`rounded p-1 text-[#71717A] transition-opacity hover:bg-[#FEE2E2] hover:text-[#B91C1C] shrink-0 ${
-                                        isCurrent
-                                          ? 'opacity-100'
-                                          : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100'
-                                      }`}
-                                    >
-                                      <Trash2 className="h-3 w-3" />
-                                    </button>
+                                      <button
+                                        type="button"
+                                        disabled={!canMoveUp}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          movePageRelative(page.id, -1);
+                                        }}
+                                        title={`上移页面 ${page.code}`}
+                                        aria-label={`上移页面 ${page.code}`}
+                                        className="rounded p-0.5 text-[#71717A] hover:bg-[#E0E7FF] hover:text-[#1D4ED8] disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:text-[#71717A]"
+                                      >
+                                        <ArrowUp className="h-3 w-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={!canMoveDown}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          movePageRelative(page.id, 1);
+                                        }}
+                                        title={`下移页面 ${page.code}`}
+                                        aria-label={`下移页面 ${page.code}`}
+                                        className="rounded p-0.5 text-[#71717A] hover:bg-[#E0E7FF] hover:text-[#1D4ED8] disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:text-[#71717A]"
+                                      >
+                                        <ArrowDown className="h-3 w-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          startRenamingPage(page);
+                                        }}
+                                        title={`重命名页面 ${page.code} ${page.label}`}
+                                        aria-label={`重命名页面 ${page.code} ${page.label}`}
+                                        className="rounded p-0.5 text-[#71717A] hover:bg-[#E0E7FF] hover:text-[#1D4ED8]"
+                                      >
+                                        <Pencil className="h-3 w-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          deletePage(page.id);
+                                        }}
+                                        title={`删除页面 ${page.code} ${page.label}`}
+                                        aria-label={`删除页面 ${page.code} ${page.label}`}
+                                        className="rounded p-0.5 text-[#71717A] hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    </div>
                                   </>
                                 )}
                               </div>

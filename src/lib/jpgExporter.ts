@@ -15,6 +15,7 @@ import {
   resolveRuleColor,
   resolveTextColor,
 } from './appearance';
+import { stripRichTags } from './richText';
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -285,7 +286,7 @@ export async function renderPageToJpgBlob(
 
   // Text frames (including rotated -90deg display headlines & paragraph gaps)
   for (const tf of geo.textFrames) {
-    const raw = page.content[tf.field] ?? '';
+    const raw = stripRichTags(page.content[tf.field] ?? '');
     const isEmpty = raw.trim().length === 0;
     if (isEmpty && !showGuides) continue;
 

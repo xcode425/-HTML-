@@ -18,6 +18,7 @@ import {
   resolveRuleColor,
   resolveTextColor,
 } from './appearance';
+import { formatRichTextForHtmlExport } from './richText';
 
 function escapeHtml(str: string): string {
   return str
@@ -198,10 +199,10 @@ export function generateStandaloneHtml(
                     (p, idx, arr) =>
                       `<p style="margin-top:0;margin-bottom:${
                         idx < arr.length - 1 ? `${tf.paragraphGapMm}mm` : '0'
-                      };">${escapeHtml(p)}</p>`
+                      };">${formatRichTextForHtmlExport(p)}</p>`
                   )
                   .join('')
-              : escapeHtml(raw);
+              : formatRichTextForHtmlExport(raw);
           return `<div class="text-block"${langAttr} data-field="${tf.field}" ${mmAttr} style="left:${tf.x}mm;top:${tf.y}mm;width:${tf.w}mm;font-size:${tf.fontSizePt}pt;font-weight:${tf.fontWeight};line-height:${tf.lineHeight};text-align:${tf.align};color:${textColor};${extras}">${inner}</div>`;
         })
         .filter(Boolean)
