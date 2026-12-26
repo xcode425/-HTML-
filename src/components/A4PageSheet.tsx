@@ -35,6 +35,7 @@ import {
   inspectSelectionStyle,
   populateContentEditable,
   renderRichTextNodes,
+  restoreRangeFromOffsets,
   SelectionStyleState,
   serializeEditableElement,
   TextOffsets,
@@ -51,6 +52,7 @@ interface A4PageSheetProps {
   globalFonts?: FontSettings;
   selectedSlotId: string | null;
   selectedPageId: string | null;
+  hiddenSlotIds?: Set<string>;
   showGuides: boolean;
   showCropGhost: boolean;
   showMarginBox: boolean;
@@ -73,6 +75,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   globalFonts,
   selectedSlotId,
   selectedPageId,
+  hiddenSlotIds,
   showGuides,
   showCropGhost,
   showMarginBox,
@@ -107,11 +110,19 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
     style: SelectionStyleState;
   } | null>(null);
   const [fontSizeDraft, setFontSizeDraft] = useState('');
+  const [inlineColorDraft, setInlineColorDraft] = useState('#18181B');
   const [fontInputFocused, setFontInputFocused] = useState(false);
 
   const editableRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const populatedFieldRef = useRef<string | null>(null);
   const toolbarRef = useRef<HTMLDivElement | null>(null);
+  const textUndoHistoryRef = useRef<Array<{
+    fieldId: string;
+    field: TextFrameDef['field'];
+    value: string;
+    start: number;
+    end: number;
+  }>>([]);
   const fontInputFocusedRef = useRef(false);
   fontInputFocusedRef.current = fontInputFocused;
 
@@ -133,20 +144,73 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
     ? geo.textFrames.find((t) => t.id === editingFieldId) ?? null
     : null;
 
+  const recordTextUndo = useCallback((
+    fieldId: string,
+    field: TextFrameDef['field'],
+    value: string,
+    root: HTMLElement
+  ) => {
+    const selection = window.getSelection();
+    const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+    const offsets = range && root.contains(range.startContainer) && root.contains(range.endContainer)
+      ? getSelectionOffsets(root, range)
+      : null;
+    const end = Math.min(offsets?.end ?? value.length, value.length);
+    const start = Math.min(offsets?.start ?? end, end);
+    textUndoHistoryRef.current.push({ fieldId, field, value, start, end });
+    if (textUndoHistoryRef.current.length > 100) textUndoHistoryRef.current.shift();
+  }, []);
+
+  const undoTextChange = useCallback(() => {
+    const previous = textUndoHistoryRef.current.pop();
+    if (!previous) return;
+    const root = editableRefs.current[previous.fieldId];
+    const tf = geo.textFrames.find((item) => item.id === previous.fieldId);
+    if (!root || !tf) return;
+    const languageSizes = tf.field === 'body' || tf.field === 'secondary'
+      ? { cjk: 10, latin: 8.5 }
+      : undefined;
+    populateContentEditable(root, previous.value, Boolean(tf.singleLine), languageSizes);
+    const range = restoreRangeFromOffsets(root, {
+      start: Math.min(previous.start, previous.value.length),
+      end: Math.min(previous.end, previous.value.length),
+    });
+    if (range) {
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    } else {
+      const caret = document.createRange();
+      caret.selectNodeContents(root);
+      caret.collapse(false);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(caret);
+    }
+    onUpdateText(page.id, previous.field, previous.value);
+    root.focus();
+    setFloatingBar(null);
+  }, [geo.textFrames, onUpdateText, page.id]);
+
   // Populate contentEditable DOM safely when entering edit mode
   useEffect(() => {
     if (!editingFieldId || !activeEditingTf) {
       populatedFieldRef.current = null;
+      textUndoHistoryRef.current = [];
       setFloatingBar(null);
       return;
     }
     const el = editableRefs.current[editingFieldId];
     if (!el) return;
     if (populatedFieldRef.current !== editingFieldId) {
+      textUndoHistoryRef.current = [];
       populateContentEditable(
         el,
         page.content[activeEditingTf.field] ?? '',
-        Boolean(activeEditingTf.singleLine)
+        Boolean(activeEditingTf.singleLine),
+        activeEditingTf.field === 'body' || activeEditingTf.field === 'secondary'
+          ? { cjk: 10, latin: 8.5 }
+          : undefined
       );
       populatedFieldRef.current = editingFieldId;
       el.focus();
@@ -183,7 +247,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       return;
     }
 
-    const toolbarApproxHalfW = 148;
+    const toolbarApproxHalfW = 190;
     const clampedX = Math.min(
       window.innerWidth - toolbarApproxHalfW - 12,
       Math.max(toolbarApproxHalfW + 12, rect.left + rect.width / 2)
@@ -203,6 +267,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       style,
     });
     setFontSizeDraft(String(style.fontSizePt));
+    setInlineColorDraft(style.color);
   }, [printMode, editingFieldId, activeEditingTf]);
 
   useEffect(() => {
@@ -224,12 +289,16 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       if (!floatingBar) return;
       const root = editableRefs.current[floatingBar.fieldId];
       if (!root) return;
+      const previousValue = serializeEditableElement(root, floatingBar.singleLine);
       const nextHtml = applyInlineStyleToSelection(
         root,
         floatingBar.offsets,
         patch,
         floatingBar.singleLine
       );
+      if (nextHtml !== previousValue) {
+        recordTextUndo(floatingBar.fieldId, floatingBar.field, previousValue, root);
+      }
       onUpdateText(page.id, floatingBar.field, nextHtml);
 
       const sel = window.getSelection();
@@ -240,12 +309,13 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
         setFloatingBar((curr) =>
           curr ? { ...curr, style: nextStyle } : null
         );
+        setInlineColorDraft(nextStyle.color);
         if (!fontInputFocusedRef.current) {
           setFontSizeDraft(String(nextStyle.fontSizePt));
         }
       }
     },
-    [floatingBar, geo.textFrames, onUpdateText, page.id]
+    [floatingBar, geo.textFrames, onUpdateText, page.id, recordTextUndo]
   );
 
   const commitFontSizeDraft = useCallback(() => {
@@ -423,7 +493,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       })}
 
       {/* Image Slots */}
-      {geo.imageSlots.map((slot) => {
+      {geo.imageSlots.filter((slot) => !hiddenSlotIds?.has(slot.id)).map((slot) => {
         const src = images[slot.id];
         const crop = crops[slot.id];
         const hasImage = Boolean(src && crop);
@@ -638,7 +708,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
           width: `${tf.w}mm`,
           height: `${tf.h}mm`,
           fontFamily,
-          fontSize: `${tf.fontSizePt}pt`,
+          fontSize: `${tf.field === 'body' || tf.field === 'secondary' ? 10 : tf.fontSizePt}pt`,
           fontWeight: tf.fontWeight,
           lineHeight: tf.lineHeight,
           letterSpacing: tf.letterSpacing,
@@ -678,11 +748,11 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                         idx < paragraphs.length - 1 ? `${tf.paragraphGapMm}mm` : 0,
                     }}
                   >
-                    {renderRichTextNodes(para, `${tf.id}-p-${idx}`)}
+                    {renderRichTextNodes(para, `${tf.id}-p-${idx}`, tf.field === 'body' || tf.field === 'secondary' ? { cjk: 10, latin: 8.5 } : undefined)}
                   </p>
                 ))
               ) : (
-                renderRichTextNodes(value, tf.id)
+                renderRichTextNodes(value, tf.id, tf.field === 'body' || tf.field === 'secondary' ? { cjk: 10, latin: 8.5 } : undefined)
               )}
             </div>
           );
@@ -736,11 +806,11 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                         idx < paragraphs.length - 1 ? `${tf.paragraphGapMm}mm` : 0,
                     }}
                   >
-                    {renderRichTextNodes(para, `${tf.id}-d-${idx}`)}
+                    {renderRichTextNodes(para, `${tf.id}-d-${idx}`, tf.field === 'body' || tf.field === 'secondary' ? { cjk: 10, latin: 8.5 } : undefined)}
                   </p>
                 ))
               ) : (
-                renderRichTextNodes(value, tf.id)
+                renderRichTextNodes(value, tf.id, tf.field === 'body' || tf.field === 'secondary' ? { cjk: 10, latin: 8.5 } : undefined)
               )}
             </div>
           );
@@ -774,15 +844,19 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             }}
             onInput={(e) => {
               const el = e.currentTarget;
+              const previousVal = page.content[tf.field] ?? '';
               const nextVal = serializeEditableElement(el, Boolean(tf.singleLine));
+              if (nextVal !== previousVal) recordTextUndo(tf.id, tf.field, previousVal, el);
               onUpdateText(page.id, tf.field, nextVal);
             }}
             onPaste={(e) => {
               e.preventDefault();
+              const previousVal = serializeEditableElement(e.currentTarget, Boolean(tf.singleLine));
               const plain = e.clipboardData.getData('text/plain');
               const textToInsert = tf.singleLine ? plain.replace(/\r?\n/g, ' ') : plain;
               const sel = window.getSelection();
               if (!sel || sel.rangeCount === 0) return;
+              recordTextUndo(tf.id, tf.field, previousVal, e.currentTarget);
               const range = sel.getRangeAt(0);
               range.deleteContents();
               if (tf.singleLine) {
@@ -816,6 +890,11 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               onUpdateText(page.id, tf.field, nextVal);
             }}
             onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                undoTextChange();
+                return;
+              }
               if (tf.singleLine && e.key === 'Enter') {
                 e.preventDefault();
                 e.currentTarget.blur();
@@ -843,12 +922,14 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                           : key === 'i'
                             ? { italic: !current.italic }
                             : { underline: !current.underline };
+                      const previousVal = serializeEditableElement(root, Boolean(tf.singleLine));
                       const nextVal = applyInlineStyleToSelection(
                         root,
                         offsets,
                         patch,
                         Boolean(tf.singleLine)
                       );
+                      if (nextVal !== previousVal) recordTextUndo(tf.id, tf.field, previousVal, root);
                       onUpdateText(page.id, tf.field, nextVal);
                       window.setTimeout(updateToolbarFromSelection, 0);
                     }
@@ -938,9 +1019,15 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             role="toolbar"
             aria-label="文字格式工具栏"
             onMouseDown={(e) => {
-              // Keep contentEditable text selection intact unless clicking the numeric font-size input
+              // Keep the text selection intact unless clicking a toolbar input
               if ((e.target as HTMLElement).tagName.toLowerCase() !== 'input') {
                 e.preventDefault();
+              }
+            }}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                undoTextChange();
               }
             }}
             className="fixed z-[120] flex items-center gap-0.5 rounded border border-[#27272A] bg-[#18181B] px-1.5 py-1 text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
@@ -953,6 +1040,17 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                   : 'translate(-50%, 0)',
             }}
           >
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={undoTextChange}
+              disabled={textUndoHistoryRef.current.length === 0}
+              title="撤回 (Ctrl+Z)"
+              aria-label="撤回"
+              className="rounded px-1.5 py-1 text-[10px] text-[#E4E4E7] hover:bg-[#27272A] disabled:cursor-default disabled:opacity-40"
+            >
+              撤回
+            </button>
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
@@ -1000,6 +1098,59 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             >
               <Underline className="h-3.5 w-3.5" />
             </button>
+
+            <label className="ml-1 flex items-center gap-1 rounded bg-[#27272A] px-1" title={`选中文字颜色 ${floatingBar.style.color}`}>
+              <input
+                type="color"
+                aria-label="选中文字颜色"
+                value={floatingBar.style.color}
+                onChange={(event) => {
+                  const color = event.target.value.toUpperCase();
+                  setInlineColorDraft(color);
+                  applySelectionFormat({ color });
+                }}
+                className="h-5 w-6 cursor-pointer border-0 bg-transparent p-0"
+              />
+              <input
+                type="text"
+                aria-label="选中文字颜色代码"
+                value={inlineColorDraft}
+                onFocus={(event) => {
+                  setFontInputFocused(true);
+                  event.currentTarget.select();
+                }}
+                onChange={(event) => {
+                  const color = event.target.value;
+                  setInlineColorDraft(color);
+                  if (/^#[0-9a-f]{6}$/i.test(color)) {
+                    applySelectionFormat({ color: color.toUpperCase() });
+                  }
+                }}
+                onBlur={() => {
+                  setFontInputFocused(false);
+                  if (!/^#[0-9a-f]{6}$/i.test(inlineColorDraft)) {
+                    setInlineColorDraft(floatingBar.style.color);
+                  }
+                  editableRefs.current[floatingBar.fieldId]?.focus();
+                  window.setTimeout(updateToolbarFromSelection, 0);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    editableRefs.current[floatingBar.fieldId]?.focus();
+                    setFontInputFocused(false);
+                    window.setTimeout(updateToolbarFromSelection, 0);
+                  } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    setInlineColorDraft(floatingBar.style.color);
+                    editableRefs.current[floatingBar.fieldId]?.focus();
+                    setFontInputFocused(false);
+                  }
+                }}
+                spellCheck={false}
+                className="w-[58px] border-0 bg-transparent font-mono text-[9px] uppercase text-[#D4D4D8] outline-none"
+              />
+            </label>
 
             <span className="mx-1 h-4 w-px bg-[#3F3F46]" aria-hidden="true" />
 

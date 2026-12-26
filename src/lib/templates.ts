@@ -481,15 +481,22 @@ function pickSlot(page: PortfolioPage, index: number): { id: string; role: strin
  */
 export function resolvePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
   const base = resolveBasePageGeometry(page);
-  const overrides = page.fontSizeOverrides;
-  if (!overrides || Object.keys(overrides).length === 0) return base;
+  const sizeOverrides = page.fontSizeOverrides;
+  const colorOverrides = page.textColorOverrides;
+  if ((!sizeOverrides || Object.keys(sizeOverrides).length === 0) &&
+      (!colorOverrides || Object.keys(colorOverrides).length === 0)) return base;
   return {
     ...base,
     textFrames: base.textFrames.map((tf) => {
-      const nextSize = overrides[tf.field];
-      return typeof nextSize === 'number' && nextSize > 0
-        ? { ...tf, fontSizePt: nextSize }
-        : tf;
+      const nextSize = sizeOverrides?.[tf.field];
+      const nextColor = colorOverrides?.[tf.field];
+      return {
+        ...tf,
+        ...(typeof nextSize === 'number' && nextSize > 0 ? { fontSizePt: nextSize } : {}),
+        ...(typeof nextColor === 'string' && /^#[0-9a-f]{6}$/i.test(nextColor)
+          ? { color: nextColor.toUpperCase() }
+          : {}),
+      };
     }),
   };
 }
@@ -2212,15 +2219,15 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           id: s0.id,
           role: s0.role,
           caption: s0.caption,
-          x: 88,
-          y: 135,
-          w: 234,
-          h: 162,
+          x: 39,
+          y: 112,
+          w: 171,
+          h: 185,
           spreadSpan: {
-            totalW: 420,
-            totalH: 297,
-            sliceX: 88,
-            sliceY: 135,
+            totalW: 342,
+            totalH: 185,
+            sliceX: 0,
+            sliceY: 0,
             part: 'left',
           },
         },
@@ -2326,14 +2333,14 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           role: s0.role,
           caption: s0.caption,
           x: 0,
-          y: 135,
-          w: 234,
-          h: 162,
+          y: 112,
+          w: 171,
+          h: 185,
           spreadSpan: {
-            totalW: 420,
-            totalH: 297,
-            sliceX: 88,
-            sliceY: 135,
+            totalW: 342,
+            totalH: 185,
+            sliceX: 171,
+            sliceY: 0,
             part: 'right',
           },
         },

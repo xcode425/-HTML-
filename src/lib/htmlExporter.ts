@@ -167,6 +167,10 @@ export function generateStandaloneHtml(
           if (!raw.trim()) return '';
           const mmAttr = `data-mm="${tf.x},${tf.y},${tf.w},${tf.h}"`;
           const textColor = resolveTextColor(tf.color, lightInk);
+          const languageSizes = tf.field === 'body' || tf.field === 'secondary'
+            ? { cjk: 10, latin: 8.5 }
+            : undefined;
+          const frameFontSize = languageSizes ? 10 : tf.fontSizePt;
           // Convert double quotes inside CSS font-family to single quotes so style="..." never breaks!
           const fontFamily = escapeHtml(
             buildFontStackForField(effectiveFonts, tf.field).replace(/"/g, "'")
@@ -199,11 +203,11 @@ export function generateStandaloneHtml(
                     (p, idx, arr) =>
                       `<p style="margin-top:0;margin-bottom:${
                         idx < arr.length - 1 ? `${tf.paragraphGapMm}mm` : '0'
-                      };">${formatRichTextForHtmlExport(p)}</p>`
+                      };">${formatRichTextForHtmlExport(p, languageSizes)}</p>`
                   )
                   .join('')
-              : formatRichTextForHtmlExport(raw);
-          return `<div class="text-block"${langAttr} data-field="${tf.field}" ${mmAttr} style="left:${tf.x}mm;top:${tf.y}mm;width:${tf.w}mm;font-size:${tf.fontSizePt}pt;font-weight:${tf.fontWeight};line-height:${tf.lineHeight};text-align:${tf.align};color:${textColor};${extras}">${inner}</div>`;
+              : formatRichTextForHtmlExport(raw, languageSizes);
+          return `<div class="text-block"${langAttr} data-field="${tf.field}" ${mmAttr} style="left:${tf.x}mm;top:${tf.y}mm;width:${tf.w}mm;font-size:${frameFontSize}pt;font-weight:${tf.fontWeight};line-height:${tf.lineHeight};text-align:${tf.align};color:${textColor};${extras}">${inner}</div>`;
         })
         .filter(Boolean)
         .join('\n          ');

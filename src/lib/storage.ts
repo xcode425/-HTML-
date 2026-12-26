@@ -1347,10 +1347,40 @@ export function loadPortfolioState(): PortfolioDocumentState {
       });
     }
 
+    if (parsedVersion < 46) {
+      const retiredBrandPageIds = new Set(['p-03-brand-gallery-l', 'p-03-brand-gallery-r']);
+      pages = pages.filter((page) => !retiredBrandPageIds.has(page.id));
+
+      pages = pages.map((page) =>
+        page.id === 'p-03-spec-l' || page.id === 'p-03-spec-r'
+          ? {
+              ...page,
+              slotIds: ['03-32'],
+              slotRoles: ['跨页标本主图（合并 044–045）'],
+            }
+          : page
+      );
+
+      const brandPageIds = ['p-03-brand-l', 'p-03-brand-r'];
+      const brandPagesToAdd = brandPageIds
+        .filter((id) => !pages.some((page) => page.id === id))
+        .map((id) => INITIAL_PORTFOLIO_STATE.pages.find((page) => page.id === id))
+        .filter((page): page is NonNullable<typeof page> => Boolean(page));
+
+      if (brandPagesToAdd.length > 0) {
+        pages = insertAfterAnchorOrChapterEnd(
+          pages,
+          brandPagesToAdd,
+          ['p-03-spec-r', 'p-03-spec-l'],
+          'ch-03'
+        );
+      }
+    }
+
     pages = normalizePagesByChapter(chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 45),
+      version: Math.max(parsedVersion, 46),
       chapters,
       pages,
       crops: parsed.crops ?? {},

@@ -18,6 +18,7 @@ import {
   ActiveTab,
   CropState,
   FontSettings,
+  ImageSlotDef,
   PageBackgroundSettings,
   PageTemplateId,
   PortfolioDocumentState,
@@ -28,6 +29,7 @@ import {
 import { INITIAL_PORTFOLIO_STATE } from './data/initialPortfolio';
 import {
   clampOffsetsForCrop,
+  computeSlotImagePlacementMm,
   getOrderedSelectedPages,
   LAYOUT_TEMPLATES,
   normalizePagesByChapter,
@@ -87,6 +89,7 @@ export default function App() {
   const [renamingPageId, setRenamingPageId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [selectedTextField, setSelectedTextField] = useState<TextFrameDef['field'] | null>(null);
+  const [textColorDraft, setTextColorDraft] = useState('#18181B');
   const [draggingPageId, setDraggingPageId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<{
     kind: 'page';
@@ -98,6 +101,16 @@ export default function App() {
   } | null>(null);
 
   const inspectorFileRef = useRef<HTMLInputElement | null>(null);
+  const sharedSpreadInputRef = useRef<HTMLInputElement | null>(null);
+  const sharedSpreadDragRef = useRef<{
+    startClientX: number;
+    startClientY: number;
+    startOffsetX: number;
+    startOffsetY: number;
+    frameW: number;
+    frameH: number;
+    crop: CropState;
+  } | null>(null);
   const pageRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Load persisted uploaded images from IndexedDB on mount
@@ -154,6 +167,13 @@ export default function App() {
     () => (selectedPage ? resolvePageGeometry(selectedPage) : null),
     [selectedPage]
   );
+  const selectedTextFrame = selectedTextField
+    ? selectedPageGeometry?.textFrames.find((tf) => tf.field === selectedTextField) ?? null
+    : null;
+
+  useEffect(() => {
+    setTextColorDraft(selectedTextFrame?.color ?? '#18181B');
+  }, [selectedPage?.id, selectedTextField, selectedTextFrame?.color]);
 
   const selectedSlotDef = useMemo(() => {
     if (!selectedPageGeometry || !selectedSlotId) return null;
@@ -274,6 +294,26 @@ export default function App() {
       pages: prev.pages.map((p) =>
         p.id === pageId ? { ...p, fontSizeOverrides: undefined } : p
       ),
+    }));
+  };
+
+  const updatePageTextColor = (
+    pageId: string,
+    field: TextFrameDef['field'],
+    color: string | null
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((p) => {
+        if (p.id !== pageId) return p;
+        const next = { ...(p.textColorOverrides ?? {}) };
+        if (color && /^#[0-9a-f]{6}$/i.test(color)) next[field] = color.toUpperCase();
+        else delete next[field];
+        return {
+          ...p,
+          textColorOverrides: Object.keys(next).length ? next : undefined,
+        };
+      }),
     }));
   };
 
@@ -1373,15 +1413,51 @@ export default function App() {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-12 pb-16">
-                    {spreadRows.map((row, rowIdx) => (
-                      <div
-                        key={rowIdx}
-                        className={`flex flex-wrap justify-center items-start ${
-                          state.settings.spreadMode === 'spread' && row.length === 2
-                            ? 'gap-0.5'
-                            : 'gap-8'
-                        }`}
-                      >
+                    {spreadRows.map((row, rowIdx) => {
+                      const hasSharedSpreadSlot =
+                        row.length === 2 && row[0].slotIds.some((id) => row[1].slotIds.includes(id));
+                      const isSpecimenSpread =
+                        row.length === 2 &&
+                        row[0].templateId === 'editorial-specimen-left' &&
+                        row[1].templateId === 'editorial-specimen-right';
+                      const sharedSpreadSlot: ImageSlotDef | undefined = isSpecimenSpread
+                        ? resolvePageGeometry(row[0]).imageSlots.find((slot) =>
+                            row[1].slotIds.includes(slot.id)
+                          )
+                        : undefined;
+                      const sharedSpreadCrop = sharedSpreadSlot
+                        ? state.crops[sharedSpreadSlot.id]
+                        : undefined;
+                      const sharedSpreadSrc = sharedSpreadSlot
+                        ? images[sharedSpreadSlot.id]
+                        : undefined;
+                      const sharedSpanW =
+                        sharedSpreadSlot?.spreadSpan?.totalW ?? sharedSpreadSlot?.w ?? 0;
+                      const sharedSpanH =
+                        sharedSpreadSlot?.spreadSpan?.totalH ?? sharedSpreadSlot?.h ?? 0;
+                      const sharedPlacement =
+                        sharedSpreadSlot && sharedSpreadCrop && sharedSpreadSrc
+                          ? computeSlotImagePlacementMm(
+                              sharedSpreadSlot,
+                              sharedSpreadCrop.naturalWidth,
+                              sharedSpreadCrop.naturalHeight,
+                              sharedSpreadCrop.scale,
+                              sharedSpreadCrop.offsetX,
+                              sharedSpreadCrop.offsetY
+                            )
+                          : null;
+                      const previewPxPerMm = (96 / 25.4) * state.settings.zoom;
+                      return (
+                        <div
+                          key={rowIdx}
+                          className={`relative flex flex-wrap justify-center items-start ${
+                            state.settings.spreadMode === 'spread' && row.length === 2
+                              ? hasSharedSpreadSlot
+                                ? 'gap-0'
+                                : 'gap-0.5'
+                              : 'gap-8'
+                          }`}
+                        >
                         {row.map((page) => {
                           const ch = chapterById.get(page.chapterId);
                           return (
@@ -1399,6 +1475,9 @@ export default function App() {
                                 globalFonts={state.settings.fonts}
                                 selectedSlotId={selectedSlotId}
                                 selectedPageId={selectedPage?.id ?? null}
+                                hiddenSlotIds={
+                                  sharedSpreadSlot ? new Set([sharedSpreadSlot.id]) : undefined
+                                }
                                 showGuides={state.settings.showGuides}
                                 showCropGhost={state.settings.showCropGhost}
                                 showMarginBox={state.settings.showMarginBox}
@@ -1420,8 +1499,142 @@ export default function App() {
                             </div>
                           );
                         })}
-                      </div>
-                    ))}
+                        {sharedSpreadSlot && (
+                          <div
+                            data-slot-id={sharedSpreadSlot.id}
+                            className="absolute z-30 overflow-hidden"
+                            style={{
+                              left: `${sharedSpreadSlot.x * previewPxPerMm}px`,
+                              top: `${24 + sharedSpreadSlot.y * previewPxPerMm}px`,
+                              width: `${sharedSpanW * previewPxPerMm}px`,
+                              height: `${sharedSpanH * previewPxPerMm}px`,
+                              background: '#F4F4F2',
+                              border:
+                                selectedSlotId === sharedSpreadSlot.id
+                                  ? '0.4mm solid #1D4ED8'
+                                  : state.settings.showGuides
+                                    ? '0.3mm dashed #BDBDB7'
+                                    : 'none',
+                              cursor: sharedSpreadSrc ? 'grab' : 'pointer',
+                            }}
+                            onClick={() => {
+                              setSelectedPageId(row[0].id);
+                              setSelectedSlotId(sharedSpreadSlot.id);
+                            }}
+                            onDoubleClick={(event) => {
+                              event.stopPropagation();
+                              setSelectedPageId(row[0].id);
+                              setSelectedSlotId(sharedSpreadSlot.id);
+                              sharedSpreadInputRef.current?.click();
+                            }}
+                            onPointerDown={(event) => {
+                              setSelectedPageId(row[0].id);
+                              setSelectedSlotId(sharedSpreadSlot.id);
+                              if (!sharedSpreadCrop) return;
+                              event.currentTarget.setPointerCapture(event.pointerId);
+                              sharedSpreadDragRef.current = {
+                                startClientX: event.clientX,
+                                startClientY: event.clientY,
+                                startOffsetX: sharedSpreadCrop.offsetX,
+                                startOffsetY: sharedSpreadCrop.offsetY,
+                                frameW: sharedSpanW,
+                                frameH: sharedSpanH,
+                                crop: sharedSpreadCrop,
+                              };
+                            }}
+                            onPointerMove={(event) => {
+                              const drag = sharedSpreadDragRef.current;
+                              if (!drag) return;
+                              const next = clampOffsetsForCrop(
+                                drag.frameW,
+                                drag.frameH,
+                                drag.crop.naturalWidth,
+                                drag.crop.naturalHeight,
+                                drag.crop.scale,
+                                drag.startOffsetX +
+                                  (event.clientX - drag.startClientX) /
+                                    (sharedSpanW * previewPxPerMm),
+                                drag.startOffsetY +
+                                  (event.clientY - drag.startClientY) /
+                                    (sharedSpanH * previewPxPerMm)
+                              );
+                              updateCrop(sharedSpreadSlot.id, next);
+                            }}
+                            onPointerUp={() => {
+                              sharedSpreadDragRef.current = null;
+                            }}
+                            onPointerCancel={() => {
+                              sharedSpreadDragRef.current = null;
+                            }}
+                            onWheel={(event) => {
+                              if (!sharedSpreadCrop) return;
+                              event.preventDefault();
+                              event.stopPropagation();
+                              const nextScale = Math.max(
+                                1,
+                                Math.min(
+                                  4,
+                                  Number(
+                                    (
+                                      sharedSpreadCrop.scale +
+                                      (event.deltaY < 0 ? 0.08 : -0.08)
+                                    ).toFixed(3)
+                                  )
+                                )
+                              );
+                              const next = clampOffsetsForCrop(
+                                sharedSpanW,
+                                sharedSpanH,
+                                sharedSpreadCrop.naturalWidth,
+                                sharedSpreadCrop.naturalHeight,
+                                nextScale,
+                                sharedSpreadCrop.offsetX,
+                                sharedSpreadCrop.offsetY
+                              );
+                              updateCrop(sharedSpreadSlot.id, { scale: nextScale, ...next });
+                            }}
+                          >
+                            {sharedPlacement && (
+                              <img
+                                src={sharedSpreadSrc}
+                                alt={sharedSpreadSlot.id}
+                                draggable={false}
+                                className="pointer-events-none absolute max-w-none max-h-none block"
+                                style={{
+                                  left: `${sharedPlacement.left * previewPxPerMm}px`,
+                                  top: `${sharedPlacement.top * previewPxPerMm}px`,
+                                  width: `${sharedPlacement.width * previewPxPerMm}px`,
+                                  height: `${sharedPlacement.height * previewPxPerMm}px`,
+                                }}
+                              />
+                            )}
+                            {state.settings.showGuides && !sharedSpreadSrc && (
+                              <div className="flex h-full flex-col items-center justify-center text-center text-[#71717A]">
+                                <span className="font-mono text-[10pt] font-medium text-[#18181B]">
+                                  {sharedSpreadSlot.id}
+                                </span>
+                                <span className="mt-1 text-[8pt]">{sharedSpreadSlot.role}</span>
+                                <span className="mt-0.5 font-mono text-[6.8pt]">
+                                  {sharedSpanW.toFixed(1)} × {sharedSpanH.toFixed(1)} mm
+                                </span>
+                              </div>
+                            )}
+                            <input
+                              ref={sharedSpreadInputRef}
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                if (file) uploadFileToSlot(sharedSpreadSlot.id, file);
+                                event.target.value = '';
+                              }}
+                            />
+                          </div>
+                        )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1528,6 +1741,56 @@ export default function App() {
                         </button>
                       )}
                   </div>
+                  {selectedTextFrame && selectedTextField && (
+                    <div className="rounded border border-[#E2E2DE] bg-[#FAFAF8] p-2.5 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label htmlFor="selected-text-color" className="text-[11px] text-[#52525B]">
+                          {getTextFieldLabel(selectedTextField, selectedPage.templateId)} 文字颜色代码
+                        </label>
+                        {selectedPage.textColorOverrides?.[selectedTextField] && (
+                          <button
+                            type="button"
+                            onClick={() => updatePageTextColor(selectedPage.id, selectedTextField, null)}
+                            className="text-[10px] text-[#71717A] hover:text-[#18181B]"
+                          >
+                            恢复默认
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          aria-label="选择文字颜色"
+                          value={/^#[0-9a-f]{6}$/i.test(textColorDraft) ? textColorDraft : selectedTextFrame.color}
+                          onChange={(event) => {
+                            const color = event.target.value.toUpperCase();
+                            setTextColorDraft(color);
+                            updatePageTextColor(selectedPage.id, selectedTextField, color);
+                          }}
+                          className="h-8 w-10 cursor-pointer rounded border border-[#D4D4D0] bg-white p-0.5"
+                        />
+                        <input
+                          id="selected-text-color"
+                          type="text"
+                          value={textColorDraft}
+                          onChange={(event) => {
+                            const color = event.target.value;
+                            setTextColorDraft(color);
+                            if (/^#[0-9a-f]{6}$/i.test(color)) {
+                              updatePageTextColor(selectedPage.id, selectedTextField, color);
+                            }
+                          }}
+                          onBlur={() => {
+                            if (!/^#[0-9a-f]{6}$/i.test(textColorDraft)) {
+                              setTextColorDraft(selectedTextFrame.color);
+                            }
+                          }}
+                          spellCheck={false}
+                          className="h-8 min-w-0 flex-1 rounded border border-[#D4D4D0] bg-white px-2 font-mono text-xs uppercase text-[#18181B] outline-none focus:border-[#1D4ED8]"
+                        />
+                      </div>
+                    </div>
+                  )}
                   <div className="space-y-1">
                     {selectedPageGeometry.textFrames.map((tf) => {
                       const label = getTextFieldLabel(tf.field, selectedPage.templateId);

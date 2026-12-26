@@ -1213,8 +1213,8 @@ export const INITIAL_PORTFOLIO_STATE: PortfolioDocumentState = {
       code: '045',
       label: '标本图集 · 045 右页',
       templateId: 'editorial-specimen-right',
-      slotIds: ['03-33'],
-      slotRoles: ['中左下标本主图'],
+      slotIds: ['03-32'],
+      slotRoles: ['跨页标本主图（合并 044–045）'],
       background: {
         color: '#C6C4BF',
         inkMode: 'auto',

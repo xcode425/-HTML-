@@ -194,6 +194,8 @@ export interface PortfolioPage {
   slotCaptions: Record<string, string>;
   /** Optional user-adjusted font size overrides in pt keyed by logical text field */
   fontSizeOverrides?: Partial<Record<TextFieldKey, number>>;
+  /** Optional user-adjusted text colors keyed by logical text field */
+  textColorOverrides?: Partial<Record<TextFieldKey, string>>;
   /** Optional per-page background color / image / ink adaptation settings */
   background?: PageBackgroundSettings;
   /** Optional per-page font overrides (merged on top of global StudioSettings.fonts) */

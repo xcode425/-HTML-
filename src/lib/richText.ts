@@ -5,6 +5,7 @@ export interface InlineStylePatch {
   italic?: boolean;
   underline?: boolean;
   fontSizePt?: number;
+  color?: string;
   clear?: boolean;
 }
 
@@ -13,6 +14,7 @@ export interface SelectionStyleState {
   italic: boolean;
   underline: boolean;
   fontSizePt: number;
+  color: string;
 }
 
 export interface TextOffsets {
@@ -76,6 +78,9 @@ function parseStyleDeclarations(styleAttr: string): Record<string, string> {
           out['font-size'] = `${clampFontSizePt((parseFloat(pxMatch[1]) * 72) / 96)}pt`;
         }
       }
+    } else if (prop === 'color' && /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(val)) {
+      const short = val.length === 4 ? `#${val[1]}${val[1]}${val[2]}${val[2]}${val[3]}${val[3]}` : val;
+      out.color = short.toUpperCase();
     }
   }
   return out;
@@ -100,6 +105,9 @@ function styleMapToReactStyle(map: Record<string, string>): React.CSSProperties 
   }
   if (map['font-size']) {
     style.fontSize = map['font-size'];
+  }
+  if (map.color) {
+    style.color = map.color;
   }
   return style;
 }
@@ -138,6 +146,49 @@ export function stripRichTags(value: string): string {
   };
   walk(root);
   return parts.join('');
+}
+
+export interface RichTextStyleRun {
+  start: number;
+  end: number;
+  fontSizePt?: number;
+  color?: string;
+}
+
+export function extractRichTextStyleRuns(value: string): RichTextStyleRun[] {
+  if (!value || !hasRichMarkup(value)) return [];
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(`<div>${value}</div>`, 'text/html');
+  const root = doc.body.firstChild as HTMLElement | null;
+  if (!root) return [];
+  const runs: RichTextStyleRun[] = [];
+  let offset = 0;
+  const visit = (node: Node, inherited: Pick<RichTextStyleRun, 'fontSizePt' | 'color'>) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const length = (node.textContent ?? '').length;
+      if (length && (inherited.fontSizePt || inherited.color)) {
+        runs.push({ start: offset, end: offset + length, ...inherited });
+      }
+      offset += length;
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const el = node as HTMLElement;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'br') {
+      offset += 1;
+      return;
+    }
+    if (tag === 'script' || tag === 'style' || tag === 'iframe' || tag === 'object') return;
+    const styles = tag === 'span' ? parseStyleDeclarations(el.getAttribute('style') ?? '') : {};
+    const next = {
+      fontSizePt: styles['font-size'] ? parseFloat(styles['font-size']) : inherited.fontSizePt,
+      color: styles.color ?? inherited.color,
+    };
+    for (const child of Array.from(el.childNodes)) visit(child, next);
+  };
+  for (const child of Array.from(root.childNodes)) visit(child, {});
+  return runs;
 }
 
 function serializeDomNode(node: Node, singleLine: boolean): string {
@@ -199,7 +250,7 @@ function serializeDomNode(node: Node, singleLine: boolean): string {
 }
 
 /**
- * Strictly sanitize HTML markup to our allowlist (b, i, u, span with 4 safe CSS props, \n line breaks).
+ * Strictly sanitize HTML markup to our allowlist (b, i, u, span with safe CSS props, \n line breaks).
  */
 export function sanitizeRichHtml(input: string, singleLine = false): string {
   if (!input) return '';
@@ -241,29 +292,81 @@ export function serializeEditableElement(root: HTMLElement, singleLine = false):
  * Build a safe HTML fragment string for static HTML export (`htmlExporter.ts`).
  * Escapes all non-allowlisted content and converts `\n` to `<br>`.
  */
-export function formatRichTextForHtmlExport(input: string): string {
+export interface LanguageFontSizes { cjk: number; latin: number }
+
+const CJK_CHAR = /[\u2E80-\u2EFF\u2F00-\u2FDF\u3000-\u303F\u3040-\u30FF\u3100-\u312F\u3130-\u318F\u31A0-\u31BF\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
+
+function applyLanguageSizes(root: HTMLElement, sizes: LanguageFontSizes): void {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  let node = walker.nextNode();
+  while (node) { if ((node.textContent ?? '').length) nodes.push(node as Text); node = walker.nextNode(); }
+  for (const textNode of nodes) {
+    let ancestor = textNode.parentElement;
+    let hasExplicitSize = false;
+    while (ancestor && ancestor !== root) {
+      if (parseStyleDeclarations(ancestor.getAttribute('style') ?? '')['font-size']) {
+        hasExplicitSize = true;
+        break;
+      }
+      ancestor = ancestor.parentElement;
+    }
+    if (hasExplicitSize) continue;
+    const fragment = document.createDocumentFragment();
+    let run = '';
+    let runIsCjk: boolean | null = null;
+    const flush = () => {
+      if (!run) return;
+      const span = document.createElement('span');
+      span.style.fontSize = `${runIsCjk ? sizes.cjk : sizes.latin}pt`;
+      span.textContent = run;
+      fragment.appendChild(span);
+      run = '';
+    };
+    for (const char of textNode.textContent ?? '') {
+      const isCjk = CJK_CHAR.test(char);
+      if (runIsCjk !== null && runIsCjk !== isCjk) flush();
+      runIsCjk = isCjk;
+      run += char;
+    }
+    flush();
+    textNode.parentNode?.replaceChild(fragment, textNode);
+  }
+}
+
+export function formatRichTextForHtmlExport(input: string, languageSizes?: LanguageFontSizes): string {
   if (!input) return '';
-  if (!hasRichMarkup(input)) {
+  if (!languageSizes && !hasRichMarkup(input)) {
     return escapePlainText(input).replace(/\n/g, '<br>');
   }
   const parser = new DOMParser();
-  const doc = parser.parseFromString(`<div>${input}</div>`, 'text/html');
+  const doc = parser.parseFromString(`<div></div>`, 'text/html');
   const root = doc.body.firstChild as HTMLElement | null;
   if (!root) return escapePlainText(input).replace(/\n/g, '<br>');
+  if (hasRichMarkup(input)) root.innerHTML = input;
+  else root.textContent = input;
+  if (languageSizes) applyLanguageSizes(root, languageSizes);
   return serializeDomNode(root, false).replace(/\n/g, '<br>');
 }
 
 /**
  * Safely parse allowlisted rich-text markup into pure React nodes (no dangerouslySetInnerHTML).
  */
-export function renderRichTextNodes(input: string, keyPrefix = 'rt'): React.ReactNode {
+export function renderRichTextNodes(
+  input: string,
+  keyPrefix = 'rt',
+  languageSizes?: LanguageFontSizes
+): React.ReactNode {
   if (!input) return null;
-  if (!hasRichMarkup(input)) return input;
+  if (!languageSizes && !hasRichMarkup(input)) return input;
 
   const parser = new DOMParser();
-  const doc = parser.parseFromString(`<div>${input}</div>`, 'text/html');
+  const doc = parser.parseFromString(`<div></div>`, 'text/html');
   const root = doc.body.firstChild as HTMLElement | null;
   if (!root) return input;
+  if (hasRichMarkup(input)) root.innerHTML = input;
+  else root.textContent = input;
+  if (languageSizes) applyLanguageSizes(root, languageSizes);
 
   const buildNode = (node: Node, key: string): React.ReactNode => {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -314,7 +417,8 @@ export function renderRichTextNodes(input: string, keyPrefix = 'rt'): React.Reac
 export function populateContentEditable(
   el: HTMLElement,
   value: string,
-  singleLine = false
+  singleLine = false,
+  languageSizes?: LanguageFontSizes
 ): void {
   el.replaceChildren();
   if (!value) return;
@@ -329,6 +433,7 @@ export function populateContentEditable(
         el.appendChild(document.createElement('br'));
       }
     });
+    if (languageSizes) applyLanguageSizes(el, languageSizes);
     return;
   }
 
@@ -391,6 +496,7 @@ export function populateContentEditable(
   for (const child of Array.from(root.childNodes)) {
     appendSafe(child, el);
   }
+  if (languageSizes) applyLanguageSizes(el, languageSizes);
 }
 
 /**
@@ -448,7 +554,7 @@ export function getSelectionOffsets(root: HTMLElement, range: Range): TextOffset
   };
 
   visit(root);
-  if (start === -1 || end === -1 || start >= end) return null;
+  if (start === -1 || end === -1 || start > end) return null;
   return { start, end };
 }
 
@@ -522,7 +628,7 @@ export function inspectSelectionStyle(range: Range, fallbackFontSizePt: number):
       : range.startContainer.parentElement;
 
   if (!container) {
-    return { bold: false, italic: false, underline: false, fontSizePt: fallbackFontSizePt };
+    return { bold: false, italic: false, underline: false, fontSizePt: fallbackFontSizePt, color: '#18181B' };
   }
 
   // If the range begins directly on a parent element child offset, inspect the first selected child
@@ -556,8 +662,12 @@ export function inspectSelectionStyle(range: Range, fallbackFontSizePt: number):
   const fontSizePt = Number.isFinite(fontSizePx)
     ? clampFontSizePt((fontSizePx * 72) / 96)
     : fallbackFontSizePt;
+  const rgb = cs.color.match(/\d+/g)?.slice(0, 3).map(Number);
+  const color = rgb?.length === 3
+    ? `#${rgb.map((part) => part.toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+    : '#18181B';
 
-  return { bold, italic, underline, fontSizePt };
+  return { bold, italic, underline, fontSizePt, color };
 }
 
 /**
@@ -653,6 +763,9 @@ export function applyInlineStyleToSelection(
     }
     if (patch.fontSizePt !== undefined) {
       currentStyles['font-size'] = `${clampFontSizePt(patch.fontSizePt)}pt`;
+    }
+    if (patch.color !== undefined && /^#[0-9a-f]{6}$/i.test(patch.color)) {
+      currentStyles.color = patch.color.toUpperCase();
     }
 
     const css = serializeStyleMap(currentStyles);

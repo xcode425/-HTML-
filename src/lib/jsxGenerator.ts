@@ -14,7 +14,7 @@ import {
   resolveEffectiveFonts,
   resolveInkIsLight,
 } from './appearance';
-import { stripRichTags } from './richText';
+import { extractRichTextStyleRuns, stripRichTags } from './richText';
 
 function escapeJsString(str: string): string {
   return str
@@ -243,7 +243,9 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
 
     // Text frames
     geo.textFrames.forEach((tf) => {
-      const value = stripRichTags(page.content[tf.field] ?? '');
+      const rawValue = page.content[tf.field] ?? '';
+      const value = stripRichTags(rawValue);
+      const richStyleRuns = extractRichTextStyleRuns(rawValue);
       const hasText = value.trim().length > 0;
       if (!hasText && !state.settings.jsxIncludeEmptyFrames) return;
       textFrameCount += 1;
@@ -265,8 +267,17 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
       lines.push('      contents: "' + escapeJsString(contentText) + '",');
       lines.push('      label: "' + escapeJsString(page.code + '-' + tf.field) + '"');
       lines.push('    });');
-      lines.push('    tf.parentStory.pointSize = ' + tf.fontSizePt + ';');
-      lines.push('    tf.parentStory.leading = ' + Number((tf.fontSizePt * tf.lineHeight).toFixed(2)) + ';');
+      const isBodyText = tf.field === 'body' || tf.field === 'secondary';
+      const framePointSize = isBodyText ? 10 : tf.fontSizePt;
+      lines.push('    tf.parentStory.pointSize = ' + framePointSize + ';');
+      lines.push('    tf.parentStory.leading = ' + Number((framePointSize * tf.lineHeight).toFixed(2)) + ';');
+      if (isBodyText && hasText) {
+        lines.push('    for (var ci = 0; ci < tf.parentStory.characters.length; ci++) {');
+        lines.push('      var cc = tf.parentStory.characters[ci].contents.charCodeAt(0);');
+        lines.push('      var isCjk = (cc >= 0x2E80 && cc <= 0xA4CF) || (cc >= 0xF900 && cc <= 0xFAFF);');
+        lines.push('      tf.parentStory.characters[ci].pointSize = isCjk ? 10 : 8.5;');
+        lines.push('    }');
+      }
       lines.push('    tf.parentStory.justification = ' + justification + ';');
       if (tf.hyphenate) {
         lines.push('    tf.parentStory.hyphenation = true;');
@@ -292,6 +303,21 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
         fillVar = swatchVar;
       }
       lines.push('    tf.parentStory.fillColor = ' + fillVar + ';');
+      richStyleRuns.forEach((run, runIndex) => {
+        const start = Math.max(0, run.start);
+        const end = Math.min(contentText.length, run.end);
+        if (end <= start) return;
+        const characterRange = 'tf.parentStory.characters.itemByRange(' + start + ', ' + (end - 1) + ')';
+        if (typeof run.fontSizePt === 'number' && run.fontSizePt > 0) {
+          lines.push('    ' + characterRange + '.pointSize = ' + run.fontSizePt + ';');
+        }
+        if (run.color) {
+          const [ir, ig, ib] = parseHexRgb(run.color);
+          const inlineSwatch = `inlineInk_${tf.field}_${runIndex}_${run.color.slice(1)}`;
+          lines.push('    var ' + inlineSwatch + ' = addColorIfMissing("Ink_' + run.color.slice(1) + '", [' + ir + ', ' + ig + ', ' + ib + ']);');
+          lines.push('    ' + characterRange + '.fillColor = ' + inlineSwatch + ';');
+        }
+      });
       const isDisplay =
         tf.field === 'displayNum' ||
         tf.field === 'displayLine1' ||
