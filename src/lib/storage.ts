@@ -1476,10 +1476,31 @@ export function loadPortfolioState(): PortfolioDocumentState {
       }
     }
 
+    if (parsedVersion < 52) {
+      pages = pages.map((page) => {
+        if (page.id !== 'p-03-open4-r') return page;
+        const titleFrameId = `${page.id}-title`;
+        return {
+          ...page,
+          content: {
+            ...page.content,
+            title: '建\n筑',
+          },
+          textFrameGeometryOverrides: {
+            ...(page.textFrameGeometryOverrides ?? {}),
+            [titleFrameId]: {
+              ...(page.textFrameGeometryOverrides?.[titleFrameId] ?? {}),
+              h: 24,
+            },
+          },
+        };
+      });
+    }
+
     pages = normalizePagesByChapter(chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 51),
+      version: Math.max(parsedVersion, 52),
       chapters,
       pages,
       crops: parsed.crops ?? {},

@@ -1,5 +1,5 @@
 {
-  "version": 51,
+  "version": 52,
   "chapters": [
     {
       "id": "ch-01",
@@ -261,7 +261,7 @@
       "slotRoles": [],
       "content": {
         "title": "策              展",
-        "meta": "Curatorial & Operations",
+        "meta": "<span style=\"font-size:15.5pt\"><span style=\"font-weight:700\">CURATORIAL</span></span>",
         "body": "<span style=\"font-size:10pt\">我参与的策展实践主要以装置艺术展为主。装置进入公共空间后</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">作品与场地、观众及日常活动之间的关系</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也成为策展需要考虑的内容。</span>\n\n<span style=\"font-size:10pt\">对我而言</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">策展是一种具有<span style=\"font-weight:700;font-size:10pt\">实验性</span>的工作。它从观察场地如何被使用开始</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">提出关于空间体验的设想</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再通过作品的选择、布置与活动组织</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让设想在现场接受检验。人们是否愿意靠近、停留</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">是否因此重新注意到身边的环境</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">都可能与最初的预期不同。</span>\n\n<span style=\"font-size:10pt\">装置展的<span style=\"font-weight:700\">临时性</span></span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">为这种检验留下了空间。许多改变日常体验的介入尺度很小</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">甚至难以被定义为常规意义上的</span><span style=\"font-size:8.5pt\">“</span><span style=\"font-size:10pt\">工程项目</span><span style=\"font-size:8.5pt\">”</span><span style=\"font-size:10pt\">。策展可以让这些设想先在真实场地中发生</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">借由公众的体验与反馈</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">理解空间还有哪些可能</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以及哪些改变值得进一步推进。</span>\n",
         "secondary": "<span style=\"font-weight:700\"><span style=\"font-size:12.5pt\"> What Does Curating Mean to Me?</span></span>\n\n<span style=\"font-size:12.5pt\">Most of the curatorial projects I have worked on have been installation art exhibitions. When an installation enters a public space, curating involves more than the work itself. It also means considering its relationship with the site, its visitors, and the activities already taking place there. :codex-annotation</span>\n<span style=\"font-size:12.5pt\">For me, curating is an experimental practice. It begins with observing how a place is used, then proposing a different spatial experience. The selection and placement of works, along with the activities around them, allow that idea to be tested on site. Whether people approach, pause, or notice their surroundings anew may differ from what was first imagined.</span>\n\n<span style=\"font-size:12.5pt\">The temporary nature of installation exhibitions makes room for this kind of testing. Small interventions can change how a place feels in everyday life, even when they fall outside the scope of a conventional construction project. Curating lets these ideas take shape in a real setting, where public experience and feedback can reveal which possibilities are worth pursuing further.</span>",
         "toc": "",
@@ -334,6 +334,12 @@
       "fontSizeOverrides": {
         "creditLabel": 10,
         "creditValue": 9
+      },
+      "textFrameGeometryOverrides": {
+        "p-02-feat-r-secondary": {
+          "x": 12.384974739768289,
+          "y": 19.000029361609254
+        }
       }
     },
     {
@@ -570,7 +576,13 @@
         "runningRight": "CURATORIAL EVENTS",
         "displayLine1": ""
       },
-      "slotCaptions": {}
+      "slotCaptions": {},
+      "textFrameGeometryOverrides": {
+        "p-02-poster-r-meta": {
+          "x": 12,
+          "y": 18
+        }
+      }
     },
     {
       "id": "p-02-show-l",
@@ -932,7 +944,7 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "产                    品\n<span style=\"font-size:15.5pt\">PRODUCTION</span>",
+        "title": "产                    品\n<span style=\"font-size:15.5pt;font-weight:400\">PRODUCTION</span>",
         "meta": "",
         "body": "<span style=\"font-size:11pt\">在观察设计如何进入实际使用时</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">我逐渐注意到</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">作品在呈现阶段带来的吸引力</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">并不总能转化为长期价值。它能否被持续使用、是否真正回应人的处境</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">往往要经过时间才会显现。这个落差让我把思考从设计结果延伸到产品与人的长期关系</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">重新理解创意、体验和日常生活之间的联系。</span>\n\n<span style=\"font-size:11pt\">沿着这份思考</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">我发现设计思维与产品思维都始于理解人、关照真实处境。注释</span><span style=\"font-size:11pt\"> 1</span><span style=\"font-size:11pt\">设计思维让我感知体验的意义与可能性</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">产品思维则让我看见这些可能性如何与用户、技术、组织和资源相连</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">并在持续使用中形成价值。</span>\n\n<span style=\"font-size:11pt\">对我而言</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">产品的价值会在真实生活中慢慢显现。它影响人的选择、习惯与感受</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">也需要在变化中持续回应需求。产品思维因此是一份长期责任</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">让我在判断什么值得被创造时</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">始终看见选择背后的人</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">以及产品可能带来的影响。</span>",
         "secondary": "<span style=\"font-size:11.5pt\">As I observed how design enters everyday use, I began to notice that the appeal a work creates when first presented does not always translate into lasting value. Whether it continues to be used and truly responds to people’s circumstances often becomes clear only over time. This gap led me to look beyond design outcomes and consider the long-term relationship between products and people, reshaping how I understand the connections between creativity, experience, and everyday life.</span>\n\n<span style=\"font-size:11.5pt\">Following this line of thought, I came to see that both design thinking and product thinking begin with understanding people and attending to their real circumstances. Design thinking helps me recognize the meaning and possibilities of an experience. Product thinking helps me see how those possibilities connect with users, technology, organizations, and resources, and how they can create value through continued use.</span>\n\n<span style=\"font-size:11.5pt\">To me, a product’s value emerges gradually in real life. It shapes people’s choices, habits, and feelings, and must continue to respond as their needs change. Product thinking is therefore a long-term responsibility. When deciding what is worth creating, I want to keep in view the people behind each choice and the impact a product may have.</span>",
@@ -1005,8 +1017,8 @@
       "content": {
         "title": "工作室网页 · 036 左页",
         "meta": "",
-        "body": "为什么会决定搭建一个独立的工作室网页，在最初遇到了哪些挑战？\n工作室网页从一开始就希望脱离模板化展示，以更轻盈的结构承载团队作品、研究笔记与对外协作入口。早期最大的难点在于如何在有限的开发周期内兼顾版式秩序与多端响应式适配，经过几轮结构精简后逐步形成了现在的模块化框架。\n\n在产品逻辑与交互原型阶段，你们如何平衡视觉表达与实际开发？\n我们会先梳理核心内容模块与用户访问路径，再把排版网格与组件规范同步写进代码样式表中。这样一来，设计师与前端可以用同一套尺寸和间距语言推进迭代。\n\n当一个新项目上线展示时，你们通常如何组织页面叙事？\n比起堆叠孤立的效果截图，我们更倾向于用问答与真实应用场景把项目背景串起来，让访客看到界面背后的设计思考、信息架构以及多终端落地后的实际体验。",
-        "secondary": "<span style=\"font-size:8.5pt\">Why did you decide to build a dedicated studio website, and what challenges came up early on?</span>\n<span style=\"font-size:8.5pt\">We wanted a lightweight digital home that felt distinct from off-the-shelf portfolio templates while organizing projects, studio notes, and collaboration inquiries clearly. In the beginning, the hardest balance was keeping editorial typographic order intact across desktop and mobile breakpoints without slowing down iteration.</span>\n\n<span style=\"font-size:8.5pt\">How do you bridge visual direction and front-end engineering during prototyping?</span>\n<span style=\"font-size:8.5pt\">Instead of treating layout and code as separate handoffs, we map out core content modules first and translate grid proportions directly into shared style tokens. That way design refinements and interactive behaviors evolve together.</span>\n\n<span style=\"font-size:8.5pt\">When presenting a new product case study online, how do you structure its narrative?</span>\n<span style=\"font-size:8.5pt\">Rather than displaying isolated interface screenshots, we pair live context previews with concise Q&amp;A reflections—showing how information architecture, visual details, and real user flows hold together as one system.</span>",
+        "body": "<span style=\"font-weight:700\"><span style=\"font-size:10pt\">这个产品是什么</span><span style=\"font-size:8.5pt\">？</span></span>\n<span style=\"font-size:10pt\">我将它设计为一款基于个人信息库的简历生成</span><span style=\"font-size:8.5pt\"> Agent</span><span style=\"font-size:10pt\">。用户录入项目经历并上传附件</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">资料库作为外部</span><span style=\"font-size:8.5pt\"> RAG </span><span style=\"font-size:10pt\">数据源</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">模型通过</span><span style=\"font-size:8.5pt\"> API </span><span style=\"font-size:10pt\">检索相关信息</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">从同一份经历中提炼不同亮点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并围绕目标岗位生成简历。产品初期聚焦简历生成</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">回应开发者当前求职与投递的实际需求。</span>\n\n<span style=\"font-size:10pt;font-weight:700\">为什么第一版做成桌面端</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">开发者的求职经历往往需要针对不同岗位反复调整表达。我希望通过个人信息库减少重复整理</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并让已有经历能够按需调用。考虑到我和身边朋友主要以电脑作为工作与求职环境</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">产品初期选择桌面端</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">更贴近日常使用习惯。</span><span style=\"font-size:10pt\">。</span>\n\n<span style=\"font-size:10pt;font-weight:700\">开发过程中有什么难点</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">关键难点是让模型既能从同一段经历中识别与岗位相关的亮点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">又不偏离用户提供的事实。这要求个人信息库中的经历与附件易于检索</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也要求生成结果清晰、可核对、方便修改。</span>\n<span style=\"font-size:10pt\">\n</span>\n<span style=\"font-size:10pt\"><span style=\"font-weight:700\">第一版如何确定功能范围？</span>\n我优先回应开发者求职与简历投递的实际需求，因此将第一版聚焦于一条核心流程：整理个人经历、选择求职方向，并生成针对性的简历。其他功能可以在核心体验清晰、可用后再逐步扩展。\n\n<span style=\"font-weight:700\">如何让生成的简历建立在真实经历之上？</span>\nAgent依据用户提供的经历和附件提炼相关亮点，避免把推测写成未经证实的事实。生成内容也需要方便用户检查和修改，再用于实际投递。\n\n<span style=\"font-weight:700\">个人信息库如何支持经历复用？</span>\n我不把每份简历视为独立文档，而是让用户持续积累个人背景、项目经历和相关材料。面对不同求职方向，同一段经历可以被重新检索，并呈现出不同的能力侧面。\n\n\n</span>",
+        "secondary": "<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">What Is the Product?</span></span>\n<span style=\"font-size:8.5pt\">I designed it as a resume-generation Agent built around a personal information library. Users add project experience and upload supporting materials. The library serves as an external RAG data source, which the model accesses through an API to retrieve relevant information, draw out different strengths from the same experience, and generate a resume tailored to a target role. The first version focuses on resume generation to address developers’ immediate job-search and application needs.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">Why Was the First Version Desktop-Based?</span></span>\n<span style=\"font-size:8.5pt\">Developers often need to tailor how they present their experience for different roles. I wanted the personal information library to reduce repetitive</span><span style=\"font-size:10pt\">整理</span><span style=\"font-size:8.5pt\"> and make existing experience available for reuse. Since my peers and I primarily use computers for work and job searching, a desktop app felt like the most natural starting point.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">What Were the Main Development Challenges?</span></span>\n<span style=\"font-size:8.5pt\">The key challenge was enabling the model to identify strengths relevant to a role without straying from the facts users provided. This required making experience and attachments easy to retrieve, while ensuring the generated resume was clear, verifiable, and easy to revise.</span>\n<span style=\"font-size:8.5pt\">\n</span>\n<span style=\"font-size:8.5pt\"><span style=\"font-weight:700\">How Did I Define the Scope of the First Release?</span>\nI focused on developers’ immediate needs around job searching and resume applications. The first release centers on a clear workflow: organize personal experience, choose a career direction, and generate a tailored resume. Additional features can follow once the core experience is clear and useful.\n\n<span style=\"font-weight:700\">How Does the Agent Keep Generated Resumes Grounded in Real Experience?</span>\nThe Agent draws out relevant strengths from the experience and supporting materials users provide, avoiding unsupported claims based on speculation. Generated content should also be easy to review and revise before it is used in an application.\n\n<span style=\"font-weight:700\">How Does the Personal Information Library Support Reuse?</span>\nRather than treating each resume as a separate document, I designed the library for users to continually build a record of their background, project experience, and supporting materials. For different career directions, the same experience can be retrieved and presented through different strengths.\n</span>",
         "toc": "",
         "runningLeft": "036",
         "runningRight": "PRODUCT DESIGN"
@@ -1040,10 +1052,10 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "Studio Web System",
-        "meta": "Design & Dev: Studio Team\nYear: 2026",
-        "body": "不仅展示页面样式，你们为什么还会呈现组件与实际使用场景？\n单独看一个网页组件往往难以判断它在整体页面中的节奏。通过把图标系统、导航状态和移动端视图放在同一视野里对比，可以直观检验整套视觉语言在不同屏幕比例下是否依然成立。\n\n团队日常如何保持跨区域协作与版本迭代节奏？\n所有页面结构与文档均围绕统一仓库和明确的分工节点展开，每周同步一次线上预览并快速收敛细节，确保每个产品模块都能在紧凑周期内稳定上线。",
-        "secondary": "Why include component previews and multi-screen views alongside the main interface?\nViewing an isolated screen rarely shows how an identity or product system behaves at scale. Placing typography modules, interactive states, and responsive mobile views side by side makes it immediately clear whether the visual rhythm holds across touchpoints.\n\nHow does the team coordinate design updates and iterative launches?\nEvery layout change lives alongside clear component guidelines and regular review checkpoints, allowing designers and engineers to test real content, refine spacing, and ship updates smoothly.",
+        "title": "The  Resume Logo",
+        "meta": "<span style=\"font-size:7pt\">PRODUCTIION: XLstudio</span>\n<span style=\"font-size:7pt\">Year: 2026</span>",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">在产品逻辑与交互原型阶段</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">你们如何平衡视觉表达与实际开发</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">我们会先梳理用户需求、信息结构与关键操作路径</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再逐步推进视觉设计。原型阶段同步考虑组件状态、交互反馈和技术实现</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让视觉方向与开发条件尽早对齐</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">避免设计与落地脱节</span>\n\n<span style=\"font-size:10pt;font-weight:700\">不仅展示页面样式</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">你们为什么还会呈现组件与实际使用场景</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">页面呈现某一时刻的界面效果</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">组件能进一步说明设计规则如何复用并保持一致</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">使用场景则展示用户如何理解信息、完成操作。三者结合</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">才能更完整地传达产品从视觉到实际体验的逻辑。</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">团队日常如何保持跨区域协作与版本迭代节奏</span><span style=\"font-size:8.5pt\">？</span></span>\n<span style=\"font-size:10pt\">我们以统一的需求文档、设计规范和版本记录作为协作依据</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">通过异步反馈与阶段性沟通持续对齐。任务按优先级拆分</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并在每轮迭代后检查实现效果、记录问题</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让不同区域的成员能够围绕同一进度推进。</span>\n",
+        "secondary": "<span style=\"font-size:8.5pt;font-weight:700\">During Product Logic and Interaction Prototyping, How Do You Balance Visual Expression with Implementation?</span>\n<span style=\"font-size:8.5pt\">We begin by clarifying user needs, information architecture, and key interaction flows, then develop the visual design step by step. At the prototyping stage, we also consider component states, interaction feedback, and technical feasibility. This helps align the visual direction with implementation requirements early and keeps the design grounded in what can be built.</span>\n<span style=\"font-size:8.5pt\">\n</span>\n<span style=\"font-size:8.5pt;font-weight:700\">Why Present Components and Real-World Use Cases in Addition to Page Designs?</span>\n<span style=\"font-size:8.5pt\">A page shows how the interface looks at a particular moment. Components reveal how design rules can be reused consistently, while use cases show how people understand information and complete tasks. Together, they communicate the product logic more fully, from visual design to actual experience.</span>\n\n<span style=\"font-size:8.5pt;font-weight:700\">How Does the Team Maintain Cross-Regional Collaboration and a Steady Iteration Rhythm?</span>\n<span style=\"font-size:8.5pt\">We work from shared requirements, design guidelines, and version records, using asynchronous feedback and regular check-ins to stay aligned. Tasks are prioritized, and after each iteration we review the implementation and document issues. This helps team members across regions move forward with a shared view of progress.</span>",
         "toc": "",
         "runningLeft": "STUDIO WEB",
         "runningRight": "037"
@@ -1072,7 +1084,7 @@
       },
       "content": {
         "title": "Agent 简历助手 · 交互与界面系统",
-        "meta": "Product & Engineering: Personal / Studio  ·  Year: 2026",
+        "meta": "PRODUCTIION: XLstudio  ·  Year: 2026",
         "body": "",
         "secondary": "",
         "toc": "",
@@ -1137,8 +1149,8 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "产品设计系统 · 视觉物料延展",
-        "meta": "Design & Dev: Personal / Studio  ·  Year: 2026",
+        "title": "产品界面演示",
+        "meta": "PRODUCTIION: XLstudio · Year: 2026",
         "body": "",
         "secondary": "",
         "toc": "",
@@ -1193,22 +1205,28 @@
         "inkMode": "dark"
       },
       "content": {
-        "title": "产品设计思考",
+        "title": "个人工作室网站",
         "meta": "",
-        "body": "从个人展示站到协作网页与 AI 简历助手，数字产品的本质在于用清晰的结构回应真实的使用情景。每一轮界面迭代都在删繁就简，让信息秩序、反馈节奏与手写笔触般的温度自然共存。\n当工具不再制造额外认知负担，用户便能更专注地表达自己的想法与成果。",
-        "secondary": "From personal web archives to collaborative studio platforms and AI-assisted resume workflows, thoughtful product design turns complex tasks into calm, legible sequences. Each iteration strips away decorative noise so hierarchy, timing, and human warmth remain clearly legible.\nWhen digital tools step out of the way, users gain space to focus on their own ideas and craft.",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">“从个人展示站到协作网页与</span><span style=\"font-size:8.5pt;font-weight:700\"> AI </span><span style=\"font-size:10pt;font-weight:700\">简历助手</span><span style=\"font-size:8.5pt;font-weight:700\">，</span>\n<span style=\"font-size:10pt;font-weight:700\">数字产品的本质在于用清晰的结构回应真实的使用情景。每一轮界面迭代都在删繁就简</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">让信息秩序、反馈节奏与手写笔触般的温度自然共存。</span>\n<span style=\"font-size:10pt;font-weight:700\">当工具不再制造额外认知负担</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">用户便能更专注地表达自己的想法与成果。”</span>",
+        "secondary": "<span style=\"font-size:10.5pt\">From personal portfolio sites to collaborative web platforms and an AI resume assistant, digital products use clear structures to respond to real-world needs. Each round of interface refinement pares things back, allowing information hierarchy, interaction feedback, and the warmth of a handwritten touch to coexist naturally. When a tool no longer adds cognitive burden, users can focus more fully on expressing their ideas and achievements.</span>",
         "toc": "",
         "runningLeft": "042",
         "runningRight": "PORTFOLIO",
-        "displayLine1": "Human",
-        "displayLine2": "Interface",
-        "displayLine3": "of Tools"
+        "displayLine1": "<span style=\"font-size:73pt\">‘Personal</span>",
+        "displayLine2": "Stu'dio'",
+        "displayLine3": "of  Web’"
       },
       "slotCaptions": {},
       "fontSizeOverrides": {
         "displayLine2": 78,
         "displayLine1": 78,
         "displayLine3": 78
+      },
+      "textFrameGeometryOverrides": {
+        "p-03-tilt-l-displayLine1": {
+          "x": 25.302569071451824,
+          "y": 31.025641025641022
+        }
       }
     },
     {
@@ -1226,18 +1244,18 @@
         "左下主图 / 设备展示"
       ],
       "background": {
-        "color": "#FFFFFF",
+        "color": "#CC8548",
         "inkMode": "auto"
       },
       "content": {
         "title": "Design Approach",
-        "meta": "设计方法与实践",
-        "body": "在数字产品的构建中，我习惯从信息流梳理与典型任务路径出发，先建立清晰的数据模型与交互骨架，再推进界面视觉与印刷感排版。\n通过前端原型直接验证真实内容密度与跨端响应式表现，避免设计稿与上线产品之间产生割裂，使每一处细节都服务于实际阅读与使用效率。",
-        "secondary": "In building digital tools, I start by mapping information flows and core user tasks before refining typographic hierarchy and interactive feedback.\nPrototyping directly in code allows real content density, responsive grids, and layout edge cases to be tested early—keeping visual clarity aligned with engineering reality from initial sketch to shipped product.",
+        "meta": "产品设计方法与实践",
+        "body": "<span style=\"font-size:10pt\">在数字产品的构建中</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">我习惯从信息流梳理与典型任务路径出发</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">先建立清晰的数据模型与交互骨架</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再推进界面视觉与印刷感排版。</span>\n<span style=\"font-size:10pt\">通过前端原型直接验证真实内容密度与跨端响应式表现</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">避免设计稿与上线产品之间产生割裂</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">使每一处细节都服务于实际阅读与使用效率。</span>",
+        "secondary": "<span style=\"font-size:10.5pt\">In building digital tools, I start by mapping information flows and core user tasks before refining typographic hierarchy and interactive feedback.</span>\n<span style=\"font-size:10.5pt\">Prototyping directly in code allows real content density, responsive grids, and layout edge cases to be tested early—keeping visual clarity aligned with engineering reality from initial sketch to shipped product.</span>",
         "toc": "",
         "runningLeft": "043",
-        "creditLabel": "Product & Research",
-        "creditValue": "姓名 / 2026"
+        "creditLabel": "The Web of Studio",
+        "creditValue": "XLstudio / 2026"
       },
       "slotCaptions": {}
     },
@@ -1260,12 +1278,12 @@
       "content": {
         "title": "标本图集 · 044 左页",
         "meta": "",
-        "body": "围绕数字产品的组件规范与模块体系，我们在搭建过程中梳理了从基础色彩、字阶间距到交互态按钮的完整部件清单。每一组独立小单元都可以脱离完整页面单独检视，并在不同终端环境里保持清晰一致的识别度与视觉手感。",
-        "secondary": "When assembling a digital product system, the underlying component kit often deserves as much care as the main canvas. Clear spacing tokens, legible typography scales, and tactile state cues allow individual interface modules to remain recognizable even when detached from the full layout.\nAcross repeated iterations, organizing reusable components into small visual specimens made reviews faster and kept visual direction consistent.",
+        "body": "<span style=\"font-size:8.5pt\"><span style=\"font-weight:700\">XLstudio</span> </span><span style=\"font-size:10pt\">是一家独立设计工作室</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">探索品牌识别、空间系统与富有触感的印刷设计。我们剥去多余的装饰</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">呈现每个想法背后的核心结构</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以清晰克制的黑白表达、经得起时间考验的工艺</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以及沉静而坚定的态度</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">传达设计的本质。</span>",
+        "secondary": "<span style=\"font-size:10.5pt\">XLstudio is an independent design studio exploring brand identity, spatial systems, and tactile print. We strip away unnecessary decoration to reveal the essential structure behind every idea, expressing it through monochrome clarity, enduring craftsmanship, and quiet conviction.</span>",
         "toc": "",
         "runningLeft": "044",
         "runningRight": "PORTFOLIO",
-        "displayLine1": "INTERFACE"
+        "displayLine1": "<span style=\"font-size:28pt\">Design That Make Sence</span>"
       },
       "slotCaptions": {}
     },
@@ -1288,12 +1306,12 @@
       "content": {
         "title": "标本图集 · 045 右页",
         "meta": "",
-        "body": "简历助手里的卡片模板与字段结构，会随使用者背景和目标岗位的变化而灵活组合。哪怕只是屏幕一角的小型提示标签或排版卡片，也共同决定了工具是否称手、是否具备长期使用的信赖感。",
-        "secondary": "Resume cards and modular templates adapt in proportion, density, and tone depending on the applicant and target role. Even a compact prompt block or preview card carries a clear sense of structure and quiet craft when examined up close.",
+        "body": "设计首先要回答“为什么”，在策略、共情与逻辑中厘清问题，让想法通过系统与体验回应人的需要；同时，设计也承担着面向使用者、环境与协作者的责任，应创造经得起时间检验的价值；在此基础上，设计还需要保持开放与好奇，不被既有形式束缚，持续探索新的可能，并在不同媒介与实践中不断演进。",
+        "secondary": "<span style=\"font-size:8.5pt\">Design begins by asking why. Strategy, empathy, and clear reasoning help define the problem, while systems and experiences turn ideas into meaningful responses to people’s needs. Design also carries responsibility toward users, environments, and collaborators. It should create value that endures beyond short-lived trends while remaining open and curious, questioning established forms and exploring new possibilities across different media and practices.</span>",
         "toc": "",
         "runningLeft": "045",
         "runningRight": "PRODUCT DESIGN",
-        "displayLine1": "WORKFLOW"
+        "displayLine1": "HOME"
       },
       "slotCaptions": {}
     },
@@ -1320,7 +1338,7 @@
         "inkMode": "dark"
       },
       "content": {
-        "title": "品牌视觉与物料延展",
+        "title": "个人工作室网站搭建",
         "meta": "Design & Dev: Personal / Studio  ·  Year: 2026",
         "body": "",
         "secondary": "",
@@ -1386,8 +1404,8 @@
         "runningLeft": "048",
         "runningRight": "PORTFOLIO",
         "displayNum": "3",
-        "displayLine1": "User Interface",
-        "displayLine2": "Design",
+        "displayLine1": "ARCHITECTURE",
+        "displayLine2": "DESIGN",
         "displayLine3": ""
       },
       "slotCaptions": {}
@@ -1405,15 +1423,21 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "界面设计",
+        "title": "建                       筑\n<span style=\"font-size:15.5pt\">ARCHITECTURE</span>",
         "meta": "",
-        "body": "界面设计连接着信息结构、阅读节奏与交互反馈。在不断迭代的数字产品里，真正决定体验稳定性的往往不是装饰性的视觉效果，而是底层的信息框架与清晰的层级关系。\n在后续的网页与工具项目中，我尝试以编辑排版的思维梳理界面栅格、留白比例与状态提示，让复杂的功能在安静而克制的画面中保持清晰可读。",
-        "secondary": "User interface design sits at the intersection of information hierarchy, typographic rhythm, and practical interaction. Rather than relying on surface decoration, lasting interfaces depend on a clear structural framework that guides reading and decision-making calmly.\nAcross recent web and product projects, I apply editorial layout principles—proportion, grid alignment, and restrained visual cues—so complex tools feel legible and composed over repeated use.",
+        "body": "<span style=\"font-size:12pt\">建筑设计关涉空间如何成为人的生活世界。设计通过尺度、材料、光线、边界与路径塑造身体经验</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">也参与社会关系、文化记忆与公共秩序的形成。建筑回应功能、技术和环境条件</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">同时以空间形式体现对居住、共处与未来生活的价值判断。它的意义从建成之时开始</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">并在人们的使用、感知与持续改造中不断生成。因此</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">建筑设计既是一种面向现实条件的空间实践</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">也是一种关于人如何存在、如何与他者及环境共同生活的哲学思考。</span>",
+        "secondary": "<span style=\"font-size:12.5pt\">Architectural design concerns how space becomes part of the human lifeworld. Through scale, materials, light, boundaries, and paths, it shapes embodied experience and contributes to the formation of social relations, cultural memory, and public order. Architecture responds to functional, technical, and environmental conditions while expressing value judgments about dwelling, coexistence, and future ways of life. Its meaning begins with construction and continues to emerge through people’s use, perception, and ongoing transformation of space. Architectural design is therefore both a spatial practice grounded in real conditions and a philosophical inquiry into how people exist and live with others and the environment.</span>",
         "toc": "",
         "runningLeft": "049",
         "runningRight": "USER INTERFACE DESIGN"
       },
-      "slotCaptions": {}
+      "slotCaptions": {},
+      "textFrameGeometryOverrides": {
+        "p-03-open4-r-title": {
+          "w": 56.69743092854817,
+          "h": 24
+        }
+      }
     },
     {
       "id": "p-03-expo-l",
@@ -1948,14 +1972,14 @@
       "slotIds": [],
       "slotRoles": [],
       "background": {
-        "color": "#FAF9F5",
+        "color": "#FFFFFF",
         "inkMode": "dark"
       },
       "content": {
         "title": "“如果只追求高产与速度，就很难在细节里留下真正打动人心的温度与判断。”",
         "meta": "",
-        "body": "在高度强调效率与即时产出的创作环境里，许多细节往往被简化成现成模板。然而无论是实体空间还是出版排版，真正耐看的比例与触感都需要留出观察、试错与打磨的时间。",
-        "secondary": "In fast-paced workflows focused purely on volume, thoughtful details are often flattened into generic templates. Whether shaping physical space or editorial layouts, lasting clarity still depends on time spent observing, testing, and refining.",
+        "body": "<span style=\"font-size:10pt\">在高度强调效率与即时产出的创作环境里</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">许多细节往往被简化成现成模板。然而无论是实体空间还是出版排版</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">真正耐看的比例与触感都需要留出观察、试错与打磨的时间。</span>",
+        "secondary": "<span style=\"font-size:8.5pt\">In fast-paced workflows focused purely on volume, thoughtful details are often flattened into generic templates. Whether shaping physical space or editorial layouts, lasting clarity still depends on time spent observing, testing, and refining.</span>",
         "toc": "",
         "creditLabel": "“When output speed becomes the only metric, it is difficult to leave the quiet care for detail that makes a piece of work memorable.”",
         "displayLine1": "放慢节奏并不意味着停滞，而是让每一次删减、留白与材料选择都能回到真实的使用体验与日常记忆中。",
@@ -2211,7 +2235,7 @@
     "jsxFacingPages": true,
     "jsxIncludeIdLayer": true,
     "jsxIncludeEmptyFrames": true,
-    "zoom": 0.65,
+    "zoom": 0.4,
     "spreadMode": "spread",
     "fonts": {
       "latinFont": "Plus Jakarta Sans",
