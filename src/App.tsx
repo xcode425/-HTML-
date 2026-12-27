@@ -129,6 +129,62 @@ export default function App() {
     };
   }, []);
 
+  // Migrate the live 024 designer list from the former single-column text field
+  // into the new aligned name and affiliation columns.
+  useEffect(() => {
+    const pageId = 'p-02-dial-l';
+    const currentPage = state.pages.find((page) => page.id === pageId);
+    const sourcePage = INITIAL_PORTFOLIO_STATE.pages.find((page) => page.id === pageId);
+    if (
+      state.version >= 49 ||
+      !currentPage ||
+      !sourcePage
+    ) return;
+
+    setState((previous) => ({
+      ...previous,
+      version: Math.max(previous.version, 49),
+      pages: previous.pages.map((page) => page.id === pageId
+        ? {
+            ...page,
+            slotIds: [],
+            slotRoles: [],
+            content: {
+              ...page.content,
+              toc: sourcePage.content.toc,
+              meta: sourcePage.content.meta,
+            },
+          }
+        : page),
+    }));
+    if (selectedPageId === pageId && selectedSlotId) setSelectedSlotId(null);
+  }, [selectedPageId, selectedSlotId, state.pages, state.version]);
+
+  useEffect(() => {
+    const pageId = 'p-02-strip-l';
+    const currentPage = state.pages.find((page) => page.id === pageId);
+    const sourcePage = INITIAL_PORTFOLIO_STATE.pages.find((page) => page.id === pageId);
+    if (
+      !currentPage ||
+      !sourcePage ||
+      (state.version >= 51 && !currentPage.content.meta?.includes('介入关键词'))
+    ) return;
+
+    setState((previous) => ({
+      ...previous,
+      version: Math.max(previous.version, 51),
+      pages: previous.pages.map((page) => page.id === pageId
+        ? {
+            ...page,
+            content: {
+              ...page.content,
+              meta: sourcePage.content.meta,
+            },
+          }
+        : page),
+    }));
+  }, [state.pages, state.version]);
+
   // Persist structural state, editable text, chapter selection, and crop params in localStorage
   useEffect(() => {
     savePortfolioState(state);
@@ -243,6 +299,15 @@ export default function App() {
             }
           : p
       ),
+    }));
+  };
+
+  const updateSlotCaption = (pageId: string, slotId: string, caption: string) => {
+    setState((previous) => ({
+      ...previous,
+      pages: previous.pages.map((page) => page.id === pageId
+        ? { ...page, slotCaptions: { ...page.slotCaptions, [slotId]: caption } }
+        : page),
     }));
   };
 
@@ -1511,6 +1576,7 @@ export default function App() {
                                 onResetCrop={resetCrop}
                                 onUploadFileToSlot={uploadFileToSlot}
                                 onUpdateText={updatePageText}
+                                onUpdateSlotCaption={updateSlotCaption}
                                 onSelectTextField={(pid, field) => {
                                   setSelectedPageId(pid);
                                   setSelectedTextField(field);
@@ -1763,6 +1829,21 @@ export default function App() {
                   </div>
                   {selectedTextFrame && selectedTextField && (
                     <div className="rounded border border-[#E2E2DE] bg-[#FAFAF8] p-2.5 space-y-2">
+                      {selectedTextField === 'title' && selectedTextFrame.fixedHeight && (
+                        <label className="block space-y-1 text-[11px] text-[#52525B]">
+                          <span>标题文本</span>
+                          <textarea
+                            rows={3}
+                            aria-label="编辑章节标题"
+                            value={selectedPage.content.title}
+                            onFocus={() => setSelectedTextField('title')}
+                            onChange={(event) =>
+                              updatePageText(selectedPage.id, 'title', event.target.value)
+                            }
+                            className="min-h-[72px] w-full resize-y rounded border border-[#D4D4D0] bg-white px-2 py-1.5 text-xs leading-5 text-[#18181B] outline-none focus:border-[#1D4ED8]"
+                          />
+                        </label>
+                      )}
                       <div className="flex items-center justify-between">
                         <label htmlFor="selected-text-color" className="text-[11px] text-[#52525B]">
                           {getTextFieldLabel(selectedTextField, selectedPage.templateId)} 文字颜色代码
@@ -1852,6 +1933,12 @@ export default function App() {
 
                 {selectedSlotDef && selectedPage ? (
                   <>
+                    {['p-02-story-l', 'p-02-story-r'].includes(selectedPage.id) && (
+                      <label className="block space-y-1 text-xs text-[#52525B]">
+                        <span>图片下方图注 · 8pt · 右对齐</span>
+                        <input className="w-full rounded border border-[#D4D4D0] bg-white px-2 py-1.5 text-[#18181B]" value={selectedPage.slotCaptions[selectedSlotDef.id] ?? ''} onChange={(event) => updateSlotCaption(selectedPage.id, selectedSlotDef.id, event.target.value)} placeholder="输入这张图片的图注" />
+                      </label>
+                    )}
                     <div className="space-y-1 text-xs">
                       <div className="flex justify-between text-[#52525B]">
                         <span>对应目录</span>
@@ -2126,6 +2213,7 @@ export default function App() {
               onResetCrop={() => undefined}
               onUploadFileToSlot={() => undefined}
               onUpdateText={() => undefined}
+              onUpdateSlotCaption={() => undefined}
             />
           );
         })}

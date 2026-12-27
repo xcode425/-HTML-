@@ -1384,10 +1384,102 @@ export function loadPortfolioState(): PortfolioDocumentState {
       }
     }
 
+    if (parsedVersion < 47) {
+      const designerDirectorySeed = INITIAL_PORTFOLIO_STATE.pages.find(
+        (page) => page.id === 'p-02-dial-l'
+      );
+      pages = pages.map((page) => {
+        if (
+          page.id === 'p-02-dial-l' &&
+          page.content.toc?.includes('设计师与所属单位') &&
+          designerDirectorySeed
+        ) {
+          return {
+            ...page,
+            slotIds: [],
+            slotRoles: [],
+            content: {
+              ...page.content,
+              toc: designerDirectorySeed.content.toc,
+              meta: designerDirectorySeed.content.meta,
+            },
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 48) {
+      const designerDirectorySeed = INITIAL_PORTFOLIO_STATE.pages.find(
+        (page) => page.id === 'p-02-dial-l'
+      );
+      pages = pages.map((page) => {
+        const hasSplitDirectory = Boolean(
+          page.content.toc?.includes('汪妍泽') &&
+          page.content.meta?.includes('同济大学')
+        );
+        const hasLegacyDirectory = page.content.toc?.includes('设计师与所属单位') ?? false;
+        if (
+          page.id === 'p-02-dial-l' &&
+          designerDirectorySeed &&
+          (hasSplitDirectory || hasLegacyDirectory || page.slotIds.includes('02-45'))
+        ) {
+          return {
+            ...page,
+            slotIds: [],
+            slotRoles: [],
+            content: {
+              ...page.content,
+              toc: designerDirectorySeed.content.toc,
+              meta: designerDirectorySeed.content.meta,
+            },
+          };
+        }
+        return page;
+      });
+    }
+
+    if (parsedVersion < 49) {
+      const designerDirectorySeed = INITIAL_PORTFOLIO_STATE.pages.find(
+        (page) => page.id === 'p-02-dial-l'
+      );
+      if (designerDirectorySeed) {
+        pages = pages.map((page) => page.id === 'p-02-dial-l'
+          ? {
+              ...page,
+              slotIds: [],
+              slotRoles: [],
+              content: {
+                ...page.content,
+                toc: designerDirectorySeed.content.toc,
+                meta: designerDirectorySeed.content.meta,
+              },
+            }
+          : page);
+      }
+    }
+
+    if (parsedVersion < 51) {
+      const stripPageSeed = INITIAL_PORTFOLIO_STATE.pages.find(
+        (page) => page.id === 'p-02-strip-l'
+      );
+      if (stripPageSeed) {
+        pages = pages.map((page) => page.id === 'p-02-strip-l'
+          ? {
+              ...page,
+              content: {
+                ...page.content,
+                meta: stripPageSeed.content.meta,
+              },
+            }
+          : page);
+      }
+    }
+
     pages = normalizePagesByChapter(chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 46),
+      version: Math.max(parsedVersion, 51),
       chapters,
       pages,
       crops: parsed.crops ?? {},

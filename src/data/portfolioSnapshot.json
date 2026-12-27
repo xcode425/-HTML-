@@ -1,5 +1,5 @@
 {
-  "version": 46,
+  "version": 51,
   "chapters": [
     {
       "id": "ch-01",
@@ -298,8 +298,8 @@
         "runningRight": "PORTFOLIO",
         "displayNum": "2025 ",
         "displayLine1": "Marine Culture",
-        "displayLine2": "GAOQI   ART",
-        "displayLine3": "SEASON"
+        "displayLine2": "<span style=\"color:#2D5847\">GAOQI   ART</span>",
+        "displayLine3": "<span style=\"color:#2D5847\">SEASON</span>"
       },
       "slotCaptions": {},
       "background": {
@@ -320,7 +320,7 @@
       "slotIds": [],
       "slotRoles": [],
       "content": {
-        "title": "Where Tides Rise,\nLife Comes\nInto View",
+        "title": "<span style=\"color:#2D5847\">Where Tides Rise,</span>\n<span style=\"color:#2D5847\">Life Comes</span>\n<span style=\"color:#2D5847\">Into View</span>",
         "meta": "",
         "body": "<span style=\"font-size:10pt\">海潮涌动</span>\n<span style=\"font-size:10pt\">让高崎被重新看见</span>",
         "secondary": "<span style=\"font-size:13.5pt\">“海”是高崎的地理起点，也承载着渔港生活与海洋文化的记忆。</span><span style=\"font-size:13.5pt\">“潮”既是海水的涨落，也指向当下不断变化的城市生活。</span><span style=\"font-size:13.5pt\">以“海·潮”为主题，从高崎的场地与日常出发，通过公共空间中的艺术装置，让海洋记忆与当代创意在街巷间相遇，</span><span style=\"font-size:13.5pt\">也让人们重新感受高崎与海的联系。</span>\n<span style=\"font-size:11.5pt\">\n</span><span style=\"font-size:8.5pt\">\n</span><span style=\"font-size:12.5pt\">The “Sea” marks Gaoqi’s geographical beginnings and holds the memory of its fishing port and maritime culture. “Tide” refers both to the ebb and flow of the sea and to the changing life of the city. With “Sea · Tide”as its theme, the project draws on Gaoqi’s places and everyday life. Through art installations in public spaces, it brings maritime memory and contemporary creativity together in the streets, inviting people to rediscover Gaoqi’s connection to the sea.</span>",
@@ -409,15 +409,20 @@
       "content": {
         "title": "2026 大中学生两岸 24H 实体建造活动",
         "meta": "Theme  \n<span style=\"font-size:8pt;font-weight:700\">海·潮</span>\n\nSite  \n<span style=\"font-size:8pt;font-weight:700\">厦门 · 高崎社</span>\n\nApproach  \n<span style=\"font-size:8pt;font-weight:700\">原有节点改造</span>\n\nFormat  \n<span style=\"font-size:8pt;font-weight:700\">临时艺术装置</span>\n\nInteraction  \n<span style=\"font-size:8pt;font-weight:700\">公众参与与停留</span>\n\nFocus  \n<span style=\"font-size:8pt;font-weight:700\">海洋文化与社区生活</span>\n\nYear  \n<span style=\"font-size:8pt;font-weight:700\">2025</span>",
-        "body": "<span style=\"font-size:10pt\">本活动是一场面向两岸大中学生的</span><span style=\"font-size:8.5pt\"> 24 </span><span style=\"font-size:10pt\">小时限时实体建造工作坊</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">在连续一昼夜内完成从概念推演、节点打样到真实尺度搭建的全过程。统筹工作涵盖赛制与流程制定、材料清点分发、工具安全管理及导师评审动线。</span>\n<span style=\"font-size:10pt\">围绕简洁清晰的引导标识与分区编号系统</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">现场各组工位、备料区与成果展示节点得以高效衔接</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让跨年龄段与跨背景的参与者在紧凑周期内迅速建立协作默契。</span>",
-        "secondary": "<span style=\"font-size:8.5pt\">This 24-hour design-build workshop brought together secondary school and university students from across the Strait to move from conceptual sketching and joinery prototyping to full-scale spatial fabrication within a single day-and-night cycle. Curatorial and operational responsibilities spanned schedule structuring, material allocation, on-site safety supervision, and jury review routing.</span>\n<span style=\"font-size:8.5pt\">Supported by a crisp numbering and directional graphic system, individual fabrication bays, storage zones, and final exhibition markers operated as one legible environment—enabling teams with varied backgrounds to collaborate smoothly under tight time constraints.</span>",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">高崎社的</span><span style=\"font-size:8.5pt;font-weight:700\"> 19 </span><span style=\"font-size:10pt;font-weight:700\">处装置分布在街巷、院落与公共空间节点</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">各自回应不同的场地条件</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">也共同描绘着设计师对这片社区的观察与想象。创作从高崎的海洋文化、渔港记忆与居民日常中汲取灵感</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">运用多样的形态、材料、光影与互动方式</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">为熟悉的空间带来新的视觉体验与使用可能。</span>\n<span style=\"font-size:10pt\"><span style=\"font-weight:700\">它们既记录了各个点位的设计构想，也展现了艺术介入如何引导人们走近、停留，并重新感受高崎社的空间与生活。</span>\n</span>",
+        "secondary": "<span style=\"font-size:9.5pt\">Across Gaoqi, 19 installations occupy its lanes, courtyards, and public spaces. Each responds to the character of its site, together reflecting the designers’ observations and interpretations of the community. Inspired by Gaoqi’s maritime culture, fishing port heritage, and residents’ everyday lives, the works use varied forms, materials, light, and interactive elements to offer new ways of seeing and experiencing familiar places.</span>\n\n<span style=\"font-size:9.5pt\">Together, they document the ideas behind each site and show how art can invite people to draw closer, pause, and rediscover the spaces and everyday life of Gaoqi.</span>",
         "toc": "",
         "runningLeft": "016",
         "runningRight": "PORTFOLIO",
         "displayLine1": "<span style=\"font-weight:700\">街巷中的作品</span>",
         "displayLine2": "Art in the Streets"
       },
-      "slotCaptions": {}
+      "slotCaptions": {
+        "02-20": ""
+      },
+      "fontSizeOverrides": {
+        "secondary": 9
+      }
     },
     {
       "id": "p-02-story-r",
@@ -444,7 +449,10 @@
         "runningLeft": "017",
         "runningRight": "CURATORIAL EVENTS"
       },
-      "slotCaptions": {}
+      "slotCaptions": {
+        "02-21": "",
+        "02-22": ""
+      }
     },
     {
       "id": "p-02-fold-l",
@@ -521,12 +529,12 @@
       "content": {
         "title": "视觉专题 · 左页",
         "meta": "D\n主创设计师\n\nDS\n视觉系统 / 出版物\n\n2026",
-        "body": "此处预留项目中文说明，可结合上方满幅主图与右下角细节图，简述纸张叠印、物料工艺或活动导视设计理念，保持两行左右清爽留白。",
-        "secondary": "Space reserved for the English editorial summary accompanying the full-bleed top showcase and lower detail frame. Outline material choices, printed zine sequencing, or spatial graphic translation in a concise, justified block.",
+        "body": "<span style=\"font-weight:700\">以“海·潮”为线索，19 件装置从高崎的渔港记忆与社区生活中汲取灵感，以多样的材料和形式回应海洋文化。</span>",
+        "secondary": "<span style=\"font-size:9.5pt;font-weight:400\">Guided by “Sea and Tide,” the 19 installations draw on Gaoqi’s fishing-port heritage and community life, expressing maritime culture through varied materials and forms.</span>",
         "toc": "",
         "runningLeft": "020",
         "runningRight": "PORTFOLIO",
-        "displayLine1": "“EXHIBITION” ZINE"
+        "displayLine1": "“BETWEEN SEA AND TIDE”"
       },
       "slotCaptions": {}
     },
@@ -555,12 +563,12 @@
       "content": {
         "title": "视觉专题 · 右页",
         "meta": "D\n主创设计师\n\n2026",
-        "body": "此处预留大幅海报或信息可视化作品的中文阐释。建议说明图形结构、数据来源与视觉秩序如何对应主题内容，并在页脚处保留适度留白以呼应左页节奏。",
-        "secondary": "Space reserved for the English narrative explaining the vertical poster or infographic artwork above. Describe the visual rhythm, structural logic, and conceptual relationship between typography, diagram, and exhibition theme in clear prose aligned neatly to both margins.",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">作品分布在街巷、院落、古厝前庭与公共节点之中</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">回应着不同的场地条件与居民需求。有些装置成为休憩、游戏和交流的场所</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">有些借助光影、声音或镜面带来新的观看体验。它们共同构成一组融入社区日常的现场作品</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">呈现海洋文化在当代生活中的延续与转译。</span>",
+        "secondary": "<span style=\"font-size:8.5pt;font-weight:400\">Set among lanes, courtyards, historic houses, and public spaces, the works respond to the character of each site and the needs of its community. Some offer places to rest, play, and gather, while others use light, sound, or reflection to create new ways of seeing. Together, they form a collection of works woven into everyday life, carrying maritime culture into the present.</span>",
         "toc": "",
         "runningLeft": "021",
         "runningRight": "CURATORIAL EVENTS",
-        "displayLine1": "BETWEEN THE WORDS"
+        "displayLine1": ""
       },
       "slotCaptions": {}
     },
@@ -593,15 +601,15 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "PUBLIC\nEDITION",
+        "title": "AMOY\nURBAN DESIGN WEEK",
         "meta": "",
         "body": "",
-        "secondary": "Conceived as a cohesive graphic and spatial series, the project translates playful hand-drawn motifs into badges, wayfinding banners, printed goods, and outdoor installations. Combining crisp linework with vivid blocks of color, each derivative connects everyday public touchpoints—turning fragmented event merchandise and signage into a recognizable visual family across the waterfront.",
+        "secondary": "<span style=\"font-size:8.5pt;font-weight:700\">厦门城市设计周以真实城市场地为实践载体，汇聚多方力量，探索城市更新与公共空间提升，让设计回应城市发展和市民日常。</span>\n\n<span style=\"font-size:8.5pt\">Xiamen Urban Design Week uses real urban sites as a platform for practice, bringing diverse perspectives together to explore urban renewal and improve public spaces, so design can respond to the city’s development and everyday life.\n</span>",
         "toc": "",
         "runningLeft": "022",
         "runningRight": "PORTFOLIO",
-        "creditLabel": "衍生设计矩阵 · Curatorial Derivatives\nRole: 视觉策划与物料统筹",
-        "creditValue": "2026 Xiamen"
+        "creditLabel": "高崎海洋文化时尚艺术季\n<span style=\"font-weight:700\">AMOY </span><span style=\"font-weight:700\">URBAN  DESIGN  WEEK</span>",
+        "creditValue": "2025 Xiamen"
       },
       "slotCaptions": {}
     },
@@ -650,12 +658,8 @@
       "code": "024",
       "label": "项目对话 · 024 左页",
       "templateId": "editorial-dialogue-left",
-      "slotIds": [
-        "02-45"
-      ],
-      "slotRoles": [
-        "受访人 / 现场肖像"
-      ],
+      "slotIds": [],
+      "slotRoles": [],
       "background": {
         "color": "#86988A",
         "inkMode": "auto"
@@ -663,15 +667,15 @@
       "content": {
         "title": "CURATORIAL",
         "meta": "",
-        "body": "策展笔记\n在公共空间与文化活动的推进中，策划者不仅是流程表的制定者，更是在多方诉求之间架设对话的协调者。\n\n我们试图避免脱离场地语境的空洞概念，而是通过实地踏勘、在地社群访谈与紧凑的工作坊共创，让每一次装置落地与活动发声都与日常街区产生真实连接。",
-        "secondary": "Operating at the intersection of spatial curation and public engagement, each project begins with careful site observation rather than predetermined spectacle. By aligning graphic identity, circulation, and community participation, temporary interventions transform ordinary waterfront corridors into shared stages for conversation.\n\nRather than imposing top-down concepts, our practice prioritizes collaborative workshops, clear material logic, and grounded on-site execution—building memorable civic moments together with local participants.",
-        "toc": "",
+        "body": "<span style=\"font-size:14pt;font-weight:700\">潮起·潮新</span>\n<span style=\"font-size:10pt\">厦门城市设计周以海沧湾为主会场</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">聚焦滨海公共空间活力不足、岸线利用与慢行衔接等问题</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">通过空间艺术装置、</span><span style=\"font-size:8.5pt\">24</span><span style=\"font-size:10pt\">小时实体建造节等二十余项活动</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">将设计实践带入真实城市场景。活动以临时性介入和公众参与激活公共空间</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">提升滨海体验</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并展现设计推动城市更新、丰富日常生活的可能。</span>",
+        "secondary": "<span style=\"font-size:8.5pt;font-style:italic;font-weight:700\">Xiamen Urban Design Week took Haicang Bay as its main venue, addressing challenges such as limited activity in waterfront public spaces, underused shoreline resources, and gaps in pedestrian connections. Through more than twenty events—including public art installations and a 24-hour student build festival—the program brought design practice into real urban settings. Temporary interventions and public participation activated shared spaces, enhanced the waterfront experience, and showed how design can support urban renewal and enrich everyday life.</span>",
+        "toc": "<span style=\"font-weight:700;font-size:9pt\">汪妍泽</span><span style=\"font-size:9pt\"> @ 同济大学、TAG建筑设计事务所</span>\n<span style=\"font-weight:700;font-size:9pt\">胡兴</span><span style=\"font-size:9pt\"> @ 华中科技大学、青微舍工作室</span>\n<span style=\"font-weight:700;font-size:9pt\">张鹏举、扎拉根白尔</span><span style=\"font-size:9pt\"> @ 内蒙古工业大学、阁尔建筑</span>\n<span style=\"font-weight:700;font-size:9pt\">朱小地</span><span style=\"font-size:9pt\"> @ 朱小地建筑事务所</span>\n<span style=\"font-weight:700;font-size:9pt\">洪人杰、Songkittipakdee</span><span style=\"font-size:9pt\"> @ HAS.城市研究与建筑设计工作室</span>\n<span style=\"font-weight:700;font-size:9pt\">蔡韻璇</span><span style=\"font-size:9pt\"> @ 澳门建筑师协会</span>\n<span style=\"font-weight:700;font-size:9pt\">林秋达、杨路</span><span style=\"font-size:9pt\"> @ 厦门合立道工程设计集团股份有限公司、西安交通大学</span>\n<span style=\"font-weight:700;font-size:9pt\">罗宇杰</span><span style=\"font-size:9pt\"> @ LUO studio</span>\n<span style=\"font-weight:700;font-size:9pt\">任天</span><span style=\"font-size:9pt\"> @ 中国美术学院、任天建筑事务所</span>\n<span style=\"font-weight:700;font-size:9pt\">张喆涵</span><span style=\"font-size:9pt\"> @ 厦门大学</span>\n<span style=\"font-weight:700;font-size:9pt\">程大鹏</span><span style=\"font-size:9pt\"> @ Do度•联体艺术设计机构</span>\n<span style=\"font-weight:700;font-size:9pt\">臧峰</span><span style=\"font-size:9pt\"> @ 众建筑</span>\n<span style=\"font-weight:700;font-size:9pt\">林攀科</span><span style=\"font-size:9pt\"> @ 华侨大学建筑学院</span>",
         "runningLeft": "024",
         "runningRight": "PORTFOLIO",
-        "displayLine1": "Dialogue",
-        "displayLine2": "FIELDNOTE",
+        "displayLine1": "<span style=\"font-size:72pt\">URBAN DESIGN</span>",
+        "displayLine2": "<span style=\"font-size:60pt\">PUBLIC  ART  INSTALLATIONS</span> ",
         "displayLine3": "with",
-        "creditValue": "Lead Curator / Project Team\n策划统筹 · 现场记录"
+        "creditValue": "<span style=\"font-size:8pt\">2026厦门城市设计周主会场</span>\n<span style=\"font-size:8pt;font-weight:700\">@海沧湖公园</span>"
       },
       "slotCaptions": {}
     },
@@ -688,15 +692,15 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "Walking the\nLine Between\nOrder & Play",
+        "title": "Rising Tides\nRenewed  Horizons  Design Makes\nLife Better\n",
         "meta": "",
-        "body": "在高度紧凑的筹备周期里，如何平衡空间秩序与公众参与的即兴感？对我而言，清晰的框架是自由发生的容器。\n我们在前期通过精准的节点规划、模块化构造与明确的分工界面，把大部分技术与安全变量提前消化。无论是滨海码头的临时展台，还是湖畔慢行道上的导视旗帜，每一项构造都必须在有限预算与紧凑档期内保持可装配性与现场稳定性。\n真正到了活动现场，空间反而能够放松下来，去接纳市民的停留、讨论与偶然的互动。从早期的建筑设计训练转向策划运营实践，最大的体会在于视角的拓展：图纸不再是终点，如何把设计语言翻译成施工方、合作团队与普通观众都能直观理解的现场体验，才是跨学科工作最迷人的部分。",
-        "secondary": "When curatorial planning is treated as a shared dialogue with the site, public space stops behaving like a closed gallery room. Weather shifts, pedestrian habits, and surrounding neighborhood rhythms constantly reshape how people encounter a temporary installation. Rather than imposing rigid boundaries, leaving room for open circulation and clear graphic cues invites visitors to pause and read the corridor at their own pace.\nBefore entering the site, we translate complex fabrication and operational schedules into legible checklists and spatial diagrams so designers, builders, and volunteers read from the same map. Each marker, pavilion bay, and printed placard carries one coherent visual language across the waterfront.\nWhat shifted most across these consecutive projects is a move from focusing solely on isolated forms toward orchestrating complete public experiences—where pacing, wayfinding, and everyday human interaction matter just as much as the physical structure itself.",
+        "body": "<span style=\"font-size:11pt\">伴随城市建设由外延扩张转向存量更新</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">滨水空间的价值也逐渐从景观塑造与城市形象</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">延伸至公共性、可达性和日常使用。海沧湖东岸拥有连续的滨水环境与慢行基础</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">但沿线空间体验仍以通行为主</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">驻留、交往和共享活动的场景相对有限。这反映出滨水资源与市民公共生活之间尚未充分衔接</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">也折射出海湾型城市发展中的一个普遍议题</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">即如何让岸线在承担生态与景观功能的同时</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">成为公众能够持续进入和共同使用的城市空间。</span>\n\n<span style=\"font-size:11pt\">此次展览以临时性空间实践为媒介</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">将设计、场所与公众体验纳入同一讨论</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">拓展人们对滨水空间使用方式的想象。它促使岸线从单一的景观界面</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">向承载休闲、交往与文化体验的复合公共空间转变</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">也重新建立人与水岸的日常联系。由此引出的讨论进一步指向公共空间如何支持社会交往、培育地方认同并增强城市活力</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">为海湾型城市从空间建设走向公共生活营造提供了实践参照。</span>",
+        "secondary": "<span style=\"font-size:10.5pt\">As urban development shifts from outward expansion toward the renewal of existing areas, the value of waterfront spaces is increasingly understood in terms of public access and everyday use, as well as landscape and urban image. The eastern shore of Haicang Lake has a continuous waterfront and an established walking route, yet the experience remains primarily one of passing through, with relatively few places for people to pause, meet, and spend time together. This points to a gap between waterfront resources and residents’ public life, and raises a broader question for bay cities: how can shorelines serve ecological and scenic functions while remaining accessible, welcoming spaces for shared use?</span>\n\n<span style=\"font-size:10.5pt\">Through temporary spatial interventions, the exhibition brings design, place, and public experience into a shared conversation. It expands the possibilities for how waterfront spaces can be used and encourages a closer everyday relationship between people and the water’s edge. The exhibition invites further discussion about how public spaces can support social interaction, foster a sense of place, and contribute to urban vitality. It also offers a practical reference for bay cities seeking to move from building spaces toward cultivating public life.</span>",
         "toc": "",
         "runningLeft": "025",
         "runningRight": "CURATORIAL EVENTS",
-        "displayLine1": "秩序与松弛的现场",
-        "creditLabel": "Role\n策划与统筹\nNotes\n项目复盘记录"
+        "displayLine1": "设计让生活更美好",
+        "creditLabel": "<span style=\"font-size:8.5pt\">潮起·潮新</span>\n<span style=\"font-size:8.5pt\">海湾城市的基因赓续与场景再造</span>\n<span style=\"font-size:8.5pt\">\n</span><span style=\"font-size:7.5pt\">Rising Tides, New Horizons</span>\n<span style=\"font-size:7.5pt\">Bay City, Reimagined</span><span style=\"font-size:8.5pt\">\n</span>"
       },
       "slotCaptions": {}
     },
@@ -786,7 +790,7 @@
         "toc": "",
         "runningLeft": "028",
         "runningRight": "PORTFOLIO",
-        "creditLabel": "1, 2, 4, 5\n现场工位与展陈空间\n\n3, 6, 7\n户外场地与搭建节点"
+        "creditLabel": "Shoreline Nodes &amp; Spatial Connections\n<span style=\"font-weight:700;font-size:7pt\">岸线节点与空间串联</span>\n\nWaterfront Experiences &amp; Public Life\n<span style=\"font-weight:700;font-size:7pt\">滨水体验与场景营造</span>"
       },
       "slotCaptions": {}
     },
@@ -813,10 +817,10 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "Field Studio",
+        "title": "<span style=\"font-size:12pt\">城市公共空间的临时性介入</span>",
         "meta": "Location\nXiamen, China\n\nProgram\nWorkshop & Exhibition Bay",
-        "body": "空间使用中的动线留白，决定了不同团队能否在同一现场自然协作。\n\n如何组织工作坊的室内外场地与日常交流节奏？\n一个理想的共创空间，应当交通便利且视线通透。除了常规作业台面外，预留一处可以随时离开电脑、围坐讨论与打样的共享长桌，能让跨专业沟通在更轻松的状态下发生。",
-        "secondary": "How do you organize the spatial layout between fabrication bays and discussion areas?\nA working environment should feel open and intuitive without unnecessary visual noise. Keeping primary walkways clear while reserving a shared table at the center encourages teams to step away from screens, compare physical samples, and iterate together.\n\nWhat material choices shaped the temporary setups on site?\nWe relied on modular plywood panels and reusable lightweight frames—allowing quick assembly, honest textures, and effortless dismantling after the event.",
+        "body": "<span style=\"font-size:10pt\">城市公共空间的临时性介入是城市设计与城市更新中的重要机制。它以低成本、轻量化、可试验、可调整的方式</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">突破既有城市管理和空间使用中的惯性思维</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">为存量空间提质增效探索更具创造性的解决方案。同时</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">临时性介入也是观察公众反馈、测试空间需求、验证设计策略的重要途径。通过短期装置、临时建筑、公共艺术和互动活动的植入</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">可以在较短时间内激活低效空间</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">形成新的公共场景</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并为后续长期更新提供真实依据。</span>\n\n<span style=\"font-size:10pt\">目前</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">临时性介入在国内学术讨论与实践认知中仍未得到充分重视</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">甚至常被误解为短期投入或资源浪费。然而</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">恰恰是这种</span><span style=\"font-size:8.5pt\">“</span><span style=\"font-size:10pt\">临时性</span><span style=\"font-size:8.5pt\">”，</span><span style=\"font-size:10pt\">使其具备灵活试错、快速回应和广泛参与的独特价值。当临时性城市介入取得积极成效时</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">它便有机会进一步转化为长期乃至永久性的城市更新行动</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">成为推动城市空间持续改善的重要起点。</span>",
+        "secondary": "<span style=\"font-size:8.5pt\">Temporary interventions in public space offer a flexible, low-cost approach to urban design and urban renewal. Through installations, temporary structures, public art, and participatory activities, they can activate underused spaces and create new settings for public life. These interventions also allow designers to observe public responses, identify spatial needs, and test strategies in real-world conditions. Though often viewed as short-term measures, their capacity for experimentation, adaptation, and public engagement can generate valuable evidence for long-term renewal and the continued improvement of urban spaces.</span>\n",
         "toc": "",
         "runningLeft": "CURATORIAL EVENTS",
         "runningRight": "029"
@@ -849,13 +853,13 @@
       },
       "content": {
         "title": "连环图辑 · 左页",
-        "meta": "D\n主创设计师\n\nDS\n视觉插画与导视\n\n2026",
-        "body": "此处预留项目中文导语，可结合左侧四联分镜图版与上方跨页主图，简述系列视觉、物料延展或互动设计思路。",
-        "secondary": "Space reserved for the English project summary accompanying the four-panel vertical sequence and upper cross-spread feature.\nOutline the visual narrative, graphic rhythm, and public communication touchpoints clearly.",
+        "meta": "<span style=\"font-size:8pt;font-weight:700\">INTERVENTION</span>\n<span style=\"font-size:8pt\">轻量介入</span>\n<span style=\"font-size:8pt\">模块化构造</span>\n<span style=\"font-size:8pt\">场地适配</span>\n<span style=\"font-size:8pt\">节点串联</span>\n<span style=\"font-size:8pt\">功能复合</span>\n<span style=\"font-size:8pt\">公众参与</span>\n\n<span style=\"font-size:8pt\">2026</span>",
+        "body": "<span style=\"font-size:10pt\">介入手法从岸线整体联系与各节点的场地特征出发</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以轻量、灵活的装置补充休憩、观景、交流与互动功能。通过对装置尺度、位置和开放方式的差异化回应</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">串联原本分散的空间节点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">延展沿岸步行体验</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">使滨水空间更贴近日常使用。</span>",
+        "secondary": "<span style=\"font-size:9.5pt\">The intervention approach considers both the continuity of the shoreline and the distinct character of each site. Lightweight, adaptable installations introduce places to rest, enjoy the views, meet, and interact. By responding to each location through the scale, placement, and openness of the installations, the approach connects dispersed nodes, enriches the experience along the waterfront, and brings these spaces closer to everyday use.</span>",
         "toc": "",
         "runningLeft": "030",
         "runningRight": "PORTFOLIO",
-        "displayLine1": "VISUAL SERIES"
+        "displayLine1": "<span style=\"font-size:19pt\">T</span><span style=\"font-size:19pt\">EMPORARY INTERVENTIONS</span>"
       },
       "slotCaptions": {}
     },
@@ -909,8 +913,8 @@
         "runningLeft": "032",
         "runningRight": "PORTFOLIO",
         "displayNum": "2",
-        "displayLine1": "Digital",
-        "displayLine2": "Product",
+        "displayLine1": "Digital&",
+        "displayLine2": "Production",
         "displayLine3": "Design"
       },
       "slotCaptions": {}
@@ -928,10 +932,10 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "产品设计实践",
+        "title": "产                    品\n<span style=\"font-size:15.5pt\">PRODUCTION</span>",
         "meta": "",
-        "body": "从个人展示网站到团队协作平台与 AI 工作流工具，数字产品的核心在于把复杂的信息结构、使用路径与真实业务需求，转译为清晰、克制且可落地的界面系统。\n在近期实践中，我不再仅停留在静态视觉表现，而是从信息架构梳理、交互原型推演到前端代码实现完整参与产品搭建，持续打磨在真实场景下的可用性与反馈效率。以下三个项目依次呈现个人网页、工作室网页搭建与 Agent 简历助手的迭代脉络。",
-        "secondary": "Building a digital product requires bridging clear information architecture, visual clarity, and real technical execution. Moving beyond static mockups, my recent work covers structuring content hierarchies, prototyping interactive workflows, and shipping responsive front-end interfaces end to end.\nAcross a personal portfolio web system, a collaborative studio website, and an AI-assisted resume agent, each project explores how thoughtful layout structure and reliable engineering turn complex user tasks into calm, intuitive tools.",
+        "body": "<span style=\"font-size:11pt\">在观察设计如何进入实际使用时</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">我逐渐注意到</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">作品在呈现阶段带来的吸引力</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">并不总能转化为长期价值。它能否被持续使用、是否真正回应人的处境</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">往往要经过时间才会显现。这个落差让我把思考从设计结果延伸到产品与人的长期关系</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">重新理解创意、体验和日常生活之间的联系。</span>\n\n<span style=\"font-size:11pt\">沿着这份思考</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">我发现设计思维与产品思维都始于理解人、关照真实处境。注释</span><span style=\"font-size:11pt\"> 1</span><span style=\"font-size:11pt\">设计思维让我感知体验的意义与可能性</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">产品思维则让我看见这些可能性如何与用户、技术、组织和资源相连</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">并在持续使用中形成价值。</span>\n\n<span style=\"font-size:11pt\">对我而言</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">产品的价值会在真实生活中慢慢显现。它影响人的选择、习惯与感受</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">也需要在变化中持续回应需求。产品思维因此是一份长期责任</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">让我在判断什么值得被创造时</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">始终看见选择背后的人</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">以及产品可能带来的影响。</span>",
+        "secondary": "<span style=\"font-size:11.5pt\">As I observed how design enters everyday use, I began to notice that the appeal a work creates when first presented does not always translate into lasting value. Whether it continues to be used and truly responds to people’s circumstances often becomes clear only over time. This gap led me to look beyond design outcomes and consider the long-term relationship between products and people, reshaping how I understand the connections between creativity, experience, and everyday life.</span>\n\n<span style=\"font-size:11.5pt\">Following this line of thought, I came to see that both design thinking and product thinking begin with understanding people and attending to their real circumstances. Design thinking helps me recognize the meaning and possibilities of an experience. Product thinking helps me see how those possibilities connect with users, technology, organizations, and resources, and how they can create value through continued use.</span>\n\n<span style=\"font-size:11.5pt\">To me, a product’s value emerges gradually in real life. It shapes people’s choices, habits, and feelings, and must continue to respond as their needs change. Product thinking is therefore a long-term responsibility. When deciding what is worth creating, I want to keep in view the people behind each choice and the impact a product may have.</span>",
         "toc": "",
         "runningLeft": "033",
         "runningRight": "PRODUCT DESIGN"
@@ -951,17 +955,17 @@
         "主视觉肖像 / 界面"
       ],
       "content": {
-        "title": "Personal Website 2026",
+        "title": "<span style=\"font-size:9.5pt\">RESUME AGENT  2026</span>",
         "meta": "",
-        "body": "个人网页搭建\n围绕个人作品集与日常研究记录搭建的独立网页系统。在传统 PDF 简历与线性展板之外，尝试建立以模块化网格、高清图片裁切与章节索引为核心的在线阅读体验。前端结合响应式版式与本地缓存交互，支持随内容迭代快速更新，同时保留贴近纸媒出版物的阅读秩序与留白节奏。",
-        "secondary": "Built as an independent web platform for showcasing design works and ongoing research notes, this personal website moves beyond static PDF portfolios. Combining modular typographic grids, interactive visual previews, and responsive layouts, it establishes a calm editorial reading rhythm across desktop and mobile screens while remaining easy to maintain.",
+        "body": "<span style=\"font-size:12pt;font-weight:700\">RESUME AGENT</span>\n<span style=\"font-size:10pt\">简历生成</span><span style=\"font-size:8.5pt\"> Agent </span><span style=\"font-size:10pt\">面向求职者</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">构建从个人经历沉淀到简历生成的完整产品链路。个人信息库集中管理用户填写的项目经历与上传附件</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">形成可持续补充和复用的资料基础</span><span style=\"font-size:8.5pt\">；</span><span style=\"font-size:10pt\">用户选择求职方向后</span><span style=\"font-size:8.5pt\">，Agent </span><span style=\"font-size:10pt\">从已有资料中识别相关经验、提炼成果与能力亮点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并组织成针对性的简历内容。产品由此将简历制作从每次重新整理</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">转变为持续积累、按目标灵活生成的过程。</span>",
+        "secondary": "<span style=\"font-size:8.5pt\">The Resume Generation Agent supports job seekers through an end-to-end process, from organizing their experience to creating tailored resumes. Its personal information library brings together project descriptions and uploaded documents, creating a resource that users can continually update and reuse. Once users choose a career direction, the Agent identifies relevant experience, highlights achievements and strengths, and shapes them into a targeted resume. This turns resume writing from a task that starts from scratch each time into an ongoing process of building, refining, and adapting personal information.</span>",
         "toc": "",
         "runningLeft": "034",
         "runningRight": "PORTFOLIO",
-        "displayNum": "2026",
-        "displayLine1": "Website",
-        "displayLine2": "PERSONAL",
-        "displayLine3": "SYSTEM"
+        "displayNum": "<span style=\"color:#A16A1B;font-weight:700\">2026</span>",
+        "displayLine1": "<b><span style=\"font-size:78pt;color:#A16A1B\">PRODUCTION</span></b>",
+        "displayLine2": "<span style=\"color:#A16A1B\">  RESUME,</span>",
+        "displayLine3": "<span style=\"color:#A16A1B\">AGENT.</span>"
       },
       "slotCaptions": {}
     },
@@ -974,15 +978,15 @@
       "slotIds": [],
       "slotRoles": [],
       "content": {
-        "title": "Crafting a\nPersonal\nWeb Space\nfor Stories",
+        "title": "<span style=\"color:#A16A1B\">Build Your </span>\n<span style=\"color:#A16A1B\">Story</span>\n<span style=\"color:#A16A1B\">Tailor Your </span>\n<span style=\"color:#A16A1B\">Resume.</span>\n",
         "meta": "",
-        "body": "让个人叙事在\n网页网格中自然生长",
-        "secondary": "When rebuilding my personal website from scratch, the primary challenge was balancing archival clarity with editorial warmth. Rather than relying on heavy motion templates or generic landing cards, the site treats every project as an evolving notebook entry where diagrams, photographs, and short reflections sit side by side inside a disciplined proportional grid.\nStructuring the codebase around reusable layout tokens and chapter-based routing allowed content updates to happen directly alongside visual refinement. From responsive image framing and typography scaling to lightweight print-friendly stylesheets, each technical detail serves one clear goal: keeping the viewer focused on the work itself without distraction.\nTesting the platform across different screen ratios and reading speeds also reshaped how I organize case studies. Clear hierarchy, calm negative space, and direct navigation turned what used to be a static showcase into an active, living index of ongoing design and engineering practice.",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">让经历持续沉淀</span><span style=\"font-size:8.5pt;font-weight:700\">  </span>\n<span style=\"font-size:10pt;font-weight:700\">让简历回应目标方向</span>",
+        "secondary": "<span style=\"font-size:10.5pt;font-weight:700\">毕业季求职往往需要同时关注多个岗位，而不同岗位对经验与能力的关注点并不相同。用户不仅要反复查找、整理个人经历，还要不断调整简历中的内容与表达，才能突出与岗位相关的优势。简历生成 Agent 因此围绕“经历沉淀”与“定向表达”展开：个人信息库用于集中记录个人背景、项目经历并归档相关附件，减少资料反复整理；用户选择求职方向后，Agent 从已有信息中识别相关经历，提炼项目成果与能力亮点，再组织成匹配该方向的简历内容。这样，个人资料可以持续积累和复用，简历也能随求职目标灵活调整。</span>\n\n<span style=\"font-size:10.5pt\">During graduation season, job seekers often apply to multiple roles, each with different expectations for experience and skills. They must repeatedly search for and organize their background, then revise their resumes to highlight strengths relevant to each position. The Resume Generation Agent is designed around two needs: building a reusable record of experience and tailoring how it is presented. Its personal information library brings together users’ backgrounds, project experience, and supporting documents. Once users choose a career direction, the Agent identifies relevant experience, draws out project achievements and strengths, and shapes them into a resume tailored to that direction. This allows personal information to build over time and be reused, while resumes can be adapted to different goals.</span>",
         "toc": "",
         "runningLeft": "035",
         "runningRight": "PRODUCT DESIGN",
         "creditLabel": "Role",
-        "creditValue": "策划、设计与前端实现"
+        "creditValue": "个人开发原型"
       },
       "slotCaptions": {}
     },
@@ -1002,7 +1006,7 @@
         "title": "工作室网页 · 036 左页",
         "meta": "",
         "body": "为什么会决定搭建一个独立的工作室网页，在最初遇到了哪些挑战？\n工作室网页从一开始就希望脱离模板化展示，以更轻盈的结构承载团队作品、研究笔记与对外协作入口。早期最大的难点在于如何在有限的开发周期内兼顾版式秩序与多端响应式适配，经过几轮结构精简后逐步形成了现在的模块化框架。\n\n在产品逻辑与交互原型阶段，你们如何平衡视觉表达与实际开发？\n我们会先梳理核心内容模块与用户访问路径，再把排版网格与组件规范同步写进代码样式表中。这样一来，设计师与前端可以用同一套尺寸和间距语言推进迭代。\n\n当一个新项目上线展示时，你们通常如何组织页面叙事？\n比起堆叠孤立的效果截图，我们更倾向于用问答与真实应用场景把项目背景串起来，让访客看到界面背后的设计思考、信息架构以及多终端落地后的实际体验。",
-        "secondary": "Why did you decide to build a dedicated studio website, and what challenges came up early on?\nWe wanted a lightweight digital home that felt distinct from off-the-shelf portfolio templates while organizing projects, studio notes, and collaboration inquiries clearly. In the beginning, the hardest balance was keeping editorial typographic order intact across desktop and mobile breakpoints without slowing down iteration.\n\nHow do you bridge visual direction and front-end engineering during prototyping?\nInstead of treating layout and code as separate handoffs, we map out core content modules first and translate grid proportions directly into shared style tokens. That way design refinements and interactive behaviors evolve together.\n\nWhen presenting a new product case study online, how do you structure its narrative?\nRather than displaying isolated interface screenshots, we pair live context previews with concise Q&A reflections—showing how information architecture, visual details, and real user flows hold together as one system.",
+        "secondary": "<span style=\"font-size:8.5pt\">Why did you decide to build a dedicated studio website, and what challenges came up early on?</span>\n<span style=\"font-size:8.5pt\">We wanted a lightweight digital home that felt distinct from off-the-shelf portfolio templates while organizing projects, studio notes, and collaboration inquiries clearly. In the beginning, the hardest balance was keeping editorial typographic order intact across desktop and mobile breakpoints without slowing down iteration.</span>\n\n<span style=\"font-size:8.5pt\">How do you bridge visual direction and front-end engineering during prototyping?</span>\n<span style=\"font-size:8.5pt\">Instead of treating layout and code as separate handoffs, we map out core content modules first and translate grid proportions directly into shared style tokens. That way design refinements and interactive behaviors evolve together.</span>\n\n<span style=\"font-size:8.5pt\">When presenting a new product case study online, how do you structure its narrative?</span>\n<span style=\"font-size:8.5pt\">Rather than displaying isolated interface screenshots, we pair live context previews with concise Q&amp;A reflections—showing how information architecture, visual details, and real user flows hold together as one system.</span>",
         "toc": "",
         "runningLeft": "036",
         "runningRight": "PRODUCT DESIGN"
@@ -1430,8 +1434,8 @@
       "content": {
         "title": "公共空间与数字展陈研究",
         "meta": "Date\n2026\n\nVenue\n待补充场地名称\n\nRole\n策展协同 / 视觉与网页实现",
-        "body": "1–5\n\n1 · 展区单元一\n空间构筑 / 待补充说明\n\n2 · 展区单元二\n材料实验 / 待补充说明\n\n3 · 展区单元三\n互动装置 / 待补充说明\n\n4 · 展区单元四\n光影叙事 / 待补充说明\n\n5 · 展区单元五\n公共休憩 / 待补充说明",
-        "secondary": "6–10\n\n6 · 展区单元六\n声音剧场 / 待补充说明\n\n7 · 展区单元七\n模块化展台 / 待补充说明\n\n8 · 展区单元八\n夜间照明 / 待补充说明\n\n9 · 展区单元九\n景观界面 / 待补充说明\n\n10 · 展区单元十\n导览系统 / 待补充说明",
+        "body": "<span style=\"font-size:8.5pt\">1–5</span>\n\n<span style=\"font-size:8.5pt\">1 · </span><span style=\"font-size:10pt\">展区单元一</span>\n<span style=\"font-size:10pt\">空间构筑</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">2 · </span><span style=\"font-size:10pt\">展区单元二</span>\n<span style=\"font-size:10pt\">材料实验</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">3 · </span><span style=\"font-size:10pt\">展区单元三</span>\n<span style=\"font-size:10pt\">互动装置</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">4 · </span><span style=\"font-size:10pt\">展区单元四</span>\n<span style=\"font-size:10pt\">光影叙事</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">5 · </span><span style=\"font-size:10pt\">展区单元五</span>\n<span style=\"font-size:10pt\">公共休憩</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>",
+        "secondary": "<span style=\"font-size:8.5pt\">6–10</span>\n\n<span style=\"font-size:8.5pt\">6 · </span><span style=\"font-size:10pt\">展区单元六</span>\n<span style=\"font-size:10pt\">声音剧场</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">7 · </span><span style=\"font-size:10pt\">展区单元七</span>\n<span style=\"font-size:10pt\">模块化展台</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">8 · </span><span style=\"font-size:10pt\">展区单元八</span>\n<span style=\"font-size:10pt\">夜间照明</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">9 · </span><span style=\"font-size:10pt\">展区单元九</span>\n<span style=\"font-size:10pt\">景观界面</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">10 · </span><span style=\"font-size:10pt\">展区单元十</span>\n<span style=\"font-size:10pt\">导览系统</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>",
         "toc": "",
         "runningLeft": "050",
         "runningRight": "PORTFOLIO",
@@ -2207,7 +2211,7 @@
     "jsxFacingPages": true,
     "jsxIncludeIdLayer": true,
     "jsxIncludeEmptyFrames": true,
-    "zoom": 1.05,
+    "zoom": 0.65,
     "spreadMode": "spread",
     "fonts": {
       "latinFont": "Plus Jakarta Sans",

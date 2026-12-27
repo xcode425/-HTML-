@@ -336,8 +336,8 @@ export const LAYOUT_TEMPLATES: TemplateMeta[] = [
   },
   {
     id: 'editorial-dialogue-left',
-    name: '对话访谈 · 左页（肖像 + 斜排大标 + 右上中文 + 英文栏）',
-    summary: '参考杂志 034 页结构：灰绿底色，左上竖幅肖像与署名，中轴双组旋转大标，右上中文简介与中下短线英文栏',
+    name: '项目介绍 · 左页（设计团队名录 + 斜排大标 + 双语简介）',
+    summary: '灰绿底色，左上设计师与所属单位名录，中轴双组旋转大标，右上中文简介与中下英文栏',
     category: 'content',
   },
   {
@@ -857,7 +857,7 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           x: 12,
           y: 26,
           w: 58,
-          h: 12,
+          h: page.id === 'p-03-open-r' ? 48 : 12,
           fontSizePt: 18.5,
           fontWeight: 700,
           lineHeight: 1.15,
@@ -865,7 +865,8 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           color: '#111111',
           letterSpacing: '0.02em',
           allowOverflow: true,
-          singleLine: true,
+          singleLine: page.id !== 'p-03-open-r',
+          fixedHeight: page.id === 'p-03-open-r',
         },
         {
           id: `${page.id}-body`,
@@ -6200,7 +6201,6 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
   }
 
   if (t === 'editorial-dialogue-left') {
-    const portrait = pickSlot(page, 0);
     return {
       textFrames: [
         {
@@ -6236,6 +6236,22 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           letterSpacing: '0.02em',
           singleLine: true,
           zIndex: 25,
+        },
+        {
+          id: `${page.id}-toc`,
+          field: 'toc',
+          hint: '设计师与所属单位',
+          x: 9,
+          y: 17,
+          w: 80,
+          h: 76,
+          fontSizePt: 8,
+          fontWeight: 400,
+          lineHeight: 1.48,
+          align: 'left',
+          color: '#18181B',
+          paragraphGapMm: 0.45,
+          zIndex: 21,
         },
         {
           id: `${page.id}-creditValue`,
@@ -6360,17 +6376,7 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           zIndex: 20,
         },
       ],
-      imageSlots: [
-        {
-          id: portrait.id,
-          role: portrait.role,
-          caption: portrait.caption,
-          x: 9,
-          y: 17,
-          w: 62,
-          h: 76,
-        },
-      ],
+      imageSlots: [],
       rules: [{ x1: 58, y1: 148.5, x2: 108, y2: 148.5, thicknessMm: 0.45, color: '#111111' }],
     };
   }
@@ -6822,7 +6828,7 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           fontSizePt: 6.3,
           fontWeight: 400,
           lineHeight: 1.54,
-          align: 'left',
+          align: page.id === 'p-02-studio-r' ? 'justify' : 'left',
           color: '#18181B',
           paragraphGapMm: 2.0,
           zIndex: 20,
@@ -6897,7 +6903,6 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
     const s0 = pickSlot(page, 0);
     const s1 = pickSlot(page, 1);
     const s2 = pickSlot(page, 2);
-    const s3 = pickSlot(page, 3);
     const topSpan = pickSlot(page, 4);
     return {
       textFrames: [
@@ -7027,15 +7032,6 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           caption: s2.caption,
           x: 6,
           y: 103,
-          w: 84,
-          h: 40,
-        },
-        {
-          id: s3.id,
-          role: s3.role,
-          caption: s3.caption,
-          x: 6,
-          y: 145.5,
           w: 84,
           h: 40,
         },

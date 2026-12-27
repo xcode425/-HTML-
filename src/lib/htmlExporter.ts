@@ -161,6 +161,13 @@ export function generateStandaloneHtml(
         })
         .join('\n          ');
 
+      const captionsHtml = ['p-02-story-l', 'p-02-story-r'].includes(page.id)
+        ? geo.imageSlots.map((slot) => {
+            const caption = slot.caption.trim();
+            return caption ? `<div class="image-caption" style="left:${slot.x}mm;top:${slot.y + slot.h + 1}mm;width:${slot.w}mm;">${escapeHtml(caption)}</div>` : '';
+          }).join('\n          ')
+        : '';
+
       const textsHtml = geo.textFrames
         .map((tf) => {
           const raw = page.content[tf.field] ?? '';
@@ -217,6 +224,7 @@ export function generateStandaloneHtml(
           ${bgImageHtml}
           ${rulesHtml}
           ${imagesHtml}
+          ${captionsHtml}
           ${textsHtml}
           </article>
         </div>`;
@@ -446,6 +454,7 @@ export function generateStandaloneHtml(
       background: #f4f4f2;
       z-index: 10;
     }
+    .image-caption { position: absolute; z-index: 15; font-size: 8pt; line-height: 1.2; text-align: right; color: #3f3f46; white-space: nowrap; overflow: hidden; }
     .media-slot img {
       position: absolute;
       max-width: none;

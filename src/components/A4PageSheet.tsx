@@ -64,6 +64,7 @@ interface A4PageSheetProps {
   onResetCrop: (slotId: string) => void;
   onUploadFileToSlot: (slotId: string, file: File) => void;
   onUpdateText: (pageId: string, field: TextFrameDef['field'], value: string) => void;
+  onUpdateSlotCaption: (pageId: string, slotId: string, caption: string) => void;
   onSelectTextField?: (pageId: string, field: TextFrameDef['field']) => void;
 }
 
@@ -87,6 +88,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   onResetCrop,
   onUploadFileToSlot,
   onUpdateText,
+  onUpdateSlotCaption,
   onSelectTextField,
 }) => {
   const geo = resolvePageGeometry(page);
@@ -99,6 +101,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   const [draggingSlotId, setDraggingSlotId] = useState<string | null>(null);
   const [dropHoverSlotId, setDropHoverSlotId] = useState<string | null>(null);
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
+  const [editingCaptionId, setEditingCaptionId] = useState<string | null>(null);
   const [floatingBar, setFloatingBar] = useState<{
     fieldId: string;
     field: TextFrameDef['field'];
@@ -114,6 +117,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   const [fontInputFocused, setFontInputFocused] = useState(false);
 
   const editableRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const captionEditableRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const populatedFieldRef = useRef<string | null>(null);
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   const textUndoHistoryRef = useRef<Array<{
@@ -139,6 +143,19 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingUploadSlotRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!editingCaptionId || printMode) return;
+    const element = captionEditableRefs.current[editingCaptionId];
+    if (!element) return;
+    element.focus();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  }, [editingCaptionId, printMode]);
 
   const activeEditingTf = editingFieldId
     ? geo.textFrames.find((t) => t.id === editingFieldId) ?? null
@@ -214,6 +231,14 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       );
       populatedFieldRef.current = editingFieldId;
       el.focus();
+      if (activeEditingTf.fixedHeight) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
     }
   }, [editingFieldId, activeEditingTf, page.content]);
 
@@ -683,6 +708,56 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                 </div>
               )}
             </div>
+            {['p-02-story-l', 'p-02-story-r'].includes(page.id) && (
+              printMode ? (
+                slot.caption ? (
+                  <div className="pointer-events-none absolute left-0 w-full overflow-hidden whitespace-nowrap text-right text-[#3F3F46]" style={{ top: `calc(100% + 1mm)`, fontSize: '8pt', lineHeight: 1.2 }}>
+                    {slot.caption}
+                  </div>
+                ) : null
+              ) : (
+                <div
+                  key={`caption-${slot.id}`}
+                  ref={(element) => { captionEditableRefs.current[slot.id] = element; }}
+                  role="textbox"
+                  aria-label={`图片图注 ${slot.id}`}
+                  aria-multiline={false}
+                  tabIndex={0}
+                  contentEditable={editingCaptionId === slot.id}
+                  suppressContentEditableWarning
+                  spellCheck={false}
+                  data-placeholder={`图注 · ${slot.id}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onSelectPage(page.id);
+                    onSelectSlot(slot.id, page.id);
+                    setEditingCaptionId(slot.id);
+                  }}
+                  onFocus={() => {
+                    onSelectPage(page.id);
+                    onSelectSlot(slot.id, page.id);
+                    setEditingCaptionId(slot.id);
+                  }}
+                  onInput={(event) => {
+                    onUpdateSlotCaption(page.id, slot.id, event.currentTarget.innerText.replace(/\r?\n/g, ' '));
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === 'Escape') {
+                      event.preventDefault();
+                      event.currentTarget.blur();
+                    }
+                  }}
+                  onBlur={(event) => {
+                    onUpdateSlotCaption(page.id, slot.id, event.currentTarget.innerText.replace(/\r?\n/g, ' '));
+                    setEditingCaptionId((current) => current === slot.id ? null : current);
+                  }}
+                  className={`absolute left-0 z-40 w-full overflow-hidden whitespace-nowrap text-right text-[#3F3F46] outline-none ${editingCaptionId === slot.id ? 'cursor-text bg-[#1D4ED8]/[0.03] ring-1 ring-[#1D4ED8]/50' : 'cursor-text hover:ring-1 hover:ring-[#1D4ED8]/30'}`}
+                  style={{ top: `calc(100% + 1mm)`, fontSize: '8pt', lineHeight: 1.2, minHeight: '1.2em', userSelect: 'text' }}
+                >
+                  {slot.caption || (editingCaptionId === slot.id ? '' : `图注 · ${slot.id}`)}
+                </div>
+              )
+            )}
           </div>
         );
       })}
@@ -787,8 +862,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               } ${isEmpty && showGuides ? 'ring-1 ring-dashed ring-[#D4D4D0]' : ''}`}
               style={{
                 ...baseStyle,
-                height: tf.singleLine && !tf.rotateDeg ? 'auto' : `${tf.h}mm`,
-                minHeight: tf.singleLine ? undefined : `${tf.h}mm`,
+                height: tf.singleLine && !tf.rotateDeg && !tf.fixedHeight ? 'auto' : `${tf.h}mm`,
+                minHeight: tf.singleLine && !tf.fixedHeight ? undefined : `${tf.h}mm`,
                 zIndex: tf.zIndex ?? (tf.singleLine && tf.rotateDeg ? 14 : 15),
               }}
             >
@@ -953,7 +1028,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             }`}
             style={{
               ...baseStyle,
-              height: tf.singleLine && !tf.rotateDeg ? 'auto' : `${tf.h}mm`,
+              height: tf.singleLine && !tf.rotateDeg && !tf.fixedHeight ? 'auto' : `${tf.h}mm`,
               color: resolvedColor,
               zIndex: tf.zIndex ?? 18,
               cursor: 'text',

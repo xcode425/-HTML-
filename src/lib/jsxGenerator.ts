@@ -231,6 +231,15 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
         lines.push('    }');
       }
 
+      if (['p-02-story-l', 'p-02-story-r'].includes(page.id) && slot.caption.trim()) {
+        lines.push('    var caption = page.textFrames.add(textLayer, {');
+        lines.push('      geometricBounds: [' + roundMm(slot.y + slot.h + 1) + ', ' + roundMm(slot.x) + ', ' + roundMm(slot.y + slot.h + 6) + ', ' + roundMm(slot.x + slot.w) + '],');
+        lines.push('      contents: "' + escapeJsString(slot.caption) + '"');
+        lines.push('    });');
+        lines.push('    caption.parentStory.pointSize = 8;');
+        lines.push('    caption.parentStory.paragraphs.everyItem().justification = Justification.RIGHT_ALIGN;');
+      }
+
       if (state.settings.jsxIncludeIdLayer) {
         lines.push('    var tag = page.textFrames.add(refLayer, {');
         lines.push('      geometricBounds: [' + roundMm(slot.y + 2) + ', ' + roundMm(slot.x + 2) + ', ' + roundMm(slot.y + 10) + ', ' + roundMm(slot.x + Math.min(slot.w - 4, 48)) + '],');

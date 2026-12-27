@@ -135,6 +135,8 @@ export interface TextFrameDef extends MmRect {
   paragraphGapMm?: number;
   /** Use clean editorial single-line input instead of multi-line textarea when appropriate */
   singleLine?: boolean;
+  /** Keep an explicit frame height in the editor while preserving single-line text */
+  fixedHeight?: boolean;
   /** True upright vertical Chinese/CJK typesetting (writing-mode: vertical-rl) */
   verticalRl?: boolean;
   /** Optional subtle zIndex override for layered editorial spreads */
