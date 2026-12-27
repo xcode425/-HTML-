@@ -110,7 +110,8 @@ export type TextFieldKey =
   | 'displayLine2'
   | 'displayLine3'
   | 'creditLabel'
-  | 'creditValue';
+  | 'creditValue'
+  | `custom:${string}`;
 
 export interface TextFrameDef extends MmRect {
   id: string;
@@ -133,6 +134,8 @@ export interface TextFrameDef extends MmRect {
   allowOverflow?: boolean;
   /** Optional paragraph spacing hint for multi-paragraph prose */
   paragraphGapMm?: number;
+  /** Space between the top edge of the frame and the first line of text */
+  paddingTopMm?: number;
   /** Use clean editorial single-line input instead of multi-line textarea when appropriate */
   singleLine?: boolean;
   /** Keep an explicit frame height in the editor while preserving single-line text */
@@ -157,7 +160,14 @@ export interface PageContent {
   displayLine3?: string;
   creditLabel?: string;
   creditValue?: string;
+  /** Independent content for duplicated text frames */
+  [field: string]: string | undefined;
 }
+
+export type TextFrameGeometryPatch = Partial<Pick<
+  TextFrameDef,
+  'x' | 'y' | 'w' | 'h' | 'lineHeight' | 'paragraphGapMm' | 'paddingTopMm'
+>>;
 
 export interface FontSettings {
   /** Primary Latin / English body & metadata font family name */
@@ -198,6 +208,10 @@ export interface PortfolioPage {
   fontSizeOverrides?: Partial<Record<TextFieldKey, number>>;
   /** Optional user-adjusted text colors keyed by logical text field */
   textColorOverrides?: Partial<Record<TextFieldKey, string>>;
+  /** User-adjusted text frame geometry and spacing keyed by stable frame ID */
+  textFrameGeometryOverrides?: Record<string, TextFrameGeometryPatch>;
+  /** Independently editable duplicated text frames */
+  customTextFrames?: TextFrameDef[];
   /** Optional per-page background color / image / ink adaptation settings */
   background?: PageBackgroundSettings;
   /** Optional per-page font overrides (merged on top of global StudioSettings.fonts) */

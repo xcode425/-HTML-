@@ -167,7 +167,7 @@ export function getTextFieldLabel(
       if (templateId === 'editorial-toc-left') return '入口标题 2';
       return '署名内容';
     default:
-      return field;
+      return field.startsWith('custom:') ? '自定义文字框' : field;
   }
 }
 

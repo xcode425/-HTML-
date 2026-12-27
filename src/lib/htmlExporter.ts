@@ -178,6 +178,9 @@ export function generateStandaloneHtml(
             ? { cjk: 10, latin: 8.5 }
             : undefined;
           const frameFontSize = languageSizes ? 10 : tf.fontSizePt;
+          const frameHasFixedHeight = !tf.singleLine || Boolean(tf.fixedHeight) ||
+            Boolean(page.customTextFrames?.some((frame) => frame.id === tf.id)) ||
+            typeof page.textFrameGeometryOverrides?.[tf.id]?.h === 'number';
           // Convert double quotes inside CSS font-family to single quotes so style="..." never breaks!
           const fontFamily = escapeHtml(
             buildFontStackForField(effectiveFonts, tf.field).replace(/"/g, "'")
@@ -189,12 +192,13 @@ export function generateStandaloneHtml(
             tf.align === 'justify' ? 'text-align-last:left;' : '',
             tf.hyphenate ? 'hyphens:auto;-webkit-hyphens:auto;' : '',
             tf.allowOverflow ? 'overflow:visible;' : '',
+            tf.paddingTopMm ? `padding-top:${tf.paddingTopMm}mm;` : '',
             tf.singleLine
               ? 'white-space:nowrap;'
               : !tf.paragraphGapMm
                 ? 'white-space:pre-wrap;'
                 : 'white-space:normal;',
-            tf.singleLine && !tf.rotateDeg ? 'height:auto;' : `height:${tf.h}mm;`,
+            frameHasFixedHeight || tf.rotateDeg ? `height:${tf.h}mm;` : 'height:auto;',
             tf.verticalRl ? 'writing-mode:vertical-rl;text-orientation:upright;' : '',
             `z-index:${tf.zIndex ?? defaultZ};`,
             tf.rotateDeg

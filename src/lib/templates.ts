@@ -483,15 +483,16 @@ export function resolvePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
   const base = resolveBasePageGeometry(page);
   const sizeOverrides = page.fontSizeOverrides;
   const colorOverrides = page.textColorOverrides;
-  if ((!sizeOverrides || Object.keys(sizeOverrides).length === 0) &&
-      (!colorOverrides || Object.keys(colorOverrides).length === 0)) return base;
+  const geometryOverrides = page.textFrameGeometryOverrides;
+  const frames = [...base.textFrames, ...(page.customTextFrames ?? [])];
   return {
     ...base,
-    textFrames: base.textFrames.map((tf) => {
+    textFrames: frames.map((tf) => {
       const nextSize = sizeOverrides?.[tf.field];
       const nextColor = colorOverrides?.[tf.field];
       return {
         ...tf,
+        ...geometryOverrides?.[tf.id],
         ...(typeof nextSize === 'number' && nextSize > 0 ? { fontSizePt: nextSize } : {}),
         ...(typeof nextColor === 'string' && /^#[0-9a-f]{6}$/i.test(nextColor)
           ? { color: nextColor.toUpperCase() }

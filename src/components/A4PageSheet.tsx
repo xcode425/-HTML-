@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import {
   Bold,
   Italic,
+  GripVertical,
+  Move,
   Minus,
   Plus,
   RemoveFormatting,
@@ -65,7 +67,13 @@ interface A4PageSheetProps {
   onUploadFileToSlot: (slotId: string, file: File) => void;
   onUpdateText: (pageId: string, field: TextFrameDef['field'], value: string) => void;
   onUpdateSlotCaption: (pageId: string, slotId: string, caption: string) => void;
-  onSelectTextField?: (pageId: string, field: TextFrameDef['field']) => void;
+  onSelectTextField?: (pageId: string, field: TextFrameDef['field'], frameId?: string) => void;
+  selectedTextFrameId?: string | null;
+  onUpdateTextFrameGeometry?: (
+    pageId: string,
+    frameId: string,
+    patch: Partial<Pick<TextFrameDef, 'x' | 'y' | 'w' | 'h' | 'lineHeight' | 'paragraphGapMm' | 'paddingTopMm'>>
+  ) => void;
 }
 
 export const A4PageSheet: React.FC<A4PageSheetProps> = ({
@@ -90,6 +98,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   onUpdateText,
   onUpdateSlotCaption,
   onSelectTextField,
+  selectedTextFrameId,
+  onUpdateTextFrameGeometry,
 }) => {
   const geo = resolvePageGeometry(page);
   const bgColor = getPageBackgroundColor(page);
@@ -115,6 +125,10 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   const [fontSizeDraft, setFontSizeDraft] = useState('');
   const [inlineColorDraft, setInlineColorDraft] = useState('#18181B');
   const [fontInputFocused, setFontInputFocused] = useState(false);
+  const [frameDragPreview, setFrameDragPreview] = useState<{
+    frameId: string;
+    patch: Partial<Pick<TextFrameDef, 'x' | 'y' | 'w' | 'h'>>;
+  } | null>(null);
 
   const editableRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const captionEditableRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -139,6 +153,16 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
     frameW: number;
     frameH: number;
     crop: CropState;
+  } | null>(null);
+  const textFrameDragRef = useRef<{
+    frameId: string;
+    mode: 'move' | 'resize';
+    startClientX: number;
+    startClientY: number;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -767,6 +791,13 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
         const value = page.content[tf.field] ?? '';
         const isEmpty = value.trim().length === 0;
         const isEditing = editingFieldId === tf.id;
+        const viewTf = frameDragPreview?.frameId === tf.id
+          ? { ...tf, ...frameDragPreview.patch }
+          : tf;
+        const frameHasFixedHeight = !tf.singleLine || Boolean(tf.fixedHeight) ||
+          Boolean(page.customTextFrames?.some((frame) => frame.id === tf.id)) ||
+          typeof page.textFrameGeometryOverrides?.[tf.id]?.h === 'number' ||
+          (frameDragPreview?.frameId === tf.id && typeof frameDragPreview.patch.h === 'number');
         const transformStyle = tf.rotateDeg
           ? {
               transformOrigin: 'left top',
@@ -778,14 +809,15 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
         const fontFamily = buildFontStackForField(effectiveFonts, tf.field);
 
         const baseStyle: React.CSSProperties = {
-          left: `${tf.x}mm`,
-          top: `${tf.y}mm`,
-          width: `${tf.w}mm`,
-          height: `${tf.h}mm`,
+          left: `${viewTf.x}mm`,
+          top: `${viewTf.y}mm`,
+          width: `${viewTf.w}mm`,
+          height: `${viewTf.h}mm`,
           fontFamily,
           fontSize: `${tf.field === 'body' || tf.field === 'secondary' ? 10 : tf.fontSizePt}pt`,
           fontWeight: tf.fontWeight,
           lineHeight: tf.lineHeight,
+          paddingTop: tf.paddingTopMm ? `${tf.paddingTopMm}mm` : undefined,
           letterSpacing: tf.letterSpacing,
           textAlign: tf.align,
           textAlignLast: tf.align === 'justify' ? 'left' : undefined,
@@ -802,6 +834,101 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
         };
 
         const paragraphs = value.split(/\n+/);
+        const isSelected = selectedTextFrameId === tf.id;
+        const frameHandles = !printMode && isSelected ? (
+          <>
+            <button
+              type="button"
+              aria-label="拖动文字框"
+              title="拖动文字框"
+              className="no-print absolute z-[60] flex h-[6mm] w-[6mm] items-center justify-center rounded bg-[#1D4ED8] text-white shadow"
+              style={{ left: `${viewTf.x}mm`, top: `${viewTf.y}mm`, transform: 'translate(-50%, -130%)', cursor: 'move', touchAction: 'none' }}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onSelectPage(page.id);
+                onSelectTextField?.(page.id, tf.field, tf.id);
+                event.currentTarget.setPointerCapture(event.pointerId);
+                textFrameDragRef.current = {
+                  frameId: tf.id, mode: 'move', startClientX: event.clientX, startClientY: event.clientY,
+                  x: tf.x, y: tf.y, w: tf.w, h: tf.h,
+                };
+              }}
+              onPointerMove={(event) => {
+                const drag = textFrameDragRef.current;
+                if (!drag || drag.frameId !== tf.id || drag.mode !== 'move') return;
+                const dx = (event.clientX - drag.startClientX) / (MM_TO_PX * zoom);
+                const dy = (event.clientY - drag.startClientY) / (MM_TO_PX * zoom);
+                setFrameDragPreview({ frameId: tf.id, patch: {
+                  x: Math.max(0, Math.min(A4_WIDTH_MM - drag.w, drag.x + dx)),
+                  y: Math.max(0, Math.min(A4_HEIGHT_MM - drag.h, drag.y + dy)),
+                } });
+              }}
+              onPointerUp={(event) => {
+                const drag = textFrameDragRef.current;
+                if (drag?.frameId === tf.id && drag.mode === 'move') {
+                  const dx = (event.clientX - drag.startClientX) / (MM_TO_PX * zoom);
+                  const dy = (event.clientY - drag.startClientY) / (MM_TO_PX * zoom);
+                  onUpdateTextFrameGeometry?.(page.id, tf.id, {
+                    x: Math.max(0, Math.min(A4_WIDTH_MM - drag.w, drag.x + dx)),
+                    y: Math.max(0, Math.min(A4_HEIGHT_MM - drag.h, drag.y + dy)),
+                  });
+                }
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                textFrameDragRef.current = null;
+                setFrameDragPreview(null);
+              }}
+              onPointerCancel={() => { textFrameDragRef.current = null; setFrameDragPreview(null); }}
+            >
+              <GripVertical className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label="调整文字框尺寸"
+              title="拖动调整文字框宽高"
+              className="no-print absolute z-[60] flex h-[6mm] w-[6mm] items-center justify-center rounded bg-[#1D4ED8] text-white shadow"
+              style={{ left: `${viewTf.x + viewTf.w}mm`, top: `${viewTf.y + viewTf.h}mm`, transform: 'translate(-50%, -50%)', cursor: 'nwse-resize', touchAction: 'none' }}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onSelectPage(page.id);
+                onSelectTextField?.(page.id, tf.field, tf.id);
+                event.currentTarget.setPointerCapture(event.pointerId);
+                textFrameDragRef.current = {
+                  frameId: tf.id, mode: 'resize', startClientX: event.clientX, startClientY: event.clientY,
+                  x: tf.x, y: tf.y, w: tf.w, h: tf.h,
+                };
+              }}
+              onPointerMove={(event) => {
+                const drag = textFrameDragRef.current;
+                if (!drag || drag.frameId !== tf.id || drag.mode !== 'resize') return;
+                const dx = (event.clientX - drag.startClientX) / (MM_TO_PX * zoom);
+                const dy = (event.clientY - drag.startClientY) / (MM_TO_PX * zoom);
+                setFrameDragPreview({ frameId: tf.id, patch: {
+                  w: Math.max(6, Math.min(A4_WIDTH_MM - drag.x, drag.w + dx)),
+                  h: Math.max(4, Math.min(A4_HEIGHT_MM - drag.y, drag.h + dy)),
+                } });
+              }}
+              onPointerUp={(event) => {
+                const drag = textFrameDragRef.current;
+                if (drag?.frameId === tf.id && drag.mode === 'resize') {
+                  const dx = (event.clientX - drag.startClientX) / (MM_TO_PX * zoom);
+                  const dy = (event.clientY - drag.startClientY) / (MM_TO_PX * zoom);
+                  onUpdateTextFrameGeometry?.(page.id, tf.id, {
+                    w: Math.max(6, Math.min(A4_WIDTH_MM - drag.x, drag.w + dx)),
+                    h: Math.max(4, Math.min(A4_HEIGHT_MM - drag.y, drag.h + dy)),
+                  });
+                }
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                textFrameDragRef.current = null;
+                setFrameDragPreview(null);
+              }}
+              onPointerCancel={() => { textFrameDragRef.current = null; setFrameDragPreview(null); }}
+            >
+              <Move className="h-3 w-3 rotate-90" />
+            </button>
+          </>
+        ) : null;
 
         if (printMode) {
           if (isEmpty && !showGuides) return null;
@@ -836,6 +963,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
         // Crisp typographic display mode when not actively editing this text frame
         if (!isEditing) {
           return (
+            <React.Fragment key={tf.id}>
             <div
               key={tf.id}
               lang={tf.hyphenate ? 'en' : undefined}
@@ -845,12 +973,12 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               onClick={(e) => {
                 e.stopPropagation();
                 onSelectPage(page.id);
-                onSelectTextField?.(page.id, tf.field);
+                onSelectTextField?.(page.id, tf.field, tf.id);
                 setEditingFieldId(tf.id);
               }}
               onFocus={() => {
                 onSelectPage(page.id);
-                onSelectTextField?.(page.id, tf.field);
+                onSelectTextField?.(page.id, tf.field, tf.id);
                 setEditingFieldId(tf.id);
               }}
               className={`absolute cursor-text break-words hover:ring-1 hover:ring-[#1D4ED8]/30 ${
@@ -859,11 +987,11 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                   : tf.paragraphGapMm
                     ? ''
                     : 'whitespace-pre-wrap'
-              } ${isEmpty && showGuides ? 'ring-1 ring-dashed ring-[#D4D4D0]' : ''}`}
+              } ${isSelected ? 'ring-1 ring-[#1D4ED8]/60' : isEmpty && showGuides ? 'ring-1 ring-dashed ring-[#D4D4D0]' : ''}`}
               style={{
                 ...baseStyle,
-                height: tf.singleLine && !tf.rotateDeg && !tf.fixedHeight ? 'auto' : `${tf.h}mm`,
-                minHeight: tf.singleLine && !tf.fixedHeight ? undefined : `${tf.h}mm`,
+                height: frameHasFixedHeight || tf.rotateDeg ? `${viewTf.h}mm` : 'auto',
+                minHeight: frameHasFixedHeight ? `${viewTf.h}mm` : undefined,
                 zIndex: tf.zIndex ?? (tf.singleLine && tf.rotateDeg ? 14 : 15),
               }}
             >
@@ -888,11 +1016,14 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                 renderRichTextNodes(value, tf.id, tf.field === 'body' || tf.field === 'secondary' ? { cjk: 10, latin: 8.5 } : undefined)
               )}
             </div>
+            {frameHandles}
+            </React.Fragment>
           );
         }
 
         // Active WYSIWYG contentEditable mode (supports mixed bold / italic / underline / font-size)
         return (
+          <React.Fragment key={`${tf.id}-edit-wrap`}>
           <div
             key={`${tf.id}-edit`}
             ref={(node) => {
@@ -909,7 +1040,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             onClick={(e) => {
               e.stopPropagation();
               onSelectPage(page.id);
-              onSelectTextField?.(page.id, tf.field);
+              onSelectTextField?.(page.id, tf.field, tf.id);
             }}
             onMouseUp={() => {
               window.setTimeout(updateToolbarFromSelection, 0);
@@ -1028,12 +1159,14 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             }`}
             style={{
               ...baseStyle,
-              height: tf.singleLine && !tf.rotateDeg && !tf.fixedHeight ? 'auto' : `${tf.h}mm`,
+              height: frameHasFixedHeight || tf.rotateDeg ? `${viewTf.h}mm` : 'auto',
               color: resolvedColor,
               zIndex: tf.zIndex ?? 18,
               cursor: 'text',
             }}
           />
+          {frameHandles}
+          </React.Fragment>
         );
       })}
     </div>

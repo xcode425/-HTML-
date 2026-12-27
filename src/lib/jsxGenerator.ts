@@ -280,6 +280,10 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
       const framePointSize = isBodyText ? 10 : tf.fontSizePt;
       lines.push('    tf.parentStory.pointSize = ' + framePointSize + ';');
       lines.push('    tf.parentStory.leading = ' + Number((framePointSize * tf.lineHeight).toFixed(2)) + ';');
+      if (tf.paddingTopMm) {
+        const topInsetPt = Number((tf.paddingTopMm * 72 / 25.4).toFixed(2));
+        lines.push('    tf.textFramePreferences.insetSpacing = [' + topInsetPt + ', 0, 0, 0];');
+      }
       if (isBodyText && hasText) {
         lines.push('    for (var ci = 0; ci < tf.parentStory.characters.length; ci++) {');
         lines.push('      var cc = tf.parentStory.characters[ci].contents.charCodeAt(0);');

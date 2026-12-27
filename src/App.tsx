@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  Copy,
   FileCode2,
   GripVertical,
   ImageDown,
@@ -24,6 +25,7 @@ import {
   PortfolioDocumentState,
   PortfolioPage,
   StudioSettings,
+  TextFrameGeometryPatch,
   TextFrameDef,
 } from './types/portfolio';
 import { INITIAL_PORTFOLIO_STATE } from './data/initialPortfolio';
@@ -67,6 +69,13 @@ import {
 import { generateStandaloneHtml } from './lib/htmlExporter';
 import { downloadBlob, renderPageToJpgBlob, sanitizeFilename } from './lib/jpgExporter';
 
+interface TextFrameGeometryUndoEntry {
+  pageId: string;
+  frameId: string;
+  previous: TextFrameGeometryPatch;
+  label: string;
+}
+
 export default function App() {
   const [state, setState] = useState<PortfolioDocumentState>(() => loadPortfolioState());
   const [images, setImages] = useState<Record<string, string>>({});
@@ -87,9 +96,11 @@ export default function App() {
     page: PortfolioPage;
     index: number;
   } | null>(null);
+  const [textFrameGeometryUndoStack, setTextFrameGeometryUndoStack] = useState<TextFrameGeometryUndoEntry[]>([]);
   const [renamingPageId, setRenamingPageId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [selectedTextField, setSelectedTextField] = useState<TextFrameDef['field'] | null>(null);
+  const [selectedTextFrameId, setSelectedTextFrameId] = useState<string | null>(null);
   const [textColorDraft, setTextColorDraft] = useState('#18181B');
   const [draggingPageId, setDraggingPageId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<{
@@ -225,9 +236,11 @@ export default function App() {
     () => (selectedPage ? resolvePageGeometry(selectedPage) : null),
     [selectedPage]
   );
-  const selectedTextFrame = selectedTextField
+  const selectedTextFrame = selectedPageGeometry?.textFrames.find(
+    (tf) => tf.id === selectedTextFrameId
+  ) ?? (selectedTextField
     ? selectedPageGeometry?.textFrames.find((tf) => tf.field === selectedTextField) ?? null
-    : null;
+    : null);
 
   useEffect(() => {
     setTextColorDraft(selectedTextFrame?.color ?? '#18181B');
@@ -300,6 +313,154 @@ export default function App() {
           : p
       ),
     }));
+  };
+
+  const updatePageTextFrameGeometry = (
+    pageId: string,
+    frameId: string,
+    patch: TextFrameGeometryPatch
+  ) => {
+    const currentPage = state.pages.find((page) => page.id === pageId);
+    const currentFrame = currentPage
+      ? resolvePageGeometry(currentPage).textFrames.find((frame) => frame.id === frameId)
+      : null;
+    if (currentFrame) {
+      const keys = Object.keys(patch) as (keyof TextFrameGeometryPatch)[];
+      const previous = Object.fromEntries(keys.map((key) => [key, currentFrame[key]])) as TextFrameGeometryPatch;
+      const changed = keys.some((key) => currentFrame[key] !== patch[key]);
+      if (changed) {
+        const label = keys.some((key) => key === 'x' || key === 'y')
+          ? '位置调整'
+          : keys.some((key) => key === 'w' || key === 'h')
+            ? '尺寸调整'
+            : '文字间距调整';
+        setTextFrameGeometryUndoStack((stack) => [
+          ...stack,
+          { pageId, frameId, previous, label },
+        ].slice(-80));
+      }
+    }
+    setState((previous) => ({
+      ...previous,
+      pages: previous.pages.map((page) => {
+        if (page.id !== pageId) return page;
+        const customIndex = page.customTextFrames?.findIndex((frame) => frame.id === frameId) ?? -1;
+        if (customIndex >= 0) {
+          const customTextFrames = [...(page.customTextFrames ?? [])];
+          customTextFrames[customIndex] = { ...customTextFrames[customIndex], ...patch };
+          return { ...page, customTextFrames };
+        }
+        return {
+          ...page,
+          textFrameGeometryOverrides: {
+            ...(page.textFrameGeometryOverrides ?? {}),
+            [frameId]: {
+              ...(page.textFrameGeometryOverrides?.[frameId] ?? {}),
+              ...patch,
+            },
+          },
+        };
+      }),
+    }));
+  };
+
+  const undoTextFrameGeometry = () => {
+    const entry = textFrameGeometryUndoStack[textFrameGeometryUndoStack.length - 1];
+    if (!entry) return;
+    setState((previous) => ({
+      ...previous,
+      pages: previous.pages.map((page) => {
+        if (page.id !== entry.pageId) return page;
+        const customIndex = page.customTextFrames?.findIndex((frame) => frame.id === entry.frameId) ?? -1;
+        if (customIndex >= 0) {
+          const customTextFrames = [...(page.customTextFrames ?? [])];
+          customTextFrames[customIndex] = { ...customTextFrames[customIndex], ...entry.previous };
+          return { ...page, customTextFrames };
+        }
+        return {
+          ...page,
+          textFrameGeometryOverrides: {
+            ...(page.textFrameGeometryOverrides ?? {}),
+            [entry.frameId]: {
+              ...(page.textFrameGeometryOverrides?.[entry.frameId] ?? {}),
+              ...entry.previous,
+            },
+          },
+        };
+      }),
+    }));
+    setSelectedPageId(entry.pageId);
+    setSelectedTextFrameId(entry.frameId);
+    const restoredPage = state.pages.find((page) => page.id === entry.pageId);
+    const restoredFrame = restoredPage
+      ? resolvePageGeometry(restoredPage).textFrames.find((frame) => frame.id === entry.frameId)
+      : null;
+    if (restoredFrame) setSelectedTextField(restoredFrame.field);
+    setTextFrameGeometryUndoStack((stack) => stack.slice(0, -1));
+  };
+
+  useEffect(() => {
+    const handleGeometryUndoShortcut = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
+      const target = event.target;
+      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (textFrameGeometryUndoStack.length === 0) return;
+      event.preventDefault();
+      undoTextFrameGeometry();
+    };
+    document.addEventListener('keydown', handleGeometryUndoShortcut);
+    return () => document.removeEventListener('keydown', handleGeometryUndoShortcut);
+  }, [textFrameGeometryUndoStack]);
+
+  const duplicateSelectedTextFrame = () => {
+    if (!selectedPage || !selectedTextFrame) return;
+    const id = `${selectedPage.id}-custom-${Date.now().toString(36)}`;
+    const field = `custom:${id}` as TextFrameDef['field'];
+    const copy: TextFrameDef = {
+      ...selectedTextFrame,
+      id,
+      field,
+      hint: `${selectedTextFrame.hint} 副本`,
+      x: Math.min(selectedTextFrame.x + 5, 210 - selectedTextFrame.w),
+      y: Math.min(selectedTextFrame.y + 5, 297 - selectedTextFrame.h),
+    };
+    setState((previous) => ({
+      ...previous,
+      pages: previous.pages.map((page) => page.id === selectedPage.id
+        ? {
+            ...page,
+            customTextFrames: [...(page.customTextFrames ?? []), copy],
+            content: {
+              ...page.content,
+              [field]: page.content[selectedTextFrame.field] ?? '',
+            },
+          }
+        : page),
+    }));
+    setSelectedTextField(field);
+    setSelectedTextFrameId(id);
+  };
+
+  const updateSelectedFrameNumber = (
+    key: keyof TextFrameGeometryPatch,
+    rawValue: number
+  ) => {
+    if (!selectedPage || !selectedTextFrame || !Number.isFinite(rawValue)) return;
+    const frame = selectedTextFrame;
+    const value = key === 'x'
+      ? Math.max(0, Math.min(210 - frame.w, rawValue))
+      : key === 'y'
+        ? Math.max(0, Math.min(297 - frame.h, rawValue))
+        : key === 'w'
+          ? Math.max(6, Math.min(210 - frame.x, rawValue))
+          : key === 'h'
+            ? Math.max(4, Math.min(297 - frame.y, rawValue))
+            : key === 'lineHeight'
+              ? Math.max(0.6, Math.min(3.5, rawValue))
+              : key === 'paragraphGapMm'
+                ? Math.max(0, Math.min(30, rawValue))
+                : Math.max(0, Math.min(100, rawValue));
+    updatePageTextFrameGeometry(selectedPage.id, frame.id, { [key]: value });
   };
 
   const updateSlotCaption = (pageId: string, slotId: string, caption: string) => {
@@ -1560,6 +1721,7 @@ export default function App() {
                                 globalFonts={state.settings.fonts}
                                 selectedSlotId={selectedSlotId}
                                 selectedPageId={selectedPage?.id ?? null}
+                                selectedTextFrameId={selectedTextFrameId}
                                 hiddenSlotIds={
                                   sharedSpreadSlot ? new Set([sharedSpreadSlot.id]) : undefined
                                 }
@@ -1576,10 +1738,12 @@ export default function App() {
                                 onResetCrop={resetCrop}
                                 onUploadFileToSlot={uploadFileToSlot}
                                 onUpdateText={updatePageText}
+                                onUpdateTextFrameGeometry={updatePageTextFrameGeometry}
                                 onUpdateSlotCaption={updateSlotCaption}
-                                onSelectTextField={(pid, field) => {
+                                onSelectTextField={(pid, field, frameId) => {
                                   setSelectedPageId(pid);
                                   setSelectedTextField(field);
+                                  setSelectedTextFrameId(frameId ?? null);
                                 }}
                               />
                             </div>
@@ -1829,6 +1993,28 @@ export default function App() {
                   </div>
                   {selectedTextFrame && selectedTextField && (
                     <div className="rounded border border-[#E2E2DE] bg-[#FAFAF8] p-2.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="min-w-0 truncate text-[11px] font-medium text-[#3F3F46]">
+                          {getTextFieldLabel(selectedTextField, selectedPage.templateId)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={duplicateSelectedTextFrame}
+                          className="inline-flex shrink-0 items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2 py-1 text-[11px] text-[#3F3F46] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                        >
+                          <Copy className="h-3 w-3" /> 复制文字框
+                        </button>
+                      </div>
+                      {textFrameGeometryUndoStack.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={undoTextFrameGeometry}
+                          className="inline-flex items-center gap-1 text-[10px] text-[#1D4ED8] hover:text-[#1E40AF]"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          撤回上次{ textFrameGeometryUndoStack[textFrameGeometryUndoStack.length - 1].label } · Ctrl+Z
+                        </button>
+                      )}
                       {selectedTextField === 'title' && selectedTextFrame.fixedHeight && (
                         <label className="block space-y-1 text-[11px] text-[#52525B]">
                           <span>标题文本</span>
@@ -1836,7 +2022,10 @@ export default function App() {
                             rows={3}
                             aria-label="编辑章节标题"
                             value={selectedPage.content.title}
-                            onFocus={() => setSelectedTextField('title')}
+                            onFocus={() => {
+                              setSelectedTextField('title');
+                              setSelectedTextFrameId(selectedTextFrame.id);
+                            }}
                             onChange={(event) =>
                               updatePageText(selectedPage.id, 'title', event.target.value)
                             }
@@ -1890,6 +2079,29 @@ export default function App() {
                           className="h-8 min-w-0 flex-1 rounded border border-[#D4D4D0] bg-white px-2 font-mono text-xs uppercase text-[#18181B] outline-none focus:border-[#1D4ED8]"
                         />
                       </div>
+                      <div className="grid grid-cols-2 gap-2 border-t border-[#E4E4E0] pt-2">
+                        {([
+                          ['x', '左边距 X (mm)', selectedTextFrame.x, 0.5],
+                          ['y', '上边距 Y (mm)', selectedTextFrame.y, 0.5],
+                          ['w', '文字框宽度 (mm)', selectedTextFrame.w, 0.5],
+                          ['h', '文字框高度 (mm)', selectedTextFrame.h, 0.5],
+                          ['paddingTopMm', '框内上间距 (mm)', selectedTextFrame.paddingTopMm ?? 0, 0.5],
+                          ['lineHeight', '行间距 (倍)', selectedTextFrame.lineHeight, 0.05],
+                          ['paragraphGapMm', '段落间距 (mm)', selectedTextFrame.paragraphGapMm ?? 0, 0.5],
+                        ] as const).map(([key, label, value, step]) => (
+                          <label key={key} className="block space-y-1 text-[10px] text-[#71717A]">
+                            <span>{label}</span>
+                            <input
+                              type="number"
+                              min={0}
+                              step={step}
+                              value={Number(value.toFixed(2))}
+                              onChange={(event) => updateSelectedFrameNumber(key, Number(event.target.value))}
+                              className="w-full rounded border border-[#D4D4D0] bg-white px-2 py-1 text-xs text-[#18181B] outline-none focus:border-[#1D4ED8]"
+                            />
+                          </label>
+                        ))}
+                      </div>
                     </div>
                   )}
                   <div className="space-y-1">
@@ -1898,7 +2110,7 @@ export default function App() {
                       const range = getTextFieldFontRange(tf);
                       const isOverridden =
                         typeof selectedPage.fontSizeOverrides?.[tf.field] === 'number';
-                      const isActive = selectedTextField === tf.field;
+                      const isActive = selectedTextFrameId === tf.id || (!selectedTextFrameId && selectedTextField === tf.field);
                       return (
                         <FontSizeControlRow
                           key={tf.id}
@@ -1909,7 +2121,10 @@ export default function App() {
                           step={range.step}
                           isActive={isActive}
                           isOverridden={isOverridden}
-                          onFocusField={() => setSelectedTextField(tf.field)}
+                          onFocusField={() => {
+                            setSelectedTextField(tf.field);
+                            setSelectedTextFrameId(tf.id);
+                          }}
                           onChange={(nextPt) =>
                             updatePageFontSize(selectedPage.id, tf.field, nextPt)
                           }
