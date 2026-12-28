@@ -30,19 +30,289 @@ function insertAfterAnchorOrChapterEnd(
 // A new key ensures older browser drafts cannot mask the current project snapshot.
 const STORAGE_KEY = 'a4-portfolio-studio-state-v3';
 const SOURCE_KEY = `${STORAGE_KEY}-source`;
+const PREVIOUS_DRAFT_KEY = `${STORAGE_KEY}-previous-draft`;
 const SOURCE_REVISION = JSON.stringify(INITIAL_PORTFOLIO_STATE);
+
+const MISSING_VALUE = Symbol('missing-value');
+type MissingValue = typeof MISSING_VALUE;
+
+function jsonEqual(left: unknown | MissingValue, right: unknown | MissingValue): boolean {
+  if (left === MISSING_VALUE || right === MISSING_VALUE) return left === right;
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function mergeEntityArrays(
+  local: unknown[],
+  base: unknown[] | MissingValue,
+  remote: unknown[]
+): unknown[] | null {
+  const arrays = [local, ...(base === MISSING_VALUE ? [] : [base]), remote];
+  if (!arrays.some((items) => items.length > 0) || arrays.some((items) =>
+    items.some((item) => !isRecord(item) || typeof item.id !== 'string')
+  )) return null;
+
+  const baseItems = base === MISSING_VALUE ? [] : base;
+  const baseById = new Map(baseItems.map((item) => [(item as { id: string }).id, item]));
+  const localById = new Map(local.map((item) => [(item as { id: string }).id, item]));
+  const remoteById = new Map(remote.map((item) => [(item as { id: string }).id, item]));
+  const baseOrder = baseItems.map((item) => (item as { id: string }).id);
+  const localOrder = local.map((item) => (item as { id: string }).id);
+  const remoteOrder = remote.map((item) => (item as { id: string }).id);
+  const sameOrder = (left: string[], right: string[]) => JSON.stringify(left) === JSON.stringify(right);
+  const preferredOrder = sameOrder(localOrder, baseOrder)
+    ? remoteOrder
+    : sameOrder(remoteOrder, baseOrder)
+      ? localOrder
+      : [...localOrder, ...remoteOrder.filter((id) => !localById.has(id))];
+  const allIds = new Set([...baseOrder, ...localOrder, ...remoteOrder]);
+  const mergedById = new Map<string, unknown>();
+
+  for (const id of allIds) {
+    const baseItem = baseById.has(id) ? baseById.get(id) : MISSING_VALUE;
+    const localItem = localById.has(id) ? localById.get(id) : MISSING_VALUE;
+    const remoteItem = remoteById.has(id) ? remoteById.get(id) : MISSING_VALUE;
+    const merged = mergeSyncValue(localItem, baseItem, remoteItem);
+    if (merged !== MISSING_VALUE) mergedById.set(id, merged);
+  }
+
+  return [...preferredOrder, ...[...mergedById.keys()].filter((id) => !preferredOrder.includes(id))]
+    .filter((id) => mergedById.has(id))
+    .map((id) => mergedById.get(id));
+}
+
+function mergeSyncValue(
+  local: unknown | MissingValue,
+  base: unknown | MissingValue,
+  remote: unknown | MissingValue
+): unknown | MissingValue {
+  if (jsonEqual(local, base)) return remote;
+  if (jsonEqual(remote, base) || jsonEqual(local, remote)) return local;
+
+  if (Array.isArray(local) && Array.isArray(remote)) {
+    const baseArray = base === MISSING_VALUE || Array.isArray(base) ? base : MISSING_VALUE;
+    const mergedEntities = mergeEntityArrays(local, baseArray, remote);
+    return mergedEntities ?? local;
+  }
+
+  if (isRecord(local) && isRecord(remote)) {
+    const baseRecord: Record<string, unknown> = isRecord(base) ? base : {};
+    const localRecord = local as Record<string, unknown>;
+    const remoteRecord = remote as Record<string, unknown>;
+    const keys = new Set([...Object.keys(baseRecord), ...Object.keys(localRecord), ...Object.keys(remoteRecord)]);
+    const merged: Record<string, unknown> = {};
+    for (const key of keys) {
+      const baseValue = Object.hasOwn(baseRecord, key) ? baseRecord[key] : MISSING_VALUE;
+      const localValue = Object.hasOwn(localRecord, key) ? localRecord[key] : MISSING_VALUE;
+      const remoteValue = Object.hasOwn(remoteRecord, key) ? remoteRecord[key] : MISSING_VALUE;
+      const nextValue = mergeSyncValue(localValue, baseValue, remoteValue);
+      if (nextValue !== MISSING_VALUE) merged[key] = nextValue;
+    }
+    return merged;
+  }
+
+  // Keep a local edit when both workbenches changed the same value independently.
+  return local;
+}
+
+/** Merge a new project snapshot while preserving unsaved edits made in this workbench. */
+export function mergePortfolioSnapshotUpdate(
+  local: PortfolioDocumentState,
+  previousSnapshot: PortfolioDocumentState,
+  nextSnapshot: PortfolioDocumentState
+): PortfolioDocumentState {
+  const merged = mergeSyncValue(local, previousSnapshot, nextSnapshot) as PortfolioDocumentState;
+  let migrated = merged;
+  if (previousSnapshot.version < 53 && nextSnapshot.version >= 53) {
+    const workspaceSeed = nextSnapshot.pages.find((page) => page.id === 'p-03-ws-r');
+    migrated = {
+      ...migrated,
+      version: Math.max(migrated.version, 53),
+      pages: migrated.pages.map((page) => page.id !== 'p-03-ws-r'
+        ? page
+        : {
+            ...page,
+            content: {
+              ...page.content,
+              title: page.content.title?.trim() || workspaceSeed?.content.title || 'Studio Space',
+            },
+            hiddenTextFrameIds: (page.hiddenTextFrameIds ?? [])
+              .filter((id) => id !== `${page.id}-title`),
+          }),
+    };
+  }
+  if (previousSnapshot.version < 54 && nextSnapshot.version >= 54) {
+    const guidePageSeed = nextSnapshot.pages.find((page) => page.id === 'p-04-open5-r');
+    migrated = {
+      ...migrated,
+      version: Math.max(migrated.version, 54),
+      pages: migrated.pages.map((page) => page.id !== 'p-04-open5-r'
+        ? page
+        : {
+            ...page,
+            content: {
+              ...page.content,
+              title: !page.content.title?.trim()
+                || page.content.title === '说明指南'
+                || page.content.title === '说明\n指南'
+                ? guidePageSeed?.content.title || page.content.title
+                : page.content.title,
+            },
+            hiddenTextFrameIds: (page.hiddenTextFrameIds ?? [])
+              .filter((id) => id !== `${page.id}-title`),
+            textFrameGeometryOverrides: {
+              ...(page.textFrameGeometryOverrides ?? {}),
+              [`${page.id}-title`]: {
+                ...(page.textFrameGeometryOverrides?.[`${page.id}-title`] ?? {}),
+                h: 24,
+              },
+            },
+          }),
+    };
+  }
+  return migrated;
+}
+
+function mergeDraftWithCurrentSource(
+  draft: Partial<PortfolioDocumentState>
+): PortfolioDocumentState {
+  const draftPages = Array.isArray(draft.pages) ? draft.pages : [];
+  const draftPageById = new Map(draftPages.map((page) => [page.id, page]));
+  const sourcePageIds = new Set(INITIAL_PORTFOLIO_STATE.pages.map((page) => page.id));
+
+  const pages = INITIAL_PORTFOLIO_STATE.pages.map((sourcePage) => {
+    const draftPage = draftPageById.get(sourcePage.id);
+    if (!draftPage) return sourcePage;
+
+    const content = { ...sourcePage.content, ...draftPage.content };
+    // The approved page 050 Chinese heading is stored in the project snapshot.
+    // An older conversation-local draft may still contain the previous heading,
+    // so keep the shared snapshot value when migrating that stale draft.
+    if (sourcePage.id === 'p-03-expo-l' && sourcePage.content.displayLine1?.trim()) {
+      content.displayLine1 = sourcePage.content.displayLine1;
+    }
+    if (sourcePage.id === 'p-03-ws-r' && !content.title?.trim()) {
+      content.title = sourcePage.content.title?.trim() || 'Studio Space';
+    }
+    if (sourcePage.id === 'p-04-open5-r' && (
+      !content.title?.trim()
+      || content.title === '说明指南'
+      || content.title === '说明\n指南'
+    )) {
+      content.title = sourcePage.content.title || content.title;
+    }
+    const sourceHiddenIds = sourcePage.hiddenTextFrameIds ?? [];
+    const hasNewMergedTextFrame = sourceHiddenIds.includes(`${sourcePage.id}-meta`) &&
+      sourceHiddenIds.includes(`${sourcePage.id}-secondary`);
+    const draftHasMergedTextFrame = (draftPage.hiddenTextFrameIds ?? []).some((id) =>
+      sourceHiddenIds.includes(id)
+    );
+    let geometryOverrides = {
+      ...(sourcePage.textFrameGeometryOverrides ?? {}),
+      ...(draftPage.textFrameGeometryOverrides ?? {}),
+    };
+    if (sourcePage.id === 'p-04-open5-r') {
+      const titleFrameId = `${sourcePage.id}-title`;
+      geometryOverrides = {
+        ...geometryOverrides,
+        [titleFrameId]: {
+          ...(geometryOverrides[titleFrameId] ?? {}),
+          h: 24,
+        },
+      };
+    }
+
+    // Preserve text entered in the old three frames while adopting the new single-frame layout.
+    if (hasNewMergedTextFrame && !draftHasMergedTextFrame) {
+      const combinedText = [
+        draftPage.content.meta,
+        draftPage.content.body,
+        draftPage.content.secondary,
+      ].filter((value) => Boolean(value?.trim())).join('\n\n');
+      content.body = combinedText;
+      content.meta = '';
+      content.secondary = '';
+
+      const bodyFrameId = `${sourcePage.id}-body`;
+      const sourceBodyGeometry = sourcePage.textFrameGeometryOverrides?.[bodyFrameId] ?? {};
+      const draftBodyGeometry = draftPage.textFrameGeometryOverrides?.[bodyFrameId] ?? {};
+      geometryOverrides = {
+        ...geometryOverrides,
+        [bodyFrameId]: {
+          ...sourceBodyGeometry,
+          ...draftBodyGeometry,
+          x: sourceBodyGeometry.x ?? draftBodyGeometry.x,
+          y: sourceBodyGeometry.y ?? draftBodyGeometry.y,
+          w: sourceBodyGeometry.w ?? draftBodyGeometry.w,
+          h: sourceBodyGeometry.h ?? draftBodyGeometry.h,
+          lineHeight: draftBodyGeometry.lineHeight ?? sourceBodyGeometry.lineHeight,
+        },
+      };
+    }
+
+    const hiddenTextFrameIds = sourceHiddenIds.length ? sourceHiddenIds : draftPage.hiddenTextFrameIds;
+    return {
+      ...sourcePage,
+      ...draftPage,
+      content,
+      slotCaptions: {
+        ...sourcePage.slotCaptions,
+        ...draftPage.slotCaptions,
+      },
+      fontSizeOverrides: {
+        ...(sourcePage.fontSizeOverrides ?? {}),
+        ...(draftPage.fontSizeOverrides ?? {}),
+      },
+      textColorOverrides: {
+        ...(sourcePage.textColorOverrides ?? {}),
+        ...(draftPage.textColorOverrides ?? {}),
+      },
+      textFrameGeometryOverrides: geometryOverrides,
+      customTextFrames: draftPage.customTextFrames ?? sourcePage.customTextFrames,
+      hiddenTextFrameIds: sourcePage.id === 'p-03-ws-r' || sourcePage.id === 'p-04-open5-r'
+        ? (hiddenTextFrameIds ?? []).filter((id) => id !== `${sourcePage.id}-title`)
+        : hiddenTextFrameIds,
+    };
+  });
+
+  const addedDraftPages = draftPages.filter((page) => !sourcePageIds.has(page.id));
+  return {
+    ...INITIAL_PORTFOLIO_STATE,
+    ...draft,
+    version: Math.max(INITIAL_PORTFOLIO_STATE.version, draft.version ?? 0),
+    chapters: draft.chapters ?? INITIAL_PORTFOLIO_STATE.chapters,
+    pages: [...pages, ...addedDraftPages],
+    settings: draft.settings ?? INITIAL_PORTFOLIO_STATE.settings,
+    crops: draft.crops ?? INITIAL_PORTFOLIO_STATE.crops,
+  };
+}
 
 export function loadPortfolioState(): PortfolioDocumentState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_PORTFOLIO_STATE;
-    if (localStorage.getItem(SOURCE_KEY) !== SOURCE_REVISION) {
-      localStorage.setItem(`${STORAGE_KEY}-previous-draft`, raw);
-      return INITIAL_PORTFOLIO_STATE;
-    }
     const parsed = JSON.parse(raw) as Partial<PortfolioDocumentState>;
     if (!parsed || !Array.isArray(parsed.chapters) || !Array.isArray(parsed.pages)) {
       return INITIAL_PORTFOLIO_STATE;
+    }
+    if (localStorage.getItem(SOURCE_KEY) !== SOURCE_REVISION) {
+      localStorage.setItem(PREVIOUS_DRAFT_KEY, raw);
+      return mergeDraftWithCurrentSource(parsed);
+    }
+
+    const previousDraftRaw = localStorage.getItem(PREVIOUS_DRAFT_KEY);
+    if (previousDraftRaw && JSON.stringify(parsed) === SOURCE_REVISION) {
+      try {
+        const previousDraft = JSON.parse(previousDraftRaw) as Partial<PortfolioDocumentState>;
+        if (Array.isArray(previousDraft.chapters) && Array.isArray(previousDraft.pages)) {
+          return mergeDraftWithCurrentSource(previousDraft);
+        }
+      } catch {
+        // Keep the current source snapshot if an archived browser draft is invalid.
+      }
     }
     const parsedVersion = parsed.version ?? 1;
     let pages = parsed.pages.map((page) => {
@@ -1497,10 +1767,51 @@ export function loadPortfolioState(): PortfolioDocumentState {
       });
     }
 
+    if (parsedVersion < 53) {
+      const workspaceRightSeed = INITIAL_PORTFOLIO_STATE.pages.find((page) => page.id === 'p-03-ws-r');
+      pages = pages.map((page) => page.id !== 'p-03-ws-r'
+        ? page
+        : {
+            ...page,
+            content: {
+              ...page.content,
+              title: page.content.title?.trim() || workspaceRightSeed?.content.title || 'Studio Space',
+            },
+            hiddenTextFrameIds: (page.hiddenTextFrameIds ?? [])
+              .filter((id) => id !== `${page.id}-title`),
+          });
+    }
+
+    if (parsedVersion < 54) {
+      const guidePageSeed = INITIAL_PORTFOLIO_STATE.pages.find((page) => page.id === 'p-04-open5-r');
+      pages = pages.map((page) => page.id !== 'p-04-open5-r'
+        ? page
+        : {
+            ...page,
+            content: {
+              ...page.content,
+              title: !page.content.title?.trim()
+                || page.content.title === '说明指南'
+                || page.content.title === '说明\n指南'
+                ? guidePageSeed?.content.title || page.content.title
+                : page.content.title,
+            },
+            hiddenTextFrameIds: (page.hiddenTextFrameIds ?? [])
+              .filter((id) => id !== `${page.id}-title`),
+            textFrameGeometryOverrides: {
+              ...(page.textFrameGeometryOverrides ?? {}),
+              [`${page.id}-title`]: {
+                ...(page.textFrameGeometryOverrides?.[`${page.id}-title`] ?? {}),
+                h: 24,
+              },
+            },
+          });
+    }
+
     pages = normalizePagesByChapter(chapters, pages);
 
     return {
-      version: Math.max(parsedVersion, 52),
+      version: Math.max(parsedVersion, 54),
       chapters,
       pages,
       crops: parsed.crops ?? {},

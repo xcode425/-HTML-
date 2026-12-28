@@ -212,6 +212,8 @@ export interface PortfolioPage {
   textFrameGeometryOverrides?: Record<string, TextFrameGeometryPatch>;
   /** Independently editable duplicated text frames */
   customTextFrames?: TextFrameDef[];
+  /** Template text-frame IDs intentionally omitted on this page */
+  hiddenTextFrameIds?: string[];
   /** Optional per-page background color / image / ink adaptation settings */
   background?: PageBackgroundSettings;
   /** Optional per-page font overrides (merged on top of global StudioSettings.fonts) */

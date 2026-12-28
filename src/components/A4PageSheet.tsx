@@ -65,7 +65,19 @@ interface A4PageSheetProps {
   onUpdateCrop: (slotId: string, patch: Partial<CropState>) => void;
   onResetCrop: (slotId: string) => void;
   onUploadFileToSlot: (slotId: string, file: File) => void;
-  onUpdateText: (pageId: string, field: TextFrameDef['field'], value: string) => void;
+  onUpdateText: (
+    pageId: string,
+    field: TextFrameDef['field'],
+    value: string,
+    historyAction?: 'record' | 'local-undo'
+  ) => void;
+  textUndoSyncRequest?: {
+    token: number;
+    pageId: string;
+    kind: 'content' | 'caption';
+    field?: TextFrameDef['field'];
+    slotId?: string;
+  } | null;
   onUpdateSlotCaption: (pageId: string, slotId: string, caption: string) => void;
   onSelectTextField?: (pageId: string, field: TextFrameDef['field'], frameId?: string) => void;
   selectedTextFrameId?: string | null;
@@ -96,6 +108,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   onResetCrop,
   onUploadFileToSlot,
   onUpdateText,
+  textUndoSyncRequest,
   onUpdateSlotCaption,
   onSelectTextField,
   selectedTextFrameId,
@@ -133,6 +146,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   const editableRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const captionEditableRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const populatedFieldRef = useRef<string | null>(null);
+  const lastTextUndoSyncTokenRef = useRef(textUndoSyncRequest?.token ?? 0);
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   const textUndoHistoryRef = useRef<Array<{
     fieldId: string;
@@ -228,10 +242,52 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
       selection?.removeAllRanges();
       selection?.addRange(caret);
     }
-    onUpdateText(page.id, previous.field, previous.value);
+    onUpdateText(page.id, previous.field, previous.value, 'local-undo');
     root.focus();
     setFloatingBar(null);
   }, [geo.textFrames, onUpdateText, page.id]);
+
+  useEffect(() => {
+    if (!textUndoSyncRequest || textUndoSyncRequest.token === lastTextUndoSyncTokenRef.current) return;
+    lastTextUndoSyncTokenRef.current = textUndoSyncRequest.token;
+    if (textUndoSyncRequest.pageId !== page.id) return;
+
+    if (textUndoSyncRequest.kind === 'content' && textUndoSyncRequest.field) {
+      const tf = geo.textFrames.find((item) => item.field === textUndoSyncRequest.field);
+      if (!tf || editingFieldId !== tf.id) return;
+      const root = editableRefs.current[tf.id];
+      if (!root) return;
+      populateContentEditable(
+        root,
+        page.content[tf.field] ?? '',
+        Boolean(tf.singleLine),
+        tf.field === 'body' || tf.field === 'secondary' ? { cjk: 10, latin: 8.5 } : undefined
+      );
+      textUndoHistoryRef.current = [];
+      const range = document.createRange();
+      range.selectNodeContents(root);
+      range.collapse(false);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      root.focus();
+      return;
+    }
+
+    if (textUndoSyncRequest.kind === 'caption' && textUndoSyncRequest.slotId) {
+      if (editingCaptionId !== textUndoSyncRequest.slotId) return;
+      const root = captionEditableRefs.current[textUndoSyncRequest.slotId];
+      if (!root) return;
+      root.textContent = page.slotCaptions[textUndoSyncRequest.slotId] ?? '';
+      const range = document.createRange();
+      range.selectNodeContents(root);
+      range.collapse(false);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      root.focus();
+    }
+  }, [editingCaptionId, editingFieldId, geo.textFrames, page, textUndoSyncRequest]);
 
   // Populate contentEditable DOM safely when entering edit mode
   useEffect(() => {
@@ -749,6 +805,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                   tabIndex={0}
                   contentEditable={editingCaptionId === slot.id}
                   suppressContentEditableWarning
+                  data-page-text-undo="true"
                   spellCheck={false}
                   data-placeholder={`图注 · ${slot.id}`}
                   onClick={(event) => {
@@ -990,8 +1047,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               } ${isSelected ? 'ring-1 ring-[#1D4ED8]/60' : isEmpty && showGuides ? 'ring-1 ring-dashed ring-[#D4D4D0]' : ''}`}
               style={{
                 ...baseStyle,
-                height: frameHasFixedHeight || tf.rotateDeg ? `${viewTf.h}mm` : 'auto',
-                minHeight: frameHasFixedHeight ? `${viewTf.h}mm` : undefined,
+                height: frameHasFixedHeight || tf.rotateDeg || isEmpty ? `${viewTf.h}mm` : 'auto',
+                minHeight: frameHasFixedHeight || isEmpty ? `${viewTf.h}mm` : undefined,
                 zIndex: tf.zIndex ?? (tf.singleLine && tf.rotateDeg ? 14 : 15),
               }}
             >
@@ -1031,6 +1088,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             }}
             contentEditable
             suppressContentEditableWarning
+            data-page-text-undo="true"
             lang={tf.hyphenate ? 'en' : undefined}
             role="textbox"
             aria-multiline={!tf.singleLine}
@@ -1096,7 +1154,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               onUpdateText(page.id, tf.field, nextVal);
             }}
             onKeyDown={(e) => {
-              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+              if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && textUndoHistoryRef.current.length > 0) {
                 e.preventDefault();
                 undoTextChange();
                 return;
@@ -1159,7 +1217,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
             }`}
             style={{
               ...baseStyle,
-              height: frameHasFixedHeight || tf.rotateDeg ? `${viewTf.h}mm` : 'auto',
+              height: frameHasFixedHeight || tf.rotateDeg || isEmpty ? `${viewTf.h}mm` : 'auto',
+              minHeight: frameHasFixedHeight || isEmpty ? `${viewTf.h}mm` : undefined,
               color: resolvedColor,
               zIndex: tf.zIndex ?? 18,
               cursor: 'text',
@@ -1233,7 +1292,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               }
             }}
             onKeyDown={(e) => {
-              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+              if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && textUndoHistoryRef.current.length > 0) {
                 e.preventDefault();
                 undoTextChange();
               }

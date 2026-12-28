@@ -1,5 +1,5 @@
 {
-  "version": 52,
+  "version": 54,
   "chapters": [
     {
       "id": "ch-01",
@@ -1423,7 +1423,7 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "建                       筑\n<span style=\"font-size:15.5pt\">ARCHITECTURE</span>",
+        "title": "建                       筑\n<span style=\"font-size:15.5pt;font-weight:400\">ARCHITECTURE</span>",
         "meta": "",
         "body": "<span style=\"font-size:12pt\">建筑设计关涉空间如何成为人的生活世界。设计通过尺度、材料、光线、边界与路径塑造身体经验</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">也参与社会关系、文化记忆与公共秩序的形成。建筑回应功能、技术和环境条件</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">同时以空间形式体现对居住、共处与未来生活的价值判断。它的意义从建成之时开始</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">并在人们的使用、感知与持续改造中不断生成。因此</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">建筑设计既是一种面向现实条件的空间实践</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">也是一种关于人如何存在、如何与他者及环境共同生活的哲学思考。</span>",
         "secondary": "<span style=\"font-size:12.5pt\">Architectural design concerns how space becomes part of the human lifeworld. Through scale, materials, light, boundaries, and paths, it shapes embodied experience and contributes to the formation of social relations, cultural memory, and public order. Architecture responds to functional, technical, and environmental conditions while expressing value judgments about dwelling, coexistence, and future ways of life. Its meaning begins with construction and continues to emerge through people’s use, perception, and ongoing transformation of space. Architectural design is therefore both a spatial practice grounded in real conditions and a philosophical inquiry into how people exist and live with others and the environment.</span>",
@@ -1456,18 +1456,31 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "公共空间与数字展陈研究",
-        "meta": "Date\n2026\n\nVenue\n待补充场地名称\n\nRole\n策展协同 / 视觉与网页实现",
-        "body": "<span style=\"font-size:8.5pt\">1–5</span>\n\n<span style=\"font-size:8.5pt\">1 · </span><span style=\"font-size:10pt\">展区单元一</span>\n<span style=\"font-size:10pt\">空间构筑</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">2 · </span><span style=\"font-size:10pt\">展区单元二</span>\n<span style=\"font-size:10pt\">材料实验</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">3 · </span><span style=\"font-size:10pt\">展区单元三</span>\n<span style=\"font-size:10pt\">互动装置</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">4 · </span><span style=\"font-size:10pt\">展区单元四</span>\n<span style=\"font-size:10pt\">光影叙事</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">5 · </span><span style=\"font-size:10pt\">展区单元五</span>\n<span style=\"font-size:10pt\">公共休憩</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>",
-        "secondary": "<span style=\"font-size:8.5pt\">6–10</span>\n\n<span style=\"font-size:8.5pt\">6 · </span><span style=\"font-size:10pt\">展区单元六</span>\n<span style=\"font-size:10pt\">声音剧场</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">7 · </span><span style=\"font-size:10pt\">展区单元七</span>\n<span style=\"font-size:10pt\">模块化展台</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">8 · </span><span style=\"font-size:10pt\">展区单元八</span>\n<span style=\"font-size:10pt\">夜间照明</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">9 · </span><span style=\"font-size:10pt\">展区单元九</span>\n<span style=\"font-size:10pt\">景观界面</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>\n\n<span style=\"font-size:8.5pt\">10 · </span><span style=\"font-size:10pt\">展区单元十</span>\n<span style=\"font-size:10pt\">导览系统</span><span style=\"font-size:8.5pt\"> / </span><span style=\"font-size:10pt\">待补充说明</span>",
+        "title": "建筑实践-FAstudio",
+        "meta": "",
+        "body": "<span style=\"font-size:12pt;font-weight:700\">从空间与生活的关系出发，建筑设计首先需要建立清晰的秩序。结构、材料、比例、光线与细部共同组织人的感受和行动，使建造逻辑自然显现，也让空间在克制中保持丰富。建筑形式由场地条件、构造方式与实际使用逐渐生成，每一项决定都回应具体的人与环境。</span>\n\n<span style=\"font-size:12pt;font-weight:700\">建筑的意义会在使用中不断展开。它回应当下的生活与环境，也为未来变化保留弹性；既承载日常活动，也支持人与人之间的交往。由此，建筑成为连接场地、生活与时间的空间框架。</span>\n<span style=\"font-size:12pt\">\n</span>\n<span style=\"font-size:12pt\">Architectural design brings structure, materials, light, and proportion together to shape how people experience a place. Its form grows from the site, the act of building, and everyday use.\n\nBy supporting daily life and human connection while adapting to change, architecture becomes a lasting framework for living.\n</span>",
+        "secondary": "",
         "toc": "",
         "runningLeft": "050",
         "runningRight": "PORTFOLIO",
         "creditLabel": "SPATIAL & EXHIBITION ARCHIVE",
-        "displayLine1": "SPACE VISION",
-        "displayLine2": "2026 ARCHIVE EXHIBITION"
+        "displayLine1": " ",
+        "displayLine2": "2024-2026 Architectural Practice"
       },
-      "slotCaptions": {}
+      "slotCaptions": {},
+      "hiddenTextFrameIds": [
+        "p-03-expo-l-meta",
+        "p-03-expo-l-secondary"
+      ],
+      "textFrameGeometryOverrides": {
+        "p-03-expo-l-body": {
+          "x": 13.5,
+          "y": 196,
+          "w": 185,
+          "h": 82,
+          "lineHeight": 1.2
+        }
+      }
     },
     {
       "id": "p-03-expo-r",
@@ -1565,18 +1578,28 @@
       ],
       "background": {
         "color": "#FFFFFF",
-        "inkMode": "dark"
+        "inkMode": "auto"
       },
       "content": {
-        "title": "Studio Space",
-        "meta": "Location: Xiamen / Studio\nPractice: Product & Architecture",
-        "body": "描述一下你的工作空间与日常布局。\n这里的空间以灵活可变为主，靠窗位置留给图纸推演与模型制作，内侧桌面用于网页开发、版式校对与资料归档，让线上工具与线下实体保持在同一个视野里。\n\n你理想的工作环境是怎样的？\n安静、通透、容易随时把想法摊开比较。相比过度装饰的陈设，更希望墙面与桌面能承接真实的草图、打印样张和阶段性记录。\n\n你最享受工作空间的哪个角落？\n自然光落到长桌上的下午，适合打印样页并逐页检查比例与节奏。",
-        "secondary": "How is your workspace organized day to day?\nThe space stays flexible between digital and physical work. Daylight tables hold sketches, models, and printed proofs, while the inner desk supports front-end layout and documentation.\n\nWhat defines an ideal working environment?\nQuiet, open, and adaptable enough to lay multiple drafts side by side. Functional surfaces that absorb notes and proof sheets matter more than decorative finishes.\n\nWhich corner do you enjoy most?\nThe long table by the window in the afternoon—ideal for checking printed A4 sheets and layout pacing.",
+        "title": "<span style=\"font-weight:700;font-size:12pt\">泉州晋江松熹中学</span>",
+        "meta": "Location: QuanZhou / Studio\nPractice: Architecture",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">设计从传统书院的空间类型中汲取线索</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">让一垣围合、五院相望</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">讲学、起居与交往在院落间层层展开。书院的空间秩序被转译为当代校园的</span><span style=\"font-size:8.5pt;font-weight:700\">“</span><span style=\"font-size:10pt;font-weight:700\">一垣五院</span><span style=\"font-size:8.5pt;font-weight:700\">”，</span><span style=\"font-size:10pt;font-weight:700\">再以</span><span style=\"font-size:8.5pt;font-weight:700\">“</span><span style=\"font-size:10pt;font-weight:700\">一埕五院</span><span style=\"font-size:8.5pt;font-weight:700\">”</span><span style=\"font-size:10pt;font-weight:700\">串联起共享生活</span><span style=\"font-size:8.5pt;font-weight:700\">；</span><span style=\"font-size:10pt;font-weight:700\">地面与平台交织成双重路径</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">让学习与日常彼此相遇。校园更新依循</span><span style=\"font-size:8.5pt;font-weight:700\">“</span><span style=\"font-size:10pt;font-weight:700\">高中优先、功能置换</span><span style=\"font-size:8.5pt;font-weight:700\">”</span><span style=\"font-size:10pt;font-weight:700\">的两期节奏</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">在延续生活的同时渐次生长。红砖以参数化砌筑回应场地肌理</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">弹性空间容纳未来的变化。朱熹理学中求知、修身与共处的精神</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">也在庭院、步径与日常相逢中悄然延续。</span>",
+        "secondary": "<span style=\"font-size:9.5pt\">The design draws on the spatial typology of traditional academies, where one enclosing wall gathers five courtyards and spaces for study, daily life, and gathering unfold in sequence. This order is reinterpreted as a contemporary campus of “One Wall, Five Courtyards,” while “One Commons, Five Courtyards” links shared spaces into a continuous sequence. Ground and platform form two interwoven routes, bringing learning into the rhythm of everyday life. Campus renewal proceeds in two phases, prioritizing the senior high school and reallocating functions, allowing daily life to continue as the site gradually takes shape. Parametrically laid red brick responds to the character of the place, while flexible spaces accommodate future change. The values of inquiry, self-cultivation, and coexistence in Zhu Xi’s philosophy continue through courtyards, pathways, and everyday encounters.</span>",
         "toc": "",
         "runningLeft": "WORKSPACE NOTES",
         "runningRight": "053"
       },
-      "slotCaptions": {}
+      "slotCaptions": {},
+      "textFrameGeometryOverrides": {
+        "p-03-ws-r-title": {
+          "x": 88,
+          "y": 20
+        },
+        "p-03-ws-r-meta": {
+          "x": 79.18055555555556,
+          "y": 36.35278585222032
+        }
+      }
     },
     {
       "id": "p-03-way-l",
@@ -1596,14 +1619,14 @@
       },
       "content": {
         "title": "导视改造项目",
-        "meta": "Role\n空间与导视设计\n\nYear\n2026\n\nScope\n建筑外立面与标识系统",
-        "body": "本项目探索既有建筑空间更新与清晰导视系统之间的协同关系。在保留原有墙体肌理与日常尺度的前提下，通过克制的线条、编号层级与色彩区分，重组楼梯、门扇与公共区域的识别路径。\n后续可在此补充具体的场地背景、改造策略与个人负责模块。",
-        "secondary": "This project examines how calm wayfinding graphics can integrate into an existing architectural shell without overwhelming its material character. Keeping the original surface textures intact, structured linework, clear floor numerals, and subtle color accents reorganize circulation across corridors and stairwells.\nReplace this placeholder with the specific site context, renovation goals, and your personal role.",
+        "meta": "Design\n<span style=\"font-weight:700\">FAstudio</span>\n\nYear\n<span style=\"font-weight:700\">2025</span>\n\nScope\n<span style=\"font-weight:700\">室内改造方案设计</span>",
+        "body": "<span style=\"font-size:10pt\">设计以经典建筑的空间秩序为线索</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">将拱券、壁柱与对称关系转化为连贯的室内语言。米白墙面与木质界面营造温和而克制的氛围</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">深绿色与几何地面为场所建立鲜明记忆。通过连续的拱形开口、递进的视线与柔和灯光</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">营业、展示和停留空间彼此衔接</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让邮局在承载日常服务的同时</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也成为能够感受城市文化、参与公共生活的开放场所。</span>",
+        "secondary": "The design takes its cues from the spatial order of classical architecture, translating arches, pilasters, and symmetry into a coherent interior language. Cream walls and timber surfaces create a warm, restrained atmosphere, while deep green accents and geometric flooring give the space a distinct identity. Repeated arches, layered sightlines, and soft lighting connect areas for postal services, exhibition, and gathering. The post office thus continues to serve everyday needs while offering an open place to experience local culture and take part in public life.\n",
         "toc": "",
         "runningLeft": "054",
         "runningRight": "PORTFOLIO",
-        "displayLine1": "WAYFINDING SYSTEM",
-        "displayLine2": "SPACE RENEWAL"
+        "displayLine1": "廈門一等郵局室內改造方案設計",
+        "displayLine2": "<span style=\"font-size:20pt\">Xiamen First-Class Post Office</span>"
       },
       "slotCaptions": {}
     },
@@ -1707,8 +1730,8 @@
       "content": {
         "title": "双语访谈 · 058 左页",
         "meta": "",
-        "body": "关于长期合作与工作节奏，你最看重什么？\n保持坦诚、直接的沟通方式，同时对不同阶段的尝试保留弹性。比起一味追求固定模板，更重要的是在过程中根据反馈不断调整方向。\n\n这个项目的起点是什么？\n最初只是为了验证一套排版与网格规则能否跨越屏幕与印刷介质。随后逐步把纸面比例、配色节奏和物料规范延展成一个完整的视觉系统。\n\n日常的一天通常如何安排？\n上午处理结构梳理与代码细节，下午集中做版面打样、裁切校准与阶段性记录，让理性执行与感性判断各自有清晰的时间段。\n\n如果为工作室增加三样东西，会是什么？\n更宽敞的打样桌面、稳定的色准打印机，以及一面可以随时张贴整章样页的评图墙。",
-        "secondary": "What do you value most in collaboration and daily pace?\nClear, direct communication paired with room to adjust course. Rather than locking into a rigid formula early, staying responsive to real feedback produces more durable outcomes.\n\nHow did this project begin?\nIt started as a small experiment to test whether one grid system could hold together across screen layouts and printed spreads. From there, typographic proportions and visual rules expanded into a cohesive identity system.\n\nHow is a typical day structured?\nMornings focus on structure and implementation; afternoons are reserved for proofing, crop adjustments, and visual review.\n\nIf you could add three things to the studio, what would they be?\nA larger proofing table, a calibrated printer, and a full wall for pinning up entire chapters side by side.",
+        "body": "<span style=\"font-size:10pt\"><span style=\"font-weight:700\">关于设计的未来愿景？</span>\n面向未来</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">设计希望邮局在延续日常服务的同时</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">成为连接城市记忆与当代生活的公共空间。灵活的展示与停留区域可随社区活动和文化内容不断更新</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让寄递、阅读、交流与展览在日常中自然交汇。随着人们持续使用与参与</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">这里也将逐渐积累新的记忆</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">成为一处富有服务温度、文化辨识度与社区活力的城市场所。</span>\n<span style=\"font-size:10pt\">\n</span>\n<span style=\"font-size:10pt\"><span style=\"font-weight:700\">为什么选择拱形作为空间线索？</span>\n拱形既能回应经典建筑的空间秩序，也能柔化服务空间的边界。连续的开口串联不同区域，让空间保持通透，并形成清晰的视觉节奏。\n\n<span style=\"font-weight:700\">如何让邮局同时具备服务与展示功能？</span>\n设计通过开放的空间关系连接营业、展示与停留区域，使展示内容融入日常动线。人们在办理业务的同时，也能自然地接触空间中的文化信息。\n\n<span style=\"font-weight:700\">米白、木色与深绿色如何共同塑造空间氛围？</span>\n米白作为整体背景，带来明亮、安静的感受；木质界面增加温度，深绿色则形成视觉重点。不同材质与色彩相互平衡，让空间兼具秩序感与亲和力。\n\n<span style=\"font-weight:700\">如何让空间在未来适应不同的使用需求？</span>\n设计为展示与停留预留了调整空间，使其能够随着活动内容和社区需求变化而灵活使用。空间的意义也会在持续使用中逐步丰富。\n\n<span style=\"font-weight:700\">你希望这个邮局成为怎样的城市场所？</span>\n我希望它不只是完成邮政服务的功能空间，也能成为人们愿意走入、短暂停留并彼此交流的公共场所，让城市文化在日常生活中被看见、被分享。\n</span>",
+        "secondary": "<span style=\"font-weight:700\"><span style=\"font-size:9.5pt\">What Is the Design’s Future Vision?</span></span>\n<span style=\"font-size:9.5pt\">Looking ahead, the design aims to preserve the post office’s everyday services while making it a public space that connects the city’s memories with contemporary life. Flexible areas for exhibitions and gathering can evolve with community activities and cultural programs, bringing postal services, reading, conversation, and exhibitions into the rhythm of daily life. As people use and participate in the space, it will gradually gather new memories and become a civic place with a welcoming service experience, a distinct cultural identity, and a vibrant community life.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:9.5pt\">Why Choose Arches as a Spatial Motif?</span></span>\n<span style=\"font-size:9.5pt\">Arches echo the spatial order of classical architecture while softening the boundaries of a service environment. Their repeated openings connect different areas, keeping the space open and creating a clear visual rhythm.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:9.5pt\">How Can the Post Office Combine Services and Exhibitions?</span></span>\n<span style=\"font-size:9.5pt\">The design connects service, exhibition, and gathering areas through an open spatial layout, integrating displays into the everyday circulation. Visitors can encounter cultural content naturally as they use the post office.</span>\n\n<span style=\"font-size:9.5pt;font-weight:700\">How Do Off-White, Wood, and Deep Green Shape the Atmosphere?</span>\n<span style=\"font-size:9.5pt\">Off-white forms a bright, quiet backdrop. Wood adds warmth, while deep green creates a visual focal point. Together, these materials and colors balance a sense of order with an inviting character.</span>\n\n<span style=\"font-size:9.5pt;font-weight:700\">How Can the Space Adapt to Future Needs?</span>\n<span style=\"font-size:9.5pt\">Flexible areas for exhibitions and gathering allow the space to respond to changing activities and community needs. Its meaning can continue to grow through everyday use.</span>\n\n<span style=\"font-size:9.5pt;font-weight:700\">What Kind of Civic Place Do You Hope This Post Office Will Become?</span>\n<span style=\"font-size:9.5pt\">I hope it will be more than a place for postal services. It can become a welcoming public space where people choose to gather, pause, and connect, allowing the city’s culture to be seen and shared in everyday life.</span>",
         "toc": "",
         "runningLeft": "058",
         "runningRight": "INTERVIEW"
@@ -1732,8 +1755,8 @@
         "inkMode": "dark"
       },
       "content": {
-        "title": "视觉识别与印刷物料",
-        "meta": "Design: Personal / Studio  ·  Year: 2026",
+        "title": "廈門一等郵局室內改造方案",
+        "meta": "FA Studio  ·  Year: 2025",
         "body": "",
         "secondary": "",
         "toc": "",
@@ -1760,17 +1783,17 @@
       },
       "content": {
         "title": "旧物与场地档案",
-        "meta": "Field Archive & Reference Notes\n记录年份：2026\n类型：建筑与空间调研\n说明：待补充图版来源与拍摄记录。",
-        "body": "场记档案\n在持续的建筑调研与改造实践中，记录日常尺度、旧物构造与地方材料往往比宏大叙事更有启发。通过收集图纸、构件照片与手工笔记，重新建立当代空间与时间记忆之间的联系。",
-        "secondary": "Field notes focus on everyday proportions, aging finishes, and reusable spatial details gathered during site visits. Rather than treating existing structures as blank slates, cataloging small fragments—hardware, joinery, signage, and weathered textures—anchors new design decisions in real material history.",
+        "meta": "<span style=\"font-size:18.5pt;font-weight:700\">娟姑住宅</span>\nYear：2024-2026\n\n",
+        "body": "<span style=\"font-weight:700\"><span style=\"font-size:10pt\">设计以现代简约为基调</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">通过清晰的几何形体与克制的白色立面建立整体秩序。立面开口、退进空间与屋顶框景共同调节光线、视线和居住私密性</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">木质细节则为空间注入温暖的生活气息。住宅在简洁表达中回应家庭日常</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让建筑既具有鲜明的外部形象</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也保留舒适、安定的居住感受。</span></span>\n",
+        "secondary": "<span style=\"font-size:8.5pt\">Crisp geometric forms and a restrained white façade define the home’s minimalist character. Carefully placed openings, recessed spaces, and a framed rooftop terrace shape light, views, and privacy. Warm timber accents soften the architecture, creating a calm, welcoming setting for everyday family life.</span>",
         "toc": "",
         "runningLeft": "060",
         "runningRight": "PORTFOLIO",
-        "creditLabel": "Field Notes",
-        "creditValue": "with",
-        "displayLine1": "Fieldwork",
-        "displayLine2": "OLD",
-        "displayLine3": "ARCHIVE"
+        "creditLabel": " Aunt Juan’s Residence",
+        "creditValue": "<span style=\"font-style:normal;font-weight:700\">For</span>",
+        "displayLine1": "<span style=\"font-weight:700\">Renovation Design</span>",
+        "displayLine2": "<span style=\"font-weight:700\">Aunt Juan’s</span>",
+        "displayLine3": "<span style=\"font-weight:700\">Residence</span>"
       },
       "slotCaptions": {}
     },
@@ -1820,8 +1843,8 @@
         "inkMode": "dark"
       },
       "content": {
-        "title": "视觉物料与项目流程",
-        "meta": "Design & Direction: Personal / Studio  ·  Year: 2026",
+        "title": "娟姑住宅",
+        "meta": "Renovation Design for Aunt Juan’s Residence",
         "body": "",
         "secondary": "",
         "toc": "",
@@ -1849,8 +1872,8 @@
       "content": {
         "title": "双语问答 · 063 右页",
         "meta": "",
-        "body": "一个新项目通常如何启动？\n在确认需求与目标后，先整理三份基础文档：项目简报、时间计划与参考方向板。把边界条件和关键节点先对齐，再进入草图推演与方案细化。\n\n团队协作中如何保持节奏清晰？\n通过阶段性样张评审与简洁的反馈记录，把每一轮讨论沉淀为可执行的修改项，减少反复沟通带来的偏差。\n\n面对不同背景的合作方，如何有效沟通？\n用具体的图示、比例参考和可交互原型替代抽象形容词，让各方在同一个视觉语境下快速形成共识。",
-        "secondary": "How does a new project typically start?\nOnce goals are confirmed, we prepare three foundational documents: a brief, a schedule, and a visual direction board. Aligning constraints early keeps subsequent sketching and prototyping focused.\n\nHow do you keep collaboration clear and steady?\nShort review checkpoints paired with concise written notes turn feedback into concrete revisions rather than open-ended debates.\n\nHow do you communicate effectively across disciplines?\nDiagrams, proportion studies, and working prototypes replace vague adjectives so every stakeholder reacts to the same tangible artifact.",
+        "body": "<span style=\"font-weight:700\"><span style=\"font-size:10pt\">如何让住宅在简洁中呈现层次</span><span style=\"font-size:8.5pt\">？</span></span><span style=\"font-size:8.5pt\">  </span>\n<span style=\"font-size:10pt\">通过体量的错动、立面的退进与窗洞变化</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让白色建筑在光影中显出丰富的表情。</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">如何处理住宅与街巷的关系</span><span style=\"font-size:8.5pt\">？</span></span><span style=\"font-size:8.5pt\">  </span>\n<span style=\"font-size:10pt\">设计以相对完整的外部界面回应街道</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">同时通过不同尺度的开口引入光线与视线</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">在开放感和居住私密之间寻求平衡。</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">为什么选择白色与木色作为主要表达</span><span style=\"font-size:8.5pt\">？  </span></span>\n<span style=\"font-size:10pt\">白色呈现清晰、安静的建筑轮廓</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">木色则为空间增添亲切感</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让简洁的形式更贴近日常生活。</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">住宅如何回应家庭的日常</span><span style=\"font-size:8.5pt\">？  </span></span>\n我理想的家，是一个能顺应生活节奏、也容纳变化的地方。清晨有自然光落入起居空间，日常活动之间联系清楚。家人相聚时，可以自在交流；想安静独处时，也有合适的位置。收纳与动线贴合真实习惯，让物品容易归位，让做饭、休息、工作和待客都能顺畅发生。材料与空间尺度带来放松感，也为家具、兴趣和家庭状态的变化留出余地。家的价值，就在每天使用时的顺手、安定与亲切，让人回家后愿意停留，并在不断变化的生活里持续找到归属。",
+        "secondary": "<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">How can the home feel layered while remaining simple?  </span></span>\n<span style=\"font-size:8.5pt\">Offset volumes, recessed façades, and varied openings give the white exterior depth and character as the light changes.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">How does the home relate to the street?  </span></span>\n<span style=\"font-size:8.5pt\">A composed exterior meets the street, while openings of different sizes bring in light and views, balancing openness with privacy.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">Why use white and timber as the primary materials?  </span></span>\n<span style=\"font-size:8.5pt\">White gives the architecture a clear, quiet presence. Timber adds warmth and makes the simple forms feel more welcoming.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">How does the design respond to everyday family life?  </span></span>\n<span style=\"font-size:8.5pt\">My ideal home is a place that moves with the rhythms of everyday life and makes room for change. Morning light reaches the living areas, while daily activities connect naturally. There is space to gather and talk, as well as a quiet corner for time alone. Storage and circulation reflect real routines, making it easy to put things away and move between cooking, resting, working, and hosting. Materials and proportions create a sense of ease, while leaving room for furniture, interests, and family life to evolve. A home’s value lies in the comfort, calm, and warmth it offers each day—a place where people want to linger and continue to feel they belong as life changes.</span>",
         "toc": "",
         "runningLeft": "INTERVIEW",
         "runningRight": "063"
@@ -1897,10 +1920,10 @@
         "inkMode": "auto"
       },
       "content": {
-        "title": "说明指南",
+        "title": "图  像 &amp; 视  觉\n<span style=\"font-size:15.5pt;font-weight:400\">Image &amp; Visual </span>",
         "meta": "",
-        "body": "信息与导视设计在日常空间中承担着建立信任与引导行动的作用。无论是公共建筑的疏散指示、展厅内的动线标记，还是产品包装上的使用说明，清晰准确的结构都能让使用者在最短时间内做出判断。\n本章聚焦符号采集、网格系统与视觉层级在真实场景中的转译方法。",
-        "secondary": "In everyday environments, instruction and wayfinding design exist to earn clarity and trust. Whether guiding visitors through a public building, organizing an exhibition route, or labeling essential safety steps, clear visual hierarchy reduces hesitation when decisions matter.\nThis section examines how graphic symbols, grid rules, and restrained typography translate into practical systems in physical space.",
+        "body": "<span style=\"font-size:10pt\">对我而言</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">摄影与视觉始于观看</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也在选择中形成表达。镜头记录眼前的对象</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也留下我对光线、关系与日常细节的感受。拍摄需要停下来观察</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">辨认场景中的情绪、秩序与变化</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再通过距离、构图和时间</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">将这些发现转化为图像。</span>\n\n<span style=\"font-size:10pt\">我关心普通事物如何承载具体的生活经验</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也关注图像怎样引导人们观看。色彩、质感、比例与画面之间的联系</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">共同构成视觉叙事的节奏。摄影因此既是对现实的回应</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也是重新理解现实的过程。我希望作品能够呈现真实而细微的感受</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让熟悉的事物显出新的意义</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并为观看者留下继续思考与想象的空间。</span>",
+        "secondary": "<span style=\"font-size:13.5pt\">For me, photography and visual expression begin with looking and take shape through choices. The camera captures what is in front of me while also reflecting my attention to light, relationships, and everyday details. Taking a photograph means pausing to observe—to notice the emotions, patterns, and changes within a scene—and translating these discoveries into images through distance, composition, and timing.</span>\n\n<span style=\"font-size:13.5pt\">I’m interested in how ordinary things hold traces of lived experience, and in how images guide the way we see. Color, texture, proportion, and the relationships between images all contribute to a visual narrative. Photography is both a response to reality and a way of understanding it anew. I hope my work conveys genuine, subtle feelings, reveals new meaning in familiar things, and leaves viewers room to reflect and imagine.</span>",
         "toc": "",
         "runningLeft": "065",
         "runningRight": "INSTRUCTION BOOKS"
@@ -1954,12 +1977,12 @@
         "inkMode": "dark"
       },
       "content": {
-        "title": "2023–2026\nISSUE.02",
+        "title": "2024–2026\nISSUE.01",
         "meta": "FIELD ARCHIVE",
-        "body": "城市街头与公共建筑中的警示标识、方向箭头与临时告示往往拥有高度浓缩的图形语言。通过连续两年的田野采集与归类排版，观察不同材料、比例与语境下的视觉秩序。",
+        "body": "<span style=\"font-size:10pt\">城市街头与公共建筑中的警示标识、方向箭头与临时告示往往拥有高度浓缩的图形语言。通过连续两年的田野采集与归类排版</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">观察不同材料、比例与语境下的视觉秩序。</span>",
         "secondary": "",
         "toc": "",
-        "displayLine1": "SIGNS"
+        "displayLine1": "IMAGE"
       },
       "slotCaptions": {}
     },
@@ -1976,14 +1999,14 @@
         "inkMode": "dark"
       },
       "content": {
-        "title": "“如果只追求高产与速度，就很难在细节里留下真正打动人心的温度与判断。”",
+        "title": "“在记录中回望，时间便有了可触的痕迹。照片留住曾经的光线、人物与情绪，让过去不再只是模糊的记忆，而能与此刻重新相遇。每一次重新观看，都会带着新的经验回到熟悉的日常，让曾经忽略的细节、关系与感受逐渐显现。画面因此不断生长出新的理解，也为下一次观看打开入口。”",
         "meta": "",
-        "body": "<span style=\"font-size:10pt\">在高度强调效率与即时产出的创作环境里</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">许多细节往往被简化成现成模板。然而无论是实体空间还是出版排版</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">真正耐看的比例与触感都需要留出观察、试错与打磨的时间。</span>",
-        "secondary": "<span style=\"font-size:8.5pt\">In fast-paced workflows focused purely on volume, thoughtful details are often flattened into generic templates. Whether shaping physical space or editorial layouts, lasting clarity still depends on time spent observing, testing, and refining.</span>",
+        "body": "<span style=\"font-size:10pt\">摄影为转瞬即逝的生活留下可被重新观看的痕迹。光线、人物、街道</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以及不易察觉的细微情绪</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">在快门落下的瞬间被收进画面</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">成为时间中难以复刻的片段。它将寻常日常转化为可以保存、分享与回望的经验。</span>\n\n<span style=\"font-size:10pt\">照片无法留住时间</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">却让某个时刻在日后再次显现</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">为记忆提供具体的依托</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也让过去与当下重新相遇。随着生活继续</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">新的经验不断加入</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">照片所承载的意义也随之变化。摄影的记录由此延续生活经验</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让曾经真实发生的时刻持续参与人们对自己、他人与世界的理解。</span>\n",
+        "secondary": "<span style=\"font-size:8.5pt\">Photography leaves traces of fleeting life that can be seen again. Light, people, streets, and subtle emotions enter the frame at the moment the shutter falls, becoming moments that cannot be recreated. It turns everyday life into an experience that can be kept, shared, and revisited.\n\nA photograph allows a moment to reappear long after it has passed, giving memory something tangible to hold and bringing past and present into conversation. As life continues, new experiences gather around the image, and its meaning shifts with them. Through this act of recording, photography carries lived experience forward, allowing moments once lived to remain part of how we understand ourselves, others, and the world.</span>",
         "toc": "",
-        "creditLabel": "“When output speed becomes the only metric, it is difficult to leave the quiet care for detail that makes a piece of work memorable.”",
-        "displayLine1": "放慢节奏并不意味着停滞，而是让每一次删减、留白与材料选择都能回到真实的使用体验与日常记忆中。",
-        "displayLine2": "Slowing the pace does not mean standing still. It creates space for editing, proportion, and material honesty to reconnect with everyday use and lasting memory.",
+        "creditLabel": "<span style=\"font-weight:700;font-size:12.5pt\">“Looking back through photographs gives time a tangible trace. Images hold the light, people, and emotions of a moment, allowing the past to meet the present beyond the blur of memory. Each return brings new experience to familiar scenes, revealing details, relationships, and feelings once overlooked. The image gathers new meaning with every viewing and opens a path to the next.”</span>",
+        "displayLine1": "<span style=\"font-weight:400\">摄影是观看被具体化的过程。每次拍摄，镜头都要作出取舍：看向哪里、与对象保持多远、等待怎样的光线与时刻。取景将某些事物带入画面，也让画框之外的部分暂时退后。照片由此呈现出一个经过选择的现实片段，经验、记忆与期待都参与其中，也让观看者的理解与判断显现出来。</span>\n\n<span style=\"font-weight:400\">反复拍摄与回看，会让这种理解不断得到检视和调整。熟悉的场景在不同时间里显出新的层次，曾经忽略的细节也重新进入视野。影像邀请观看者从画面出发，建立自己的联想与判断。摄影因此延展了观看，让人们在观察、选择与回望中不断重新认识周围的世界。</span>",
+        "displayLine2": "<span style=\"font-weight:700\"><span style=\"font-weight:400\">Photography gives concrete form to the act of seeing. Each photograph involves choices: where to look, how close to get, and what light or moment to wait for. Framing brings certain things into view while allowing others to recede beyond the edges. A photograph presents a selected fragment of reality, shaped by experience, memory, and expectation, and reveals something of the viewer’s understanding and judgment.</span>\n\n<span style=\"font-weight:400\">Taking photographs and looking back at them can continually test and refine that understanding. Familiar scenes reveal new layers over time, and details once overlooked return to view. Images invite viewers to form their own associations and interpretations. Photography thus extends the act of seeing, allowing us to reconsider the world around us through observation, selection, and reflection.</span></span>",
         "runningLeft": "067",
         "runningRight": "Critical Notes"
       },
@@ -2011,7 +2034,7 @@
         "body": "",
         "secondary": "",
         "toc": "",
-        "runningLeft": "Site Record\n2026"
+        "runningLeft": "Site Record\n2024-2026"
       },
       "slotCaptions": {}
     },
@@ -2044,7 +2067,7 @@
         "secondary": "",
         "toc": "",
         "runningLeft": "069",
-        "runningRight": "Field Notes\nSeries II"
+        "runningRight": "Photography Collection\nissue 1.0"
       },
       "slotCaptions": {}
     },
@@ -2061,7 +2084,7 @@
         "inkMode": "dark"
       },
       "content": {
-        "title": "DIRECTION",
+        "title": "<span style=\"font-size:70pt\"><span style=\"font-size:64pt\">Graphic Design</span></span>",
         "meta": "",
         "body": "",
         "secondary": "",
@@ -2069,7 +2092,13 @@
         "runningLeft": "070",
         "runningRight": "PORTFOLIO"
       },
-      "slotCaptions": {}
+      "slotCaptions": {},
+      "textFrameGeometryOverrides": {
+        "p-04-dir-l-title": {
+          "w": 179.14046696254186,
+          "h": 32.60476421174549
+        }
+      }
     },
     {
       "id": "p-04-dir-r",
@@ -2217,7 +2246,7 @@
         "title": "展览海报 A\n空间与图形系列",
         "meta": "Personal / 2026",
         "body": "Personal / 2026",
-        "secondary": "主视觉海报 B\n错位与层次实验",
+        "secondary": "<span style=\"font-size:10pt\">主视觉海报</span><span style=\"font-size:8.5pt\"> B</span>\n<span style=\"font-size:10pt\">错位与层次实验</span>",
         "toc": "",
         "runningLeft": "PORTFOLIO",
         "runningRight": "075"
@@ -2235,7 +2264,7 @@
     "jsxFacingPages": true,
     "jsxIncludeIdLayer": true,
     "jsxIncludeEmptyFrames": true,
-    "zoom": 0.4,
+    "zoom": 0.6,
     "spreadMode": "spread",
     "fonts": {
       "latinFont": "Plus Jakarta Sans",

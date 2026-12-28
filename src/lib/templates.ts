@@ -484,7 +484,9 @@ export function resolvePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
   const sizeOverrides = page.fontSizeOverrides;
   const colorOverrides = page.textColorOverrides;
   const geometryOverrides = page.textFrameGeometryOverrides;
-  const frames = [...base.textFrames, ...(page.customTextFrames ?? [])];
+  const hiddenFrameIds = new Set(page.hiddenTextFrameIds ?? []);
+  const frames = [...base.textFrames, ...(page.customTextFrames ?? [])]
+    .filter((frame) => !hiddenFrameIds.has(frame.id));
   return {
     ...base,
     textFrames: frames.map((tf) => {
@@ -858,16 +860,20 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           x: 12,
           y: 26,
           w: 58,
-          h: page.id === 'p-03-open-r' ? 48 : page.id === 'p-03-open4-r' ? 24 : 12,
+          h: page.id === 'p-03-open-r'
+            ? 48
+            : page.id === 'p-03-open4-r' || page.id === 'p-04-open5-r'
+              ? 24
+              : 12,
           fontSizePt: 18.5,
           fontWeight: 700,
           lineHeight: 1.15,
           align: 'left',
           color: '#111111',
           letterSpacing: '0.02em',
-          allowOverflow: page.id !== 'p-03-open4-r',
-          singleLine: page.id !== 'p-03-open-r' && page.id !== 'p-03-open4-r',
-          fixedHeight: page.id === 'p-03-open-r' || page.id === 'p-03-open4-r',
+          allowOverflow: page.id !== 'p-03-open4-r' && page.id !== 'p-04-open5-r',
+          singleLine: page.id !== 'p-03-open-r' && page.id !== 'p-03-open4-r' && page.id !== 'p-04-open5-r',
+          fixedHeight: page.id === 'p-03-open-r' || page.id === 'p-03-open4-r' || page.id === 'p-04-open5-r',
         },
         {
           id: `${page.id}-body`,
@@ -2680,7 +2686,7 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
           fontSizePt: 5.4,
           fontWeight: 400,
           lineHeight: 1.48,
-          align: 'center',
+          align: page.id === 'p-03-expo-l' ? 'left' : 'center',
           color: '#27272A',
         },
         {

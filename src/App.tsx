@@ -10,6 +10,7 @@ import {
   Plus,
   Printer,
   RotateCcw,
+  RotateCw,
   Trash2,
   Upload,
   ZoomIn,
@@ -48,6 +49,7 @@ import {
   downloadTextFile,
   getNextSlotId,
   loadPortfolioState,
+  mergePortfolioSnapshotUpdate,
   matchFilenameToSlotId,
   savePortfolioState,
 } from './lib/storage';
@@ -76,8 +78,120 @@ interface TextFrameGeometryUndoEntry {
   label: string;
 }
 
+type PageTextUndoEntry = {
+  kind: 'content';
+  pageId: string;
+  field: TextFrameDef['field'];
+  previousValue: string;
+  nextValue: string;
+  previousLabel: string;
+  nextLabel: string;
+} | {
+  kind: 'caption';
+  pageId: string;
+  slotId: string;
+  previousValue: string;
+  nextValue: string;
+};
+
 export default function App() {
   const [state, setState] = useState<PortfolioDocumentState>(() => loadPortfolioState());
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const lastProjectSnapshotRef = useRef(INITIAL_PORTFOLIO_STATE);
+  const projectRevisionRef = useRef<string | null>(null);
+  const pageTextUndoStackRef = useRef<PageTextUndoEntry[]>([]);
+  const pageTextRedoStackRef = useRef<PageTextUndoEntry[]>([]);
+  const textUndoSyncTokenRef = useRef(0);
+  const [textUndoSyncRequest, setTextUndoSyncRequest] = useState<{
+    token: number;
+    pageId: string;
+    kind: 'content' | 'caption';
+    field?: TextFrameDef['field'];
+    slotId?: string;
+  } | null>(null);
+
+  // Poll the shared project snapshot so separate chat previews receive saved changes.
+  // A three-way merge keeps local unsaved edits while applying fields changed elsewhere.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    let cancelled = false;
+    let polling = false;
+    let timeoutId: number | undefined;
+
+    const pollProjectSnapshot = async () => {
+      if (polling || cancelled) return;
+      polling = true;
+      try {
+        const since = projectRevisionRef.current;
+        const query = since ? `?since=${encodeURIComponent(since)}` : '';
+        const response = await fetch(`/api/portfolio-snapshot${query}`, { cache: 'no-store' });
+        if (response.status === 200) {
+          const payload = await response.json() as {
+            revision?: string;
+            state?: PortfolioDocumentState;
+          };
+          if (payload.revision && payload.state?.pages && !cancelled) {
+            const previousSnapshot = lastProjectSnapshotRef.current;
+            lastProjectSnapshotRef.current = payload.state;
+            projectRevisionRef.current = payload.revision;
+            setState((current) => mergePortfolioSnapshotUpdate(
+              current,
+              previousSnapshot,
+              payload.state as PortfolioDocumentState
+            ));
+          }
+        }
+      } catch {
+        // The local workbench remains usable while the development server is restarting.
+      } finally {
+        polling = false;
+      }
+
+      if (!cancelled) timeoutId = window.setTimeout(pollProjectSnapshot, 1200);
+    };
+
+    const syncWhenVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      void pollProjectSnapshot();
+    };
+
+    document.addEventListener('visibilitychange', syncWhenVisible);
+    void pollProjectSnapshot();
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', syncWhenVisible);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, []);
+
+  useEffect(() => {
+    setState((current) => {
+      const page = current.pages.find((item) => item.id === 'p-03-expo-l');
+      if (!page || page.hiddenTextFrameIds?.includes(`${page.id}-secondary`)) return current;
+      const hiddenTextFrameIds = Array.from(new Set([
+        ...(page.hiddenTextFrameIds ?? []), `${page.id}-meta`, `${page.id}-secondary`,
+      ]));
+      const body = [page.content.meta, page.content.body, page.content.secondary]
+        .filter((text) => text?.trim()).join('\n\n');
+      return {
+        ...current,
+        pages: current.pages.map((item) => item.id !== page.id ? item : {
+          ...item,
+          content: { ...item.content, meta: '', body, secondary: '' },
+          hiddenTextFrameIds,
+          textFrameGeometryOverrides: {
+            ...item.textFrameGeometryOverrides,
+            [`${item.id}-body`]: {
+              ...item.textFrameGeometryOverrides?.[`${item.id}-body`],
+              x: 13.5, y: 196, w: 185, h: 82, lineHeight: 1.2,
+            },
+          },
+        }),
+      };
+    });
+  }, []);
   const [images, setImages] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState<ActiveTab>('preview');
   const [selectedPageId, setSelectedPageId] = useState<string | null>(() => {
@@ -295,7 +409,40 @@ export default function App() {
     }));
   };
 
-  const updatePageText = (pageId: string, field: TextFrameDef['field'], value: string) => {
+  const updatePageText = (
+    pageId: string,
+    field: TextFrameDef['field'],
+    value: string,
+    historyAction: 'record' | 'local-undo' = 'record'
+  ) => {
+    const currentPage = stateRef.current.pages.find((page) => page.id === pageId);
+    const previousValue = currentPage?.content[field] ?? '';
+    if (historyAction === 'local-undo') {
+      const latestEntry = pageTextUndoStackRef.current[pageTextUndoStackRef.current.length - 1];
+      if (latestEntry?.kind === 'content'
+        && latestEntry.pageId === pageId
+        && latestEntry.field === field
+        && latestEntry.previousValue === value) {
+        pageTextUndoStackRef.current.pop();
+        pageTextRedoStackRef.current.push(latestEntry);
+      }
+    } else if (currentPage && previousValue !== value) {
+      pageTextUndoStackRef.current.push({
+        kind: 'content',
+        pageId,
+        field,
+        previousValue,
+        nextValue: value,
+        previousLabel: currentPage.label,
+        nextLabel: field === 'title'
+          && value.trim()
+          && (!currentPage.label.trim() || currentPage.label === '新建页面')
+          ? value.trim()
+          : currentPage.label,
+      });
+      if (pageTextUndoStackRef.current.length > 100) pageTextUndoStackRef.current.shift();
+      pageTextRedoStackRef.current = [];
+    }
     setState((prev) => ({
       ...prev,
       pages: prev.pages.map((p) =>
@@ -313,6 +460,72 @@ export default function App() {
           : p
       ),
     }));
+  };
+
+  const undoPageText = () => {
+    const entry = pageTextUndoStackRef.current.pop();
+    if (!entry) return;
+    pageTextRedoStackRef.current.push(entry);
+
+    setState((previous) => ({
+      ...previous,
+      pages: previous.pages.map((page) => {
+        if (page.id !== entry.pageId) return page;
+        if (entry.kind === 'caption') {
+          return {
+            ...page,
+            slotCaptions: {
+              ...page.slotCaptions,
+              [entry.slotId]: entry.previousValue,
+            },
+          };
+        }
+        return {
+          ...page,
+          label: entry.field === 'title' ? entry.previousLabel : page.label,
+          content: { ...page.content, [entry.field]: entry.previousValue },
+        };
+      }),
+    }));
+    setSelectedPageId(entry.pageId);
+    const syncToken = ++textUndoSyncTokenRef.current;
+    setTextUndoSyncRequest(entry.kind === 'content'
+      ? { token: syncToken, pageId: entry.pageId, kind: 'content', field: entry.field }
+      : { token: syncToken, pageId: entry.pageId, kind: 'caption', slotId: entry.slotId });
+    if (entry.kind === 'content') setSelectedTextField(entry.field);
+  };
+
+  const redoPageText = () => {
+    const entry = pageTextRedoStackRef.current.pop();
+    if (!entry) return;
+    pageTextUndoStackRef.current.push(entry);
+
+    setState((previous) => ({
+      ...previous,
+      pages: previous.pages.map((page) => {
+        if (page.id !== entry.pageId) return page;
+        if (entry.kind === 'caption') {
+          return {
+            ...page,
+            slotCaptions: {
+              ...page.slotCaptions,
+              [entry.slotId]: entry.nextValue,
+            },
+          };
+        }
+        return {
+          ...page,
+          label: entry.field === 'title' ? entry.nextLabel : page.label,
+          content: { ...page.content, [entry.field]: entry.nextValue },
+        };
+      }),
+    }));
+    setSelectedPageId(entry.pageId);
+    const syncToken = ++textUndoSyncTokenRef.current;
+    setTextUndoSyncRequest(entry.kind === 'content'
+      ? { token: syncToken, pageId: entry.pageId, kind: 'content', field: entry.field }
+      : { token: syncToken, pageId: entry.pageId, kind: 'caption', slotId: entry.slotId });
+    if (entry.kind === 'content') setSelectedTextField(entry.field);
   };
 
   const updatePageTextFrameGeometry = (
@@ -401,12 +614,29 @@ export default function App() {
 
   useEffect(() => {
     const handleGeometryUndoShortcut = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
+      if (!(event.ctrlKey || event.metaKey)) return;
+      if (event.defaultPrevented) return;
+      const key = event.key.toLowerCase();
+      const isUndo = key === 'z' && !event.shiftKey;
+      const isRedo = (key === 'z' && event.shiftKey) || key === 'y';
+      if (!isUndo && !isRedo) return;
       const target = event.target;
+      if (target instanceof Element && target.closest('[data-page-text-undo="true"]')) {
+        event.preventDefault();
+        if (isUndo && pageTextUndoStackRef.current.length > 0) undoPageText();
+        if (isRedo && pageTextRedoStackRef.current.length > 0) redoPageText();
+        return;
+      }
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
-      if (textFrameGeometryUndoStack.length === 0) return;
-      event.preventDefault();
-      undoTextFrameGeometry();
+      if (isUndo && textFrameGeometryUndoStack.length > 0) {
+        event.preventDefault();
+        undoTextFrameGeometry();
+        return;
+      }
+      if (isRedo && pageTextRedoStackRef.current.length > 0) {
+        event.preventDefault();
+        redoPageText();
+      }
     };
     document.addEventListener('keydown', handleGeometryUndoShortcut);
     return () => document.removeEventListener('keydown', handleGeometryUndoShortcut);
@@ -464,6 +694,18 @@ export default function App() {
   };
 
   const updateSlotCaption = (pageId: string, slotId: string, caption: string) => {
+    const previousValue = stateRef.current.pages.find((page) => page.id === pageId)?.slotCaptions?.[slotId] ?? '';
+    if (previousValue !== caption) {
+      pageTextUndoStackRef.current.push({
+        kind: 'caption',
+        pageId,
+        slotId,
+        previousValue,
+        nextValue: caption,
+      });
+      if (pageTextUndoStackRef.current.length > 100) pageTextUndoStackRef.current.shift();
+      pageTextRedoStackRef.current = [];
+    }
     setState((previous) => ({
       ...previous,
       pages: previous.pages.map((page) => page.id === pageId
@@ -1588,6 +1830,28 @@ export default function App() {
 
                 {/* Quick exports + zoom controls */}
                 <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={undoPageText}
+                    disabled={pageTextUndoStackRef.current.length === 0}
+                    className="inline-flex items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:cursor-default disabled:opacity-40 transition-colors whitespace-nowrap"
+                    title="撤回页面文本编辑（Ctrl+Z）"
+                    aria-label="撤回页面文本编辑"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>撤回</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={redoPageText}
+                    disabled={pageTextRedoStackRef.current.length === 0}
+                    className="inline-flex items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:cursor-default disabled:opacity-40 transition-colors whitespace-nowrap"
+                    title="重做页面文本编辑（Ctrl+Shift+Z / Ctrl+Y）"
+                    aria-label="重做页面文本编辑"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                    <span>重做</span>
+                  </button>
                   <button type="button" onClick={handleSaveToProject} disabled={saveStatus === 'saving'} className="inline-flex items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40 transition-colors whitespace-nowrap" title="将当前文字、页面结构和版式设置写入工程源码">
                     {saveStatus === 'saving' ? '保存中…' : saveStatus === 'saved' ? '已保存到工程' : saveStatus === 'error' ? '保存失败，请重试' : '保存到工程'}
                   </button>
@@ -1738,6 +2002,7 @@ export default function App() {
                                 onResetCrop={resetCrop}
                                 onUploadFileToSlot={uploadFileToSlot}
                                 onUpdateText={updatePageText}
+                                textUndoSyncRequest={textUndoSyncRequest}
                                 onUpdateTextFrameGeometry={updatePageTextFrameGeometry}
                                 onUpdateSlotCaption={updateSlotCaption}
                                 onSelectTextField={(pid, field, frameId) => {
@@ -2021,6 +2286,7 @@ export default function App() {
                           <textarea
                             rows={3}
                             aria-label="编辑章节标题"
+                            data-page-text-undo="true"
                             value={selectedPage.content.title}
                             onFocus={() => {
                               setSelectedTextField('title');
