@@ -33,6 +33,22 @@ const SOURCE_KEY = `${STORAGE_KEY}-source`;
 const PREVIOUS_DRAFT_KEY = `${STORAGE_KEY}-previous-draft`;
 const SOURCE_REVISION = JSON.stringify(INITIAL_PORTFOLIO_STATE);
 
+function parseStoredSourceSnapshot(raw: string | null): PortfolioDocumentState | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<PortfolioDocumentState>;
+    if (
+      Array.isArray(parsed.chapters)
+      && Array.isArray(parsed.pages)
+      && parsed.settings
+      && parsed.crops
+    ) return parsed as PortfolioDocumentState;
+  } catch {
+    // Fall back to the legacy draft migration when no valid source snapshot was stored.
+  }
+  return null;
+}
+
 const MISSING_VALUE = Symbol('missing-value');
 type MissingValue = typeof MISSING_VALUE;
 
@@ -300,6 +316,14 @@ export function loadPortfolioState(): PortfolioDocumentState {
     }
     if (localStorage.getItem(SOURCE_KEY) !== SOURCE_REVISION) {
       localStorage.setItem(PREVIOUS_DRAFT_KEY, raw);
+      const previousSnapshot = parseStoredSourceSnapshot(localStorage.getItem(SOURCE_KEY));
+      if (previousSnapshot) {
+        return mergePortfolioSnapshotUpdate(
+          parsed as PortfolioDocumentState,
+          previousSnapshot,
+          INITIAL_PORTFOLIO_STATE,
+        );
+      }
       return mergeDraftWithCurrentSource(parsed);
     }
 
