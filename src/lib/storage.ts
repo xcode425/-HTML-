@@ -318,6 +318,7 @@ export function loadPortfolioState(): PortfolioDocumentState {
       localStorage.setItem(PREVIOUS_DRAFT_KEY, raw);
       const previousSnapshot = parseStoredSourceSnapshot(localStorage.getItem(SOURCE_KEY));
       if (previousSnapshot) {
+        localStorage.setItem(PREVIOUS_DRAFT_KEY, SOURCE_REVISION);
         return mergePortfolioSnapshotUpdate(
           parsed as PortfolioDocumentState,
           previousSnapshot,
@@ -328,15 +329,22 @@ export function loadPortfolioState(): PortfolioDocumentState {
     }
 
     const previousDraftRaw = localStorage.getItem(PREVIOUS_DRAFT_KEY);
-    if (previousDraftRaw && JSON.stringify(parsed) === SOURCE_REVISION) {
-      try {
-        const previousDraft = JSON.parse(previousDraftRaw) as Partial<PortfolioDocumentState>;
-        if (Array.isArray(previousDraft.chapters) && Array.isArray(previousDraft.pages)) {
-          return mergeDraftWithCurrentSource(previousDraft);
-        }
-      } catch {
-        // Keep the current source snapshot if an archived browser draft is invalid.
-      }
+    const previousDraft = parseStoredSourceSnapshot(previousDraftRaw);
+    if (previousDraft && JSON.stringify(parsed) === SOURCE_REVISION) {
+      localStorage.setItem(PREVIOUS_DRAFT_KEY, SOURCE_REVISION);
+      return mergeDraftWithCurrentSource(previousDraft);
+    }
+    if (previousDraft) {
+      // A prior app version may have stamped a stale draft with the new source
+      // revision. Use its archived draft as a one-time merge base to recover
+      // source fields that were not actually edited in the browser.
+      const reconciled = mergePortfolioSnapshotUpdate(
+        parsed as PortfolioDocumentState,
+        previousDraft,
+        INITIAL_PORTFOLIO_STATE,
+      );
+      localStorage.setItem(PREVIOUS_DRAFT_KEY, SOURCE_REVISION);
+      return reconciled;
     }
     const parsedVersion = parsed.version ?? 1;
     let pages = parsed.pages.map((page) => {
