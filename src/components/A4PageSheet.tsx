@@ -664,6 +664,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                   top: `${placement.top}mm`,
                   width: `${placement.width}mm`,
                   height: `${placement.height}mm`,
+                  opacity: (crop?.opacity ?? 1) * 0.25,
                 }}
               />
             )}
@@ -718,6 +719,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                     top: `${placement.top}mm`,
                     width: `${placement.width}mm`,
                     height: `${placement.height}mm`,
+                    opacity: crop?.opacity ?? 1,
                   }}
                 />
               ) : showGuides && !isSpanLeft ? (

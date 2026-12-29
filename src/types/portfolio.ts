@@ -187,6 +187,12 @@ export interface PageBackgroundSettings {
   imageOpacity?: number;
   /** Background image sizing mode, defaults to "cover" */
   imageFit?: 'cover' | 'contain';
+  /** Original file name inside the active project asset directory. */
+  imageFileName?: string;
+  /** SHA-256 of the original image used to disambiguate duplicate file names. */
+  imageSha256?: string;
+  /** Workbench-generated asset number used by HTML and InDesign exports. */
+  imageAssetId?: string;
   /** Ink/rule contrast adaptation mode, defaults to "auto" */
   inkMode?: InkMode;
 }
@@ -235,7 +241,7 @@ export interface PortfolioChapter {
 }
 
 export interface CropState {
-  /** Zoom multiplier >= 1 relative to cover fit */
+  /** Zoom multiplier relative to cover fit. Values below 1 reveal the full image. */
   scale: number;
   /** Normalized pan offset X (-1..1 relative to available horizontal overflow, or mm offset). We store exact fraction of frame width/height for rock-solid CSS & JSX math. */
   offsetX: number;
@@ -246,7 +252,17 @@ export interface CropState {
   fileName: string;
   mimeType: string;
   updatedAt: number;
+  /** Current image within the slot's ordered image collection. */
+  activeImageIndex?: number;
+  /** Workbench-generated stable image number, for example 02-18-01. */
+  assetId?: string;
+  /** SHA-256 of the original image used to disambiguate duplicate file names. */
+  sourceHash?: string;
+  /** Image opacity from 0 (transparent) to 1 (opaque). */
+  opacity?: number;
 }
+
+export type SlotImageMetadata = Omit<CropState, 'activeImageIndex'>;
 
 export interface StudioSettings {
   /** Show dashed frames, slot IDs, and empty text area hints in screen preview */
@@ -277,6 +293,8 @@ export interface PortfolioDocumentState {
   chapters: PortfolioChapter[];
   pages: PortfolioPage[];
   crops: Record<string, CropState>;
+  /** Metadata parallel to each slot's ordered image collection in IndexedDB. */
+  slotImageMetadata?: Record<string, SlotImageMetadata[]>;
   settings: StudioSettings;
   version: number;
 }

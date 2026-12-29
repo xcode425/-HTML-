@@ -135,8 +135,8 @@ export function generateStandaloneHtml(
                 crop.offsetX,
                 crop.offsetY
               );
-              return `<figure class="media-slot" data-slot-id="${escapeHtml(slot.id)}" ${mmAttr} style="left:${slot.x}mm;top:${slot.y}mm;width:${slot.w}mm;height:${slot.h}mm;${radiusStyle}">
-            <img src="${escapeHtml(src)}" alt="${escapeHtml(slot.id)}" style="left:${p.left.toFixed(3)}mm;top:${p.top.toFixed(3)}mm;width:${p.width.toFixed(3)}mm;height:${p.height.toFixed(3)}mm;" />
+            return `<figure class="media-slot" data-slot-id="${escapeHtml(slot.id)}" ${mmAttr} style="left:${slot.x}mm;top:${slot.y}mm;width:${slot.w}mm;height:${slot.h}mm;${radiusStyle}">
+            <img src="${escapeHtml(src)}" alt="${escapeHtml(slot.id)}" style="left:${p.left.toFixed(3)}mm;top:${p.top.toFixed(3)}mm;width:${p.width.toFixed(3)}mm;height:${p.height.toFixed(3)}mm;opacity:${crop.opacity ?? 1};" />
           </figure>`;
             }
             return `<figure class="media-slot" data-slot-id="${escapeHtml(slot.id)}" ${mmAttr} style="left:${slot.x}mm;top:${slot.y}mm;width:${slot.w}mm;height:${slot.h}mm;${radiusStyle}">

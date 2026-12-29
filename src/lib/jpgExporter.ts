@@ -240,6 +240,7 @@ export async function renderPageToJpgBlob(
           ctx.rect(sx, sy, sw, sh);
         }
         ctx.clip();
+        ctx.globalAlpha = crop.opacity ?? 1;
         ctx.drawImage(
           img,
           (slot.x + placement.left) * pxPerMm,

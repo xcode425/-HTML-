@@ -4,14 +4,17 @@ import {
   CropState,
   PortfolioChapter,
   PortfolioPage,
+  SlotImageMetadata,
 } from '../types/portfolio';
 import { resolvePageGeometry } from '../lib/templates';
+import { createProjectAssetId } from '../lib/projectAssets';
 
 interface AssetsManagerViewProps {
   chapters: PortfolioChapter[];
   pages: PortfolioPage[];
   images: Record<string, string>;
   crops: Record<string, CropState>;
+  slotImageMetadata?: Record<string, SlotImageMetadata[]>;
   batchNotice: string | null;
   onToggleChapter: (chapterId: string) => void;
   onUpdateChapterNote: (chapterId: string, field: 'referenceNote' | 'referencePages' | 'folderName', value: string) => void;
@@ -29,6 +32,7 @@ export const AssetsManagerView: React.FC<AssetsManagerViewProps> = ({
   pages,
   images,
   crops,
+  slotImageMetadata,
   batchNotice,
   onToggleChapter,
   onUpdateChapterNote,
@@ -62,7 +66,7 @@ export const AssetsManagerView: React.FC<AssetsManagerViewProps> = ({
             章节与素材编号映射
           </h1>
           <p className="mt-1.5 text-sm text-[#52525B]">
-            共 {chapters.length} 个章节 · {pages.length} 页 · {totalSlots} 个编号占位符 · 已映射 {mappedCount} 张图片。文件名包含编号（如 <span className="font-mono text-[#18181B]">02-01.jpg</span>）可批量自动归位。
+            共 {chapters.length} 个章节 · {pages.length} 页 · {totalSlots} 个编号占位符 · 已映射 {mappedCount} 张图片。素材编号由图位编号和图片序号组成，原图可保留自己的文件名。
           </p>
         </div>
 
@@ -118,6 +122,9 @@ export const AssetsManagerView: React.FC<AssetsManagerViewProps> = ({
                 page,
                 slot,
                 crop: crops[slot.id],
+                assetId: slotImageMetadata?.[slot.id]?.[crops[slot.id]?.activeImageIndex ?? 0]?.assetId
+                  || crops[slot.id]?.assetId
+                  || createProjectAssetId(slot.id, (crops[slot.id]?.activeImageIndex ?? 0) + 1),
                 src: images[slot.id],
               }))
           );
@@ -187,7 +194,7 @@ export const AssetsManagerView: React.FC<AssetsManagerViewProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EFEFEC]">
-                    {chRows.map(({ page, slot, crop, src }) => (
+                    {chRows.map(({ page, slot, crop, assetId, src }) => (
                       <tr key={slot.id} className="hover:bg-[#FAFAF8]">
                         <td className="px-4 py-2.5 font-mono font-medium text-[#18181B] whitespace-nowrap">
                           {slot.id}
@@ -210,13 +217,17 @@ export const AssetsManagerView: React.FC<AssetsManagerViewProps> = ({
                                 src={src}
                                 alt={slot.id}
                                 className="h-7 w-7 rounded-sm object-cover border border-[#E2E2DE] shrink-0"
+                                style={{ opacity: crop.opacity ?? 1 }}
                               />
                               <span className="truncate max-w-[180px] text-[#18181B]">
                                 {crop.fileName}
                               </span>
+                              <span className="rounded bg-[#EEF2FF] px-1.5 py-0.5 font-mono text-[10px] text-[#1D4ED8]">
+                                {assetId}
+                              </span>
                             </div>
                           ) : (
-                            <span className="text-[#A1A1AA]">待放入 {chapter.folderName}/{slot.id}.*</span>
+                            <span className="text-[#A1A1AA]">待放入项目素材（编号 {assetId}）</span>
                           )}
                         </td>
                         <td className="px-4 py-2.5 font-mono text-[#52525B] tabular-nums whitespace-nowrap">

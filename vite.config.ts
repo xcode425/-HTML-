@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
+import type { ServerResponse } from 'node:http';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
@@ -11,11 +12,21 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       {
-        name: 'save-portfolio-to-source',
+        name: 'save-portfolio-to-project',
         apply: 'serve',
         configureServer(server) {
-          const snapshotPath = path.resolve(__dirname, 'src/data/portfolioSnapshot.json');
+          const projectRootPath = path.resolve(__dirname, '..', '个人zine');
+          const projectDataPath = path.join(projectRootPath, '01-项目数据');
+          const snapshotPath = path.join(projectDataPath, 'project.json');
+          const projectAssetLinksPath = path.join(projectDataPath, '素材链接');
+          const projectOutputPath = path.join(projectRootPath, '02-产出');
           let cachedSnapshot: { signature: string; revision: string; state: unknown } | null = null;
+          const imageExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff']);
+          let cachedImageIndex: {
+            signature: string;
+            byName: Map<string, string[]>;
+            byHash: Map<string, string>;
+          } | null = null;
 
           const readSnapshot = () => {
             const stat = fs.statSync(snapshotPath);
@@ -30,6 +41,168 @@ export default defineConfig(() => {
             };
             return cachedSnapshot;
           };
+
+          const readProjectImageIndex = () => {
+            const files: Array<{ fullPath: string; name: string; size: number; mtimeMs: number }> = [];
+            const visit = (directory: string) => {
+              if (!fs.existsSync(directory)) return;
+              for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+                const fullPath = path.join(directory, entry.name);
+                if (entry.isDirectory()) {
+                  if (fullPath === projectDataPath || fullPath === projectOutputPath) continue;
+                  visit(fullPath);
+                } else if (entry.isFile() && imageExtensions.has(path.extname(entry.name).toLocaleLowerCase())) {
+                  const stat = fs.statSync(fullPath);
+                  files.push({ fullPath, name: entry.name, size: stat.size, mtimeMs: stat.mtimeMs });
+                }
+              }
+            };
+            visit(projectRootPath);
+            files.sort((left, right) => left.fullPath.localeCompare(right.fullPath));
+            const signature = files.map((file) => `${file.fullPath}:${file.size}:${file.mtimeMs}`).join('|');
+            if (cachedImageIndex?.signature === signature) return cachedImageIndex;
+            const byName = new Map<string, string[]>();
+            const byHash = new Map<string, string>();
+            for (const file of files) {
+              const key = file.name.toLocaleLowerCase();
+              byName.set(key, [...(byName.get(key) ?? []), file.fullPath]);
+              const hash = createHash('sha256').update(fs.readFileSync(file.fullPath)).digest('hex');
+              if (!byHash.has(hash)) byHash.set(hash, file.fullPath);
+            }
+            cachedImageIndex = { signature, byName, byHash };
+            return cachedImageIndex;
+          };
+
+          const sendProjectImage = (imagePath: string, response: ServerResponse) => {
+            const contentTypes: Record<string, string> = {
+              '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
+              '.webp': 'image/webp', '.gif': 'image/gif', '.bmp': 'image/bmp',
+              '.tif': 'image/tiff', '.tiff': 'image/tiff',
+            };
+            response.setHeader('Content-Type', contentTypes[path.extname(imagePath).toLocaleLowerCase()] ?? 'application/octet-stream');
+            response.setHeader('Cache-Control', 'no-store');
+            fs.createReadStream(imagePath).pipe(response);
+          };
+
+          server.middlewares.use('/api/project-image', (request, response) => {
+            const origin = request.headers.origin;
+            if (origin && new URL(origin).host !== request.headers.host) {
+              response.writeHead(403).end('Same-origin access only');
+              return;
+            }
+            if (request.method !== 'GET') {
+              response.writeHead(405).end('Method not allowed');
+              return;
+            }
+            try {
+              const url = new URL(request.url ?? '/', 'http://localhost');
+              const assetId = url.searchParams.get('id')?.trim();
+              if (assetId) {
+                if (!/^[a-z0-9_-]+$/i.test(assetId)) {
+                  response.writeHead(400).end('Invalid project asset ID');
+                  return;
+                }
+                const aliasFiles = fs.existsSync(projectAssetLinksPath)
+                  ? fs.readdirSync(projectAssetLinksPath)
+                    .filter((entry) => path.parse(entry).name.toLocaleLowerCase() === assetId.toLocaleLowerCase())
+                    .map((entry) => path.join(projectAssetLinksPath, entry))
+                    .filter((entry) => fs.statSync(entry).isFile())
+                  : [];
+                if (aliasFiles.length === 1) {
+                  sendProjectImage(aliasFiles[0], response);
+                  return;
+                }
+                if (aliasFiles.length > 1) {
+                  response.writeHead(409).end('More than one numbered link has this ID');
+                  return;
+                }
+                response.writeHead(404).end('Numbered project image is not registered');
+                return;
+              }
+              const sha256 = url.searchParams.get('sha256')?.trim().toLocaleLowerCase();
+              if (sha256) {
+                if (!/^[a-f0-9]{64}$/.test(sha256)) {
+                  response.writeHead(400).end('Invalid SHA-256 image hash');
+                  return;
+                }
+                const imagePath = readProjectImageIndex().byHash.get(sha256);
+                if (!imagePath) {
+                  response.writeHead(404).end('Original image hash not found in the project folder');
+                  return;
+                }
+                sendProjectImage(imagePath, response);
+                return;
+              }
+              const name = url.searchParams.get('name')?.trim();
+              if (!name || path.basename(name) !== name) {
+                response.writeHead(400).end('Image file name required');
+                return;
+              }
+              const matches = readProjectImageIndex().byName.get(name.toLocaleLowerCase()) ?? [];
+              if (matches.length === 0) {
+                response.writeHead(404).end('Original image not found in the project folder');
+                return;
+              }
+              if (matches.length > 1) {
+                response.writeHead(409).end('Multiple project images have this file name');
+                return;
+              }
+              sendProjectImage(matches[0], response);
+            } catch (error) {
+              response.writeHead(500).end(error instanceof Error ? error.message : 'Unable to read project image');
+            }
+          });
+
+          server.middlewares.use('/api/register-project-image', (request, response) => {
+            const origin = request.headers.origin;
+            if (origin && new URL(origin).host !== request.headers.host) {
+              response.writeHead(403).end('Same-origin access only');
+              return;
+            }
+            if (request.method !== 'POST') {
+              response.writeHead(405).end('Method not allowed');
+              return;
+            }
+            let body = '';
+            request.on('data', (chunk: Buffer) => {
+              body += chunk.toString();
+              if (body.length > 20_000) request.destroy();
+            });
+            request.on('end', () => {
+              try {
+                const payload = JSON.parse(body) as { assetId?: string; fileName?: string; sha256?: string };
+                const assetId = payload.assetId?.trim() ?? '';
+                const fileName = payload.fileName?.trim() ?? '';
+                const sha256 = payload.sha256?.trim().toLocaleLowerCase() ?? '';
+                if (!/^[a-z0-9_-]+$/i.test(assetId) || !fileName || path.basename(fileName) !== fileName || (sha256 && !/^[a-f0-9]{64}$/.test(sha256))) {
+                  response.writeHead(400).end('Invalid numbered image mapping');
+                  return;
+                }
+                const imageIndex = readProjectImageIndex();
+                const byHash = sha256 ? imageIndex.byHash.get(sha256) : undefined;
+                const matchingNames = imageIndex.byName.get(fileName.toLocaleLowerCase()) ?? [];
+                const source = sha256 ? byHash ?? null : matchingNames.length === 1 ? matchingNames[0] : null;
+                if (!source) {
+                  response.writeHead(matchingNames.length > 1 ? 409 : 404).end(matchingNames.length > 1
+                    ? 'Duplicate file names require an exact uploaded image hash'
+                    : 'Original image is not yet in the project folder');
+                  return;
+                }
+                fs.mkdirSync(projectAssetLinksPath, { recursive: true });
+                const extension = path.extname(source).toLocaleLowerCase();
+                const aliasPath = path.join(projectAssetLinksPath, `${assetId}${extension}`);
+                const matchingAliases = fs.readdirSync(projectAssetLinksPath)
+                  .filter((entry) => path.parse(entry).name.toLocaleLowerCase() === assetId.toLocaleLowerCase());
+                for (const entry of matchingAliases) fs.unlinkSync(path.join(projectAssetLinksPath, entry));
+                fs.linkSync(source, aliasPath);
+                response.setHeader('Content-Type', 'application/json; charset=utf-8');
+                response.end(JSON.stringify({ ok: true, assetId, sourceName: path.basename(source) }));
+              } catch (error) {
+                response.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+                response.end(JSON.stringify({ ok: false, error: error instanceof Error ? error.message : 'Unable to register project image' }));
+              }
+            });
+          });
 
           server.middlewares.use('/api/portfolio-snapshot', (request, response) => {
             const origin = request.headers.origin;
@@ -78,18 +251,112 @@ export default defineConfig(() => {
                 if (!Number.isInteger(state.version) || !Array.isArray(state.pages) || !Array.isArray(state.chapters) || !state.settings || !state.crops) {
                   throw new Error('作品集数据格式无效');
                 }
-                const destination = path.resolve(__dirname, 'src/data/portfolioSnapshot.json');
+                fs.mkdirSync(projectDataPath, { recursive: true });
+                const destination = snapshotPath;
+                if (fs.existsSync(destination)) {
+                  const backupsPath = path.join(projectDataPath, 'backups');
+                  fs.mkdirSync(backupsPath, { recursive: true });
+                  const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+                  fs.copyFileSync(destination, path.join(backupsPath, `project-${timestamp}.json`));
+                }
                 const temporary = `${destination}.tmp`;
                 fs.writeFileSync(temporary, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
                 fs.renameSync(temporary, destination);
                 cachedSnapshot = null;
                 response.setHeader('Content-Type', 'application/json; charset=utf-8');
-                response.end(JSON.stringify({ ok: true, path: 'src/data/portfolioSnapshot.json', pages: state.pages.length }));
+                response.end(JSON.stringify({ ok: true, path: '个人zine/01-项目数据/project.json', pages: state.pages.length }));
               } catch (error) {
                 response.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
                 response.end(JSON.stringify({ ok: false, error: error instanceof Error ? error.message : '保存失败' }));
               }
             });
+          });
+
+          server.middlewares.use('/api/save-project-output', (request, response) => {
+            const origin = request.headers.origin;
+            if (origin && new URL(origin).host !== request.headers.host) {
+              response.writeHead(403).end('Same-origin access only');
+              return;
+            }
+            if (request.method !== 'POST') {
+              response.writeHead(405).end('Method not allowed');
+              return;
+            }
+            try {
+              const url = new URL(request.url ?? '/', 'http://localhost');
+              const name = url.searchParams.get('name')?.trim();
+              if (!name || path.basename(name) !== name || /[<>:"/\\|?*\x00-\x1f]/.test(name)) {
+                response.writeHead(400).end('A safe output file name is required');
+                return;
+              }
+              fs.mkdirSync(projectOutputPath, { recursive: true });
+              const destination = path.join(projectOutputPath, name);
+              const temporary = `${destination}.${process.pid}.tmp`;
+              const output = fs.createWriteStream(temporary);
+              output.on('error', (error) => {
+                fs.rmSync(temporary, { force: true });
+                if (!response.headersSent) response.writeHead(500);
+                response.end(error.message);
+              });
+              output.on('finish', () => {
+                try {
+                  fs.renameSync(temporary, destination);
+                  response.setHeader('Content-Type', 'application/json; charset=utf-8');
+                  response.end(JSON.stringify({ ok: true, path: `个人zine/02-产出/${name}` }));
+                } catch (error) {
+                  fs.rmSync(temporary, { force: true });
+                  response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+                  response.end(error instanceof Error ? error.message : 'Unable to save project output');
+                }
+              });
+              request.pipe(output);
+            } catch (error) {
+              response.writeHead(500).end(error instanceof Error ? error.message : 'Unable to save project output');
+            }
+          });
+
+          server.middlewares.use('/api/save-project-backup', (request, response) => {
+            const origin = request.headers.origin;
+            if (origin && new URL(origin).host !== request.headers.host) {
+              response.writeHead(403).end('Same-origin access only');
+              return;
+            }
+            if (request.method !== 'POST') {
+              response.writeHead(405).end('Method not allowed');
+              return;
+            }
+            try {
+              const url = new URL(request.url ?? '/', 'http://localhost');
+              const name = url.searchParams.get('name')?.trim();
+              if (!name || path.basename(name) !== name || /[<>:"/\\|?*\x00-\x1f]/.test(name)) {
+                response.writeHead(400).end('A safe backup file name is required');
+                return;
+              }
+              const backupsPath = path.join(projectDataPath, 'backups');
+              fs.mkdirSync(backupsPath, { recursive: true });
+              const destination = path.join(backupsPath, name);
+              const temporary = `${destination}.${process.pid}.tmp`;
+              const output = fs.createWriteStream(temporary);
+              output.on('error', (error) => {
+                fs.rmSync(temporary, { force: true });
+                if (!response.headersSent) response.writeHead(500);
+                response.end(error.message);
+              });
+              output.on('finish', () => {
+                try {
+                  fs.renameSync(temporary, destination);
+                  response.setHeader('Content-Type', 'application/json; charset=utf-8');
+                  response.end(JSON.stringify({ ok: true, path: `个人zine/01-项目数据/backups/${name}` }));
+                } catch (error) {
+                  fs.rmSync(temporary, { force: true });
+                  response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+                  response.end(error instanceof Error ? error.message : 'Unable to save project backup');
+                }
+              });
+              request.pipe(output);
+            } catch (error) {
+              response.writeHead(500).end(error instanceof Error ? error.message : 'Unable to save project backup');
+            }
           });
         },
       },
@@ -125,6 +392,7 @@ export default defineConfig(() => {
     server: {
       hmr: true,
       watch: {},
+      fs: { allow: [path.resolve(__dirname, '..')] },
     },
   };
 });

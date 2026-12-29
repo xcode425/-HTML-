@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { RotateCcw, Upload, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ImagePlus, RotateCcw, Upload, Trash2 } from 'lucide-react';
 import { CropState, PortfolioChapter, PortfolioPage } from '../types/portfolio';
 import { clampOffsetsForCrop, computeImagePlacementMm, resolvePageGeometry } from '../lib/templates';
 
@@ -7,12 +7,17 @@ interface CropInspectorViewProps {
   chapters: PortfolioChapter[];
   pages: PortfolioPage[];
   images: Record<string, string>;
+  imageCollections: Record<string, string[]>;
   crops: Record<string, CropState>;
   selectedSlotId: string | null;
   onSelectSlot: (slotId: string, pageId: string) => void;
   onUpdateCrop: (slotId: string, patch: Partial<CropState>) => void;
   onResetCrop: (slotId: string) => void;
   onUploadSingle: (slotId: string, file: File) => void;
+  onUploadMultiple: (slotId: string, files: File[]) => void;
+  onSelectImage: (slotId: string, index: number) => void;
+  onMoveImage: (slotId: string, fromIndex: number, toIndex: number) => void;
+  onRemoveImageAt: (slotId: string, index: number) => void;
   onRemoveImage: (slotId: string) => void;
 }
 
@@ -20,18 +25,24 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
   chapters,
   pages,
   images,
+  imageCollections,
   crops,
   selectedSlotId,
   onSelectSlot,
   onUpdateCrop,
   onResetCrop,
   onUploadSingle,
+  onUploadMultiple,
+  onSelectImage,
+  onMoveImage,
+  onRemoveImageAt,
   onRemoveImage,
 }) => {
   const [filter, setFilter] = useState<'all' | 'mapped' | 'empty'>('all');
   const [isDragging, setIsDragging] = useState(false);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const multiFileInputRef = useRef<HTMLInputElement | null>(null);
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -73,6 +84,8 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
 
   const activeSrc = activeItem ? images[activeItem.slot.id] : undefined;
   const activeCrop = activeItem ? crops[activeItem.slot.id] : undefined;
+  const activeCollection = activeItem ? imageCollections[activeItem.slot.id] ?? [] : [];
+  const activeImageIndex = Math.min(activeCrop?.activeImageIndex ?? 0, Math.max(0, activeCollection.length - 1));
   const effectiveW = activeItem ? activeItem.slot.spreadSpan?.totalW ?? activeItem.slot.w : 1;
   const effectiveH = activeItem ? activeItem.slot.spreadSpan?.totalH ?? activeItem.slot.h : 1;
 
@@ -140,11 +153,19 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
     onUpdateCrop(activeItem.slot.id, { scale: nextScale, ...clamped });
   };
 
+  const handleFitImage = () => {
+    if (!activeCrop?.naturalWidth || !activeCrop.naturalHeight) return;
+    const imageRatio = activeCrop.naturalWidth / activeCrop.naturalHeight;
+    const frameRatio = effectiveW / effectiveH;
+    const containScale = imageRatio > frameRatio ? frameRatio / imageRatio : imageRatio / frameRatio;
+    handleZoomChange(Math.max(0.01, Math.min(1, containScale)));
+  };
+
   const handleWheel = (e: React.WheelEvent) => {
     if (!activeCrop) return;
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.08 : -0.08;
-    const next = Math.max(1, Math.min(4, Number((activeCrop.scale + delta).toFixed(3))));
+    const next = Math.max(0.01, Math.min(4, Number((activeCrop.scale + delta).toFixed(3))));
     handleZoomChange(next);
   };
 
@@ -259,8 +280,24 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                   <Upload className="h-3.5 w-3.5" />
                   <span>{activeSrc ? '更换图片' : '上传图片'}</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => multiFileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D4D0] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors whitespace-nowrap"
+                  title="向当前图片框追加多张图片"
+                >
+                  <ImagePlus className="h-3.5 w-3.5" />
+                  <span>追加多图</span>
+                </button>
                 {activeSrc && (
                   <>
+                    <button
+                      type="button"
+                      onClick={handleFitImage}
+                      className="rounded-md border border-[#D4D4D0] bg-white px-3 py-1.5 text-xs font-medium text-[#52525B] hover:text-[#18181B] transition-colors whitespace-nowrap"
+                    >
+                      完整显示
+                    </button>
                     <button
                       type="button"
                       onClick={() => onResetCrop(activeItem.slot.id)}
@@ -316,6 +353,7 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                       top: `${(placement.top / effectiveH) * 100}%`,
                       width: `${(placement.width / effectiveW) * 100}%`,
                       height: `${(placement.height / effectiveH) * 100}%`,
+                      opacity: (activeCrop.opacity ?? 1) * 0.2,
                     }}
                   />
                 )}
@@ -334,6 +372,7 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                           top: `${(placement.top / effectiveH) * 100}%`,
                           width: `${(placement.width / effectiveW) * 100}%`,
                           height: `${(placement.height / effectiveH) * 100}%`,
+                          opacity: activeCrop.opacity ?? 1,
                         }}
                       />
                       {/* Drafting rule-of-thirds overlay */}
@@ -357,13 +396,72 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
               </div>
             </div>
 
+            {activeCollection.length > 0 && (
+              <div className="border-t border-[#E2E2DE] bg-white px-6 py-3">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <span className="text-xs font-medium text-[#52525B]">
+                    当前框图片顺序 · {activeCollection.length} 张
+                  </span>
+                  <span className="text-[11px] text-[#A1A1AA]">点缩略图切换版面显示</span>
+                </div>
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {activeCollection.map((src, index) => (
+                    <div
+                      key={`${activeItem.slot.id}-${index}`}
+                      className={`flex shrink-0 items-center gap-2 rounded-md border p-1.5 ${
+                        index === activeImageIndex ? 'border-[#1D4ED8] bg-[#EFF6FF]' : 'border-[#E2E2DE] bg-white'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onSelectImage(activeItem.slot.id, index)}
+                        className="flex items-center gap-2 text-left"
+                        aria-label={`显示第 ${index + 1} 张图片`}
+                      >
+                        <img src={src} alt="" className="h-10 w-14 rounded-sm object-cover" />
+                        <span className="font-mono text-[11px] text-[#52525B]">{String(index + 1).padStart(2, '0')}</span>
+                      </button>
+                      <div className="flex flex-col">
+                        <button
+                          type="button"
+                          disabled={index === 0}
+                          onClick={() => onMoveImage(activeItem.slot.id, index, index - 1)}
+                          className="rounded p-0.5 text-[#52525B] hover:bg-[#E4E4E7] disabled:opacity-30"
+                          aria-label={`第 ${index + 1} 张上移`}
+                        >
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={index === activeCollection.length - 1}
+                          onClick={() => onMoveImage(activeItem.slot.id, index, index + 1)}
+                          className="rounded p-0.5 text-[#52525B] hover:bg-[#E4E4E7] disabled:opacity-30"
+                          aria-label={`第 ${index + 1} 张下移`}
+                        >
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveImageAt(activeItem.slot.id, index)}
+                        className="rounded p-1 text-[#A1A1AA] hover:bg-red-50 hover:text-[#B91C1C]"
+                        aria-label={`删除第 ${index + 1} 张图片`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Bottom numeric parameter bar */}
-            <div className="flex flex-col gap-4 border-t border-[#E2E2DE] bg-white px-6 py-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[#E2E2DE] bg-white px-6 py-4">
               <div className="flex flex-1 items-center gap-4 max-w-md">
                 <span className="text-xs font-medium text-[#52525B] whitespace-nowrap">缩放</span>
                 <input
                   type="range"
-                  min={1}
+                  min={0.01}
                   max={4}
                   step={0.01}
                   disabled={!activeCrop}
@@ -374,6 +472,24 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
                 />
                 <span className="w-12 text-right font-mono text-xs text-[#18181B] tabular-nums">
                   {activeCrop ? `${Math.round(activeCrop.scale * 100)}%` : '—'}
+                </span>
+              </div>
+
+              <div className="flex min-w-[260px] flex-1 items-center gap-3">
+                <span className="text-xs font-medium text-[#52525B] whitespace-nowrap">透明度</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  disabled={!activeCrop}
+                  value={Math.round((activeCrop?.opacity ?? 1) * 100)}
+                  onChange={(e) => activeItem && onUpdateCrop(activeItem.slot.id, { opacity: Number(e.target.value) / 100 })}
+                  className="flex-1 accent-[#1D4ED8]"
+                  aria-label="图片透明度"
+                />
+                <span className="w-10 text-right font-mono text-xs text-[#18181B] tabular-nums">
+                  {activeCrop ? `${Math.round((activeCrop.opacity ?? 1) * 100)}%` : '—'}
                 </span>
               </div>
 
@@ -401,6 +517,18 @@ export const CropInspectorView: React.FC<CropInspectorViewProps> = ({
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) onUploadSingle(activeItem.slot.id, file);
+                e.target.value = '';
+              }}
+            />
+            <input
+              ref={multiFileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []).filter((file) => file.type.startsWith('image/'));
+                if (files.length > 0) onUploadMultiple(activeItem.slot.id, files);
                 e.target.value = '';
               }}
             />

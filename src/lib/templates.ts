@@ -7627,7 +7627,7 @@ export function computeImagePlacementMm(
   offsetX: number,
   offsetY: number
 ): { left: number; top: number; width: number; height: number } {
-  const safeScale = Math.max(1, scale || 1);
+  const safeScale = Math.max(0.01, scale || 1);
   if (!naturalW || !naturalH) {
     return { left: 0, top: 0, width: frameW * safeScale, height: frameH * safeScale };
   }
@@ -7717,8 +7717,8 @@ export function clampOffsetsForCrop(
   const imgRatio = naturalW / naturalH;
   const baseW = imgRatio > frameRatio ? frameH * imgRatio : frameW;
   const baseH = imgRatio > frameRatio ? frameH : frameW / imgRatio;
-  const width = baseW * Math.max(1, scale);
-  const height = baseH * Math.max(1, scale);
+  const width = baseW * Math.max(0.01, scale);
+  const height = baseH * Math.max(0.01, scale);
   const maxNormX = Math.max(0, (width - frameW) / 2 / frameW);
   const maxNormY = Math.max(0, (height - frameH) / 2 / frameH);
   return {

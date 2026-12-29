@@ -25,6 +25,7 @@ import {
   PageTemplateId,
   PortfolioDocumentState,
   PortfolioPage,
+  SlotImageMetadata,
   StudioSettings,
   TextFrameGeometryPatch,
   TextFrameDef,
@@ -41,10 +42,18 @@ import {
 import {
   clearAllSlotImages,
   deleteSlotImage,
+  appendSlotImages,
   loadAllSlotImages,
-  readFileAsDataUrl,
+  removeSlotImageAt as deleteSlotImageAt,
+  reorderSlotImages,
+  replaceSlotImageAt,
+  readImageDimensions,
+  readFileAsThumbnailDataUrl,
   saveSlotImage,
 } from './lib/imageStore';
+import { resolveImagesForExport } from './lib/projectImages';
+import { saveProjectBackup, saveProjectOutput } from './lib/projectOutput';
+import { createProjectAssetId, hashProjectImage, registerProjectImageAsset } from './lib/projectAssets';
 import {
   downloadTextFile,
   getNextSlotId,
@@ -193,6 +202,9 @@ export default function App() {
     });
   }, []);
   const [images, setImages] = useState<Record<string, string>>({});
+  const [imageCollections, setImageCollections] = useState<Record<string, string[]>>({});
+  const imageCollectionsRef = useRef(imageCollections);
+  imageCollectionsRef.current = imageCollections;
   const [activeTab, setActiveTab] = useState<ActiveTab>('preview');
   const [selectedPageId, setSelectedPageId] = useState<string | null>(() => {
     const selectedIds = new Set(state.chapters.filter((c) => c.selected).map((c) => c.id));
@@ -243,8 +255,16 @@ export default function App() {
   useEffect(() => {
     let active = true;
     loadAllSlotImages()
-      .then((loaded) => {
-        if (active) setImages(loaded);
+      .then((loadedCollections) => {
+        if (!active) return;
+        setImageCollections(loadedCollections);
+        const loadedImages = Object.fromEntries(Object.entries(loadedCollections).flatMap(([slotId, collection]) => {
+          const savedIndex = stateRef.current.crops[slotId]?.activeImageIndex ?? 0;
+          const activeIndex = Math.max(0, Math.min(savedIndex, collection.length - 1));
+          const dataUrl = collection[activeIndex];
+          return dataUrl ? [[slotId, dataUrl]] : [];
+        }));
+        setImages(loadedImages);
       })
       .catch(() => {
         // Ignore IndexedDB unavailable error gracefully
@@ -862,8 +882,14 @@ export default function App() {
 
   const uploadBackgroundImage = async (pageId: string, file: File) => {
     try {
-      const { dataUrl } = await readFileAsDataUrl(file);
+      const [{ dataUrl }, sourceHash] = await Promise.all([
+        readFileAsThumbnailDataUrl(file),
+        hashProjectImage(file),
+      ]);
       const bgKey = getPageBackgroundImageKey(pageId);
+      const page = stateRef.current.pages.find((item) => item.id === pageId);
+      const imageAssetId = `BG-${page?.code ?? pageId}`;
+      const linked = await registerProjectImageAsset(imageAssetId, file.name, sourceHash);
       await saveSlotImage(bgKey, dataUrl);
       setImages((prev) => ({ ...prev, [bgKey]: dataUrl }));
       setState((prev) => ({
@@ -877,12 +903,17 @@ export default function App() {
                   imageOpacity: p.background?.imageOpacity ?? 1,
                   imageFit: p.background?.imageFit ?? 'cover',
                   inkMode: p.background?.inkMode ?? 'auto',
+                  imageFileName: file.name,
+                  imageSha256: sourceHash,
+                  imageAssetId,
                 },
               }
             : p
         ),
       }));
-      setBatchNotice(`已更新页面背景图（${file.name}）。`);
+      setBatchNotice(linked
+        ? `已更新页面背景图（${file.name}），素材编号 ${imageAssetId} 已关联项目原图。`
+        : `已更新页面背景图（${file.name}）。素材已记录，项目中暂未匹配到原图，稍后放入项目文件夹即可。`);
     } catch {
       setBatchNotice(`读取背景图 ${file.name} 失败，请检查格式。`);
     }
@@ -896,6 +927,12 @@ export default function App() {
       delete next[bgKey];
       return next;
     });
+    setState((prev) => ({
+      ...prev,
+      pages: prev.pages.map((page) => page.id === pageId && page.background
+        ? { ...page, background: { ...page.background, imageFileName: undefined, imageSha256: undefined, imageAssetId: undefined } }
+        : page),
+    }));
   };
 
   const updateGlobalFonts = (patch: Partial<FontSettings>) => {
@@ -1205,29 +1242,358 @@ export default function App() {
 
   const uploadFileToSlot = async (slotId: string, file: File) => {
     try {
-      const { dataUrl, naturalWidth, naturalHeight } = await readFileAsDataUrl(file);
-      await saveSlotImage(slotId, dataUrl);
+      const [{ dataUrl, naturalWidth, naturalHeight }, sourceHash] = await Promise.all([
+        readFileAsThumbnailDataUrl(file),
+        hashProjectImage(file),
+      ]);
+      const existingCollection = imageCollectionsRef.current[slotId] ?? (images[slotId] ? [images[slotId]] : []);
+      const previousCrop = stateRef.current.crops[slotId];
+      const previousMetadata = stateRef.current.slotImageMetadata?.[slotId] ?? [];
+      const activeIndex = Math.max(0, Math.min(
+        previousCrop?.activeImageIndex ?? 0,
+        Math.max(0, existingCollection.length - 1)
+      ));
+      const assetId = previousMetadata[activeIndex]?.assetId
+        || previousCrop?.assetId
+        || createProjectAssetId(slotId, activeIndex + 1);
+      const linked = await registerProjectImageAsset(assetId, file.name, sourceHash);
+      const nextCollection = await replaceSlotImageAt(slotId, activeIndex, dataUrl);
       setImages((prev) => ({ ...prev, [slotId]: dataUrl }));
+      const nextCollections = { ...imageCollectionsRef.current, [slotId]: nextCollection };
+      imageCollectionsRef.current = nextCollections;
+      setImageCollections(nextCollections);
       setState((prev) => ({
         ...prev,
+        slotImageMetadata: {
+          ...(prev.slotImageMetadata ?? {}),
+          [slotId]: (() => {
+            const metadata = [...(prev.slotImageMetadata?.[slotId] ?? [])];
+            while (metadata.length < nextCollection.length) {
+              const itemIndex = metadata.length;
+              const isExistingActiveImage = itemIndex === previousCrop?.activeImageIndex;
+              metadata.push({
+                scale: isExistingActiveImage ? previousCrop?.scale ?? 1 : 1,
+                offsetX: isExistingActiveImage ? previousCrop?.offsetX ?? 0 : 0,
+                offsetY: isExistingActiveImage ? previousCrop?.offsetY ?? 0 : 0,
+                naturalWidth: isExistingActiveImage ? previousCrop?.naturalWidth ?? naturalWidth : naturalWidth,
+                naturalHeight: isExistingActiveImage ? previousCrop?.naturalHeight ?? naturalHeight : naturalHeight,
+                fileName: isExistingActiveImage ? previousCrop?.fileName ?? `${slotId}-${itemIndex + 1}.jpg` : `${slotId}-${itemIndex + 1}.jpg`,
+                assetId: previousMetadata[itemIndex]?.assetId || createProjectAssetId(slotId, itemIndex + 1),
+                mimeType: isExistingActiveImage ? previousCrop?.mimeType ?? 'image/jpeg' : 'image/jpeg',
+                updatedAt: Date.now(),
+                opacity: isExistingActiveImage ? previousCrop?.opacity ?? 1 : 1,
+              });
+            }
+            metadata[activeIndex] = {
+              scale: 1,
+              offsetX: 0,
+              offsetY: 0,
+              fileName: file.name,
+              assetId,
+              sourceHash,
+              mimeType: file.type || 'image/jpeg',
+              naturalWidth,
+              naturalHeight,
+              updatedAt: Date.now(),
+              opacity: previousCrop?.opacity ?? 1,
+            };
+            return metadata;
+          })(),
+        },
         crops: {
           ...prev.crops,
           [slotId]: {
+            ...prev.slotImageMetadata?.[slotId]?.[activeIndex],
             scale: 1,
             offsetX: 0,
             offsetY: 0,
             naturalWidth,
             naturalHeight,
             fileName: file.name,
+            assetId,
+            sourceHash,
             mimeType: file.type || 'image/jpeg',
             updatedAt: Date.now(),
+            activeImageIndex: activeIndex,
+            opacity: previousCrop?.opacity ?? 1,
           },
         },
       }));
-      setBatchNotice(`已放置图片到编号 ${slotId}（${file.name}）。`);
+      setBatchNotice(linked
+        ? `已放置图片到图位 ${slotId}，素材编号 ${assetId} 已关联项目原图。`
+        : `已放置图片到图位 ${slotId}，素材编号 ${assetId}。项目文件夹中暂未匹配原图，放入后导出会自动关联。`);
     } catch {
       setBatchNotice(`读取 ${file.name} 失败，请检查图片格式。`);
     }
+  };
+
+  const uploadMultipleFilesToSlot = async (slotId: string, files: File[]) => {
+    const imageFiles = files.filter((file) => file.type.startsWith('image/'));
+    if (imageFiles.length === 0) return;
+    try {
+      const loadedFiles = await Promise.all(imageFiles.map(async (file) => ({
+        file,
+        ...(await readFileAsThumbnailDataUrl(file)),
+        sourceHash: await hashProjectImage(file),
+      })));
+      const storedCollection = await appendSlotImages(
+        slotId,
+        loadedFiles.map((item) => item.dataUrl)
+      );
+      const previousCrop = stateRef.current.crops[slotId];
+      const previousMetadata = (stateRef.current.slotImageMetadata?.[slotId] ?? [])
+        .map((item, itemIndex) => ({
+          ...item,
+          assetId: item.assetId || createProjectAssetId(slotId, itemIndex + 1),
+        }));
+      while (previousMetadata.length < storedCollection.length - loadedFiles.length) {
+        const itemIndex = previousMetadata.length;
+        const isExistingActiveImage = itemIndex === previousCrop?.activeImageIndex;
+        previousMetadata.push({
+          scale: isExistingActiveImage ? previousCrop?.scale ?? 1 : 1,
+          offsetX: isExistingActiveImage ? previousCrop?.offsetX ?? 0 : 0,
+          offsetY: isExistingActiveImage ? previousCrop?.offsetY ?? 0 : 0,
+          fileName: isExistingActiveImage
+            ? previousCrop?.fileName ?? `${slotId}-${itemIndex + 1}.jpg`
+            : `${slotId}-${itemIndex + 1}.jpg`,
+          assetId: previousMetadata[itemIndex]?.assetId || createProjectAssetId(slotId, itemIndex + 1),
+          mimeType: isExistingActiveImage ? previousCrop?.mimeType ?? 'image/jpeg' : 'image/jpeg',
+          naturalWidth: previousCrop?.naturalWidth ?? 1,
+          naturalHeight: previousCrop?.naturalHeight ?? 1,
+          updatedAt: Date.now(),
+          opacity: isExistingActiveImage ? previousCrop?.opacity ?? 1 : 1,
+        });
+      }
+      const highestSequence = previousMetadata.reduce((highest, item, itemIndex) => {
+        const fallback = itemIndex + 1;
+        const suffix = Number(item.assetId?.match(/-(\d+)$/)?.[1] ?? fallback);
+        return Math.max(highest, Number.isFinite(suffix) ? suffix : fallback);
+      }, 0);
+      const nextMetadata = [
+        ...previousMetadata,
+        ...loadedFiles.map(({ file, naturalWidth, naturalHeight, sourceHash }, fileIndex) => ({
+          scale: 1,
+          offsetX: 0,
+          offsetY: 0,
+          fileName: file.name,
+          assetId: createProjectAssetId(slotId, highestSequence + fileIndex + 1),
+          sourceHash,
+          mimeType: file.type || 'image/jpeg',
+          naturalWidth,
+          naturalHeight,
+          updatedAt: Date.now(),
+          opacity: previousCrop?.opacity ?? 1,
+        })),
+      ];
+      const linkResults = await Promise.all(loadedFiles.map((item, fileIndex) => registerProjectImageAsset(
+        nextMetadata[previousMetadata.length + fileIndex].assetId || createProjectAssetId(slotId, highestSequence + fileIndex + 1),
+        item.file.name,
+        item.sourceHash
+      )));
+      const activeIndex = storedCollection.length - 1;
+      const active = loadedFiles[loadedFiles.length - 1];
+      const nextCollections = { ...imageCollectionsRef.current, [slotId]: storedCollection };
+      imageCollectionsRef.current = nextCollections;
+      setImageCollections(nextCollections);
+      setImages((prev) => ({ ...prev, [slotId]: active.dataUrl }));
+      setState((prev) => ({
+        ...prev,
+        slotImageMetadata: { ...(prev.slotImageMetadata ?? {}), [slotId]: nextMetadata },
+        crops: {
+          ...prev.crops,
+          [slotId]: {
+            scale: 1,
+            offsetX: 0,
+            offsetY: 0,
+            naturalWidth: active.naturalWidth,
+            naturalHeight: active.naturalHeight,
+            fileName: active.file.name,
+            assetId: nextMetadata[activeIndex]?.assetId,
+            sourceHash: active.sourceHash,
+            mimeType: active.file.type || 'image/jpeg',
+            updatedAt: Date.now(),
+            activeImageIndex: activeIndex,
+            opacity: previousCrop?.opacity ?? 1,
+          },
+        },
+      }));
+      const linkedCount = linkResults.filter(Boolean).length;
+      setBatchNotice(`已向图位 ${slotId} 追加 ${loadedFiles.length} 张图片，可在裁切面板中调整顺序。已关联 ${linkedCount}/${loadedFiles.length} 张项目原图。`);
+    } catch {
+      setBatchNotice(`追加图片到 ${slotId} 失败，请检查图片格式或存储空间。`);
+    }
+  };
+
+  const selectSlotImage = async (slotId: string, index: number) => {
+    const collection = imageCollectionsRef.current[slotId] ?? [];
+    const dataUrl = collection[index];
+    if (!dataUrl) return;
+    const currentCrop = stateRef.current.crops[slotId];
+    const metadata = stateRef.current.slotImageMetadata?.[slotId]?.[index];
+    let dimensions = {
+      naturalWidth: metadata?.naturalWidth ?? 0,
+      naturalHeight: metadata?.naturalHeight ?? 0,
+    };
+    if (!dimensions.naturalWidth || !dimensions.naturalHeight) {
+      try {
+        dimensions = await readImageDimensions(dataUrl);
+      } catch {
+        dimensions = {
+          naturalWidth: currentCrop?.naturalWidth ?? 1,
+          naturalHeight: currentCrop?.naturalHeight ?? 1,
+        };
+      }
+    }
+    const selectedMetadata: SlotImageMetadata = metadata ?? {
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      fileName: `${slotId}-${index + 1}.jpg`,
+      assetId: createProjectAssetId(slotId, index + 1),
+      mimeType: 'image/jpeg',
+      ...dimensions,
+      updatedAt: Date.now(),
+      opacity: currentCrop?.opacity ?? 1,
+    };
+    setImages((prev) => ({ ...prev, [slotId]: dataUrl }));
+    setState((prev) => ({
+      ...prev,
+      slotImageMetadata: {
+        ...(prev.slotImageMetadata ?? {}),
+        [slotId]: (() => {
+          const nextMetadata = [...(prev.slotImageMetadata?.[slotId] ?? [])];
+          while (nextMetadata.length <= index) {
+            const itemIndex = nextMetadata.length;
+            nextMetadata.push({
+              scale: 1,
+              offsetX: 0,
+              offsetY: 0,
+              fileName: `${slotId}-${itemIndex + 1}.jpg`,
+              assetId: createProjectAssetId(slotId, itemIndex + 1),
+              mimeType: 'image/jpeg',
+              ...dimensions,
+              updatedAt: Date.now(),
+              opacity: currentCrop?.opacity ?? 1,
+            });
+          }
+          nextMetadata[index] = selectedMetadata;
+          return nextMetadata;
+        })(),
+      },
+      crops: {
+        ...prev.crops,
+        [slotId]: {
+          ...selectedMetadata,
+          updatedAt: Date.now(),
+          activeImageIndex: index,
+        },
+      },
+    }));
+  };
+
+  const moveSlotImage = async (slotId: string, fromIndex: number, toIndex: number) => {
+    const nextCollection = await reorderSlotImages(slotId, fromIndex, toIndex);
+    const nextCollections = { ...imageCollectionsRef.current, [slotId]: nextCollection };
+    imageCollectionsRef.current = nextCollections;
+    setImageCollections(nextCollections);
+    const activeIndex = stateRef.current.crops[slotId]?.activeImageIndex ?? 0;
+    const nextActiveIndex = activeIndex === fromIndex
+      ? toIndex
+      : fromIndex < toIndex && activeIndex > fromIndex && activeIndex <= toIndex
+        ? activeIndex - 1
+        : fromIndex > toIndex && activeIndex >= toIndex && activeIndex < fromIndex
+          ? activeIndex + 1
+          : activeIndex;
+    setState((prev) => {
+      const metadata = (prev.slotImageMetadata?.[slotId] ?? []).map((item, itemIndex) => ({
+        ...item,
+        assetId: item.assetId || createProjectAssetId(slotId, itemIndex + 1),
+      }));
+      if (fromIndex >= 0 && fromIndex < metadata.length && toIndex >= 0 && toIndex < metadata.length) {
+        const [item] = metadata.splice(fromIndex, 1);
+        metadata.splice(toIndex, 0, item);
+      }
+      return {
+        ...prev,
+        slotImageMetadata: { ...(prev.slotImageMetadata ?? {}), [slotId]: metadata },
+        crops: prev.crops[slotId]
+          ? {
+              ...prev.crops,
+              [slotId]: {
+                ...prev.crops[slotId],
+                ...metadata[nextActiveIndex],
+                activeImageIndex: nextActiveIndex,
+              },
+            }
+          : prev.crops,
+      };
+    });
+  };
+
+  const removeSlotImageAt = async (slotId: string, index: number) => {
+    const nextCollection = await deleteSlotImageAt(slotId, index);
+    const nextCollections = { ...imageCollectionsRef.current };
+    if (nextCollection.length > 0) nextCollections[slotId] = nextCollection;
+    else delete nextCollections[slotId];
+    imageCollectionsRef.current = nextCollections;
+    setImageCollections(nextCollections);
+
+    const previousCrop = stateRef.current.crops[slotId];
+    const oldActiveIndex = previousCrop?.activeImageIndex ?? 0;
+    const nextActiveIndex = Math.max(0, Math.min(
+      oldActiveIndex === index ? index : oldActiveIndex > index ? oldActiveIndex - 1 : oldActiveIndex,
+      nextCollection.length - 1
+    ));
+    const nextImage = nextCollection[nextActiveIndex];
+    const previousMetadata = [...(stateRef.current.slotImageMetadata?.[slotId] ?? [])];
+    previousMetadata.splice(index, 1);
+    const nextMetadata = previousMetadata[nextActiveIndex];
+    let dimensions = {
+      naturalWidth: nextMetadata?.naturalWidth ?? previousCrop?.naturalWidth ?? 1,
+      naturalHeight: nextMetadata?.naturalHeight ?? previousCrop?.naturalHeight ?? 1,
+    };
+    if (nextImage && !nextMetadata) {
+      try {
+        dimensions = await readImageDimensions(nextImage);
+      } catch {
+        // Keep the previous dimensions as a usable fallback.
+      }
+    }
+    setImages((prev) => {
+      const next = { ...prev };
+      if (nextImage) next[slotId] = nextImage;
+      else delete next[slotId];
+      return next;
+    });
+    setState((prev) => {
+      const slotImageMetadata = { ...(prev.slotImageMetadata ?? {}) };
+      if (nextMetadata) slotImageMetadata[slotId] = previousMetadata;
+      else delete slotImageMetadata[slotId];
+      const crops = { ...prev.crops };
+      if (nextImage) {
+        crops[slotId] = {
+          ...(oldActiveIndex === index && nextMetadata
+            ? nextMetadata
+            : {
+                scale: oldActiveIndex === index ? 1 : previousCrop?.scale ?? 1,
+                offsetX: oldActiveIndex === index ? 0 : previousCrop?.offsetX ?? 0,
+                offsetY: oldActiveIndex === index ? 0 : previousCrop?.offsetY ?? 0,
+                fileName: nextMetadata?.fileName ?? `${slotId}-${nextActiveIndex + 1}.jpg`,
+                mimeType: nextMetadata?.mimeType ?? 'image/jpeg',
+                naturalWidth: nextMetadata?.naturalWidth ?? dimensions.naturalWidth,
+                naturalHeight: nextMetadata?.naturalHeight ?? dimensions.naturalHeight,
+                updatedAt: Date.now(),
+                opacity: previousCrop?.opacity ?? 1,
+              }),
+          ...dimensions,
+          updatedAt: Date.now(),
+          activeImageIndex: nextActiveIndex,
+        };
+      } else {
+        delete crops[slotId];
+      }
+      return { ...prev, slotImageMetadata, crops };
+    });
   };
 
   const handleBatchUpload = async (fileList: FileList) => {
@@ -1258,11 +1624,23 @@ export default function App() {
     setState((prev) => {
       const existing = prev.crops[slotId];
       if (!existing) return prev;
+      const nextCrop = { ...existing, ...patch, updatedAt: Date.now() };
+      const activeIndex = nextCrop.activeImageIndex ?? 0;
+      const slotMetadata = [...(prev.slotImageMetadata?.[slotId] ?? [])];
+      while (slotMetadata.length <= activeIndex) {
+        slotMetadata.push({
+          ...nextCrop,
+          fileName: `${slotId}-${slotMetadata.length + 1}.jpg`,
+        });
+      }
+      const { activeImageIndex: _activeImageIndex, ...activeMetadata } = nextCrop;
+      slotMetadata[activeIndex] = activeMetadata;
       return {
         ...prev,
+        slotImageMetadata: { ...(prev.slotImageMetadata ?? {}), [slotId]: slotMetadata },
         crops: {
           ...prev.crops,
-          [slotId]: { ...existing, ...patch, updatedAt: Date.now() },
+          [slotId]: nextCrop,
         },
       };
     });
@@ -1283,19 +1661,35 @@ export default function App() {
       delete next[slotId];
       return next;
     });
+    const nextCollections = { ...imageCollectionsRef.current };
+    delete nextCollections[slotId];
+    imageCollectionsRef.current = nextCollections;
+    setImageCollections(nextCollections);
     setState((prev) => {
       const nextCrops = { ...prev.crops };
       delete nextCrops[slotId];
-      return { ...prev, crops: nextCrops };
+      const slotImageMetadata = { ...(prev.slotImageMetadata ?? {}) };
+      delete slotImageMetadata[slotId];
+      return { ...prev, crops: nextCrops, slotImageMetadata };
     });
   };
 
-  const handleExportJson = () => {
+  const handleExportJson = async () => {
+    const content = JSON.stringify(state, null, 2);
+    const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
+    const backupName = `project-${timestamp}.json`;
+    const savedToProject = await saveProjectBackup(
+      backupName,
+      new Blob([content], { type: 'application/json;charset=utf-8' })
+    );
     downloadTextFile(
       'portfolio-layout-config.json',
-      JSON.stringify(state, null, 2),
+      content,
       'application/json;charset=utf-8'
     );
+    setBatchNotice(savedToProject
+      ? `配置备份已保存到个人zine/01-项目数据/backups/${backupName}，并下载到浏览器。`
+      : '配置 JSON 已下载到浏览器。写入个人zine项目数据备份目录失败。');
   };
 
   const handleImportJson = async (file: File) => {
@@ -1322,6 +1716,8 @@ export default function App() {
   const handleResetWorkspace = async () => {
     await clearAllSlotImages().catch(() => undefined);
     setImages({});
+    imageCollectionsRef.current = {};
+    setImageCollections({});
     setState(INITIAL_PORTFOLIO_STATE);
     setSelectedPageId(INITIAL_PORTFOLIO_STATE.pages[0]?.id ?? null);
     setSelectedSlotId(INITIAL_PORTFOLIO_STATE.pages[0]?.slotIds[0] ?? null);
@@ -1348,8 +1744,9 @@ export default function App() {
     }, 80);
   };
 
-  const handleQuickExportHtml = () => {
-    const html = generateStandaloneHtml(state, images, {
+  const handleQuickExportHtml = async () => {
+    const resolved = await resolveImagesForExport(state, images);
+    const html = generateStandaloneHtml(state, resolved.images, {
       embedDataUrls: true,
       includeToolbar: true,
       initialSpreadMode: state.settings.spreadMode,
@@ -1357,7 +1754,18 @@ export default function App() {
       printGuides: state.settings.printGuides,
       initialZoom: state.settings.zoom,
     });
+    const savedToProject = await saveProjectOutput(
+      'portfolio-a4-delivery.html',
+      new Blob([html], { type: 'text/html;charset=utf-8' })
+    );
     downloadTextFile('portfolio-a4-delivery.html', html, 'text/html;charset=utf-8');
+    if (resolved.missingOriginals.length) {
+      setBatchNotice(`有 ${resolved.missingOriginals.length} 张原图未在个人zine项目文件夹中匹配到，HTML 中保留了预览图。${savedToProject ? ' 文件已存入项目产出目录。' : ''}`);
+    } else if (!savedToProject) {
+      setBatchNotice('HTML 已下载到浏览器。写入个人zine项目产出目录失败。');
+    } else {
+      setBatchNotice('HTML 已下载，并已保存到个人zine/02-产出。');
+    }
   };
 
   const handleSaveToProject = async () => {
@@ -1378,15 +1786,25 @@ export default function App() {
   const handleQuickExportJpg = async () => {
     if (!selectedPage) return;
     try {
-      const blob = await renderPageToJpgBlob(selectedPage, images, state.crops, {
+      const resolved = await resolveImagesForExport(state, images);
+      const blob = await renderPageToJpgBlob(selectedPage, resolved.images, state.crops, {
         dpi: 150,
         showGuides: state.settings.printGuides,
         globalFonts: state.settings.fonts,
       });
+      const outputName = `${sanitizeFilename(selectedPage.code)}-${sanitizeFilename(selectedPage.label)}.jpg`;
+      const savedToProject = await saveProjectOutput(outputName, blob);
       await downloadBlob(
         blob,
-        `${sanitizeFilename(selectedPage.code)}-${sanitizeFilename(selectedPage.label)}.jpg`
+        outputName
       );
+      if (resolved.missingOriginals.length) {
+        setBatchNotice(`有 ${resolved.missingOriginals.length} 张原图未在个人zine项目文件夹中匹配到，JPG 中保留了预览图。${savedToProject ? ' 文件已存入项目产出目录。' : ''}`);
+      } else if (!savedToProject) {
+        setBatchNotice('JPG 已下载到浏览器。写入个人zine项目产出目录失败。');
+      } else {
+        setBatchNotice('JPG 已下载，并已保存到个人zine/02-产出。');
+      }
     } catch {
       // Ignore canvas error silently
     }
@@ -2086,7 +2504,7 @@ export default function App() {
                               event.preventDefault();
                               event.stopPropagation();
                               const nextScale = Math.max(
-                                1,
+                                0.01,
                                 Math.min(
                                   4,
                                   Number(
@@ -2473,7 +2891,7 @@ export default function App() {
                           </div>
                           <input
                             type="range"
-                            min={1}
+                            min={0.01}
                             max={4}
                             step={0.01}
                             value={selectedCrop.scale}
@@ -2578,6 +2996,7 @@ export default function App() {
             pages={state.pages}
             images={images}
             crops={state.crops}
+            slotImageMetadata={state.slotImageMetadata}
             batchNotice={batchNotice}
             onToggleChapter={toggleChapter}
             onUpdateChapterNote={updateChapterNote}
@@ -2623,6 +3042,7 @@ export default function App() {
             chapters={state.chapters}
             pages={state.pages}
             images={images}
+            imageCollections={imageCollections}
             crops={state.crops}
             selectedSlotId={selectedSlotId}
             onSelectSlot={(sid, pid) => {
@@ -2632,6 +3052,10 @@ export default function App() {
             onUpdateCrop={updateCrop}
             onResetCrop={resetCrop}
             onUploadSingle={uploadFileToSlot}
+            onUploadMultiple={uploadMultipleFilesToSlot}
+            onSelectImage={selectSlotImage}
+            onMoveImage={moveSlotImage}
+            onRemoveImageAt={removeSlotImageAt}
             onRemoveImage={removeImage}
           />
         )}

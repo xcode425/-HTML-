@@ -6,6 +6,8 @@ import { generateStandaloneHtml } from '../lib/htmlExporter';
 import { downloadBlob, renderPageToJpgBlob, sanitizeFilename } from '../lib/jpgExporter';
 import { downloadTextFile } from '../lib/storage';
 import { getOrderedSelectedPages } from '../lib/templates';
+import { ensureProjectImageLinks, resolveImagesForExport } from '../lib/projectImages';
+import { saveProjectOutput } from '../lib/projectOutput';
 
 interface JsxExportViewProps {
   state: PortfolioDocumentState;
@@ -44,13 +46,23 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
     }
   };
 
-  const handleDownloadJsx = () => {
+  const handleDownloadJsx = async () => {
+    const unlinkedImages = await ensureProjectImageLinks(state);
+    const savedToProject = await saveProjectOutput(
+      'portfolio-a4-layout.jsx',
+      new Blob([report.code], { type: 'text/javascript;charset=utf-8' })
+    );
     downloadTextFile('portfolio-a4-layout.jsx', report.code, 'text/javascript;charset=utf-8');
-    setExportStatus('已导出 InDesign ExtendScript 文件（portfolio-a4-layout.jsx）。');
+    setExportStatus(savedToProject
+      ? unlinkedImages
+        ? `已导出 InDesign JSX 并保存到个人zine/02-产出。有 ${unlinkedImages} 张图尚未关联项目原图。`
+        : '已导出 InDesign JSX，并保存到个人zine/02-产出。'
+      : 'JSX 已下载到浏览器。写入个人zine项目产出目录失败。');
   };
 
-  const handleDownloadHtml = () => {
-    const html = generateStandaloneHtml(state, images, {
+  const handleDownloadHtml = async () => {
+    const resolved = await resolveImagesForExport(state, images);
+    const html = generateStandaloneHtml(state, resolved.images, {
       embedDataUrls: embedImagesInHtml,
       includeToolbar: includeHtmlToolbar,
       initialSpreadMode: state.settings.spreadMode,
@@ -58,28 +70,39 @@ export const JsxExportView: React.FC<JsxExportViewProps> = ({
       printGuides: state.settings.printGuides,
       initialZoom: state.settings.zoom,
     });
-    downloadTextFile('portfolio-a4-delivery.html', html, 'text/html;charset=utf-8');
-    setExportStatus(
-      `已导出静态 A4 HTML 交付稿（共 ${selectedPages.length} 页），画面与版面预览一致，可直接打开查看或打印导出 PDF。`
+    const savedToProject = await saveProjectOutput(
+      'portfolio-a4-delivery.html',
+      new Blob([html], { type: 'text/html;charset=utf-8' })
     );
+    downloadTextFile('portfolio-a4-delivery.html', html, 'text/html;charset=utf-8');
+    setExportStatus(resolved.missingOriginals.length
+      ? `HTML 已导出。有 ${resolved.missingOriginals.length} 张原图未在个人zine项目文件夹中匹配到，使用了预览图。${savedToProject ? ' 已写入项目产出目录。' : ''}`
+      : savedToProject
+        ? `已导出静态 A4 HTML 交付稿（共 ${selectedPages.length} 页），并保存到个人zine/02-产出。`
+        : 'HTML 已下载到浏览器。写入个人zine项目产出目录失败。');
   };
 
   const handleExportAllJpg = async () => {
     if (selectedPages.length === 0 || isExportingJpg) return;
     setIsExportingJpg(true);
     try {
+      const resolved = await resolveImagesForExport(state, images);
+      let savedCount = 0;
       for (let i = 0; i < selectedPages.length; i += 1) {
         const page = selectedPages[i];
         setExportStatus(`正在渲染 JPG ${i + 1} / ${selectedPages.length}（${jpgDpi} DPI）…`);
-        const blob = await renderPageToJpgBlob(page, images, state.crops, {
+        const blob = await renderPageToJpgBlob(page, resolved.images, state.crops, {
           dpi: jpgDpi,
           showGuides: state.settings.printGuides,
           globalFonts: state.settings.fonts,
         });
         const name = `${String(i + 1).padStart(2, '0')}-${sanitizeFilename(page.code)}-${sanitizeFilename(page.label)}.jpg`;
+        if (await saveProjectOutput(name, blob)) savedCount += 1;
         await downloadBlob(blob, name);
       }
-      setExportStatus(`已按 ${jpgDpi} DPI 导出全部 ${selectedPages.length} 张 A4 JPG 图片。`);
+      setExportStatus(resolved.missingOriginals.length
+        ? `JPG 已导出。有 ${resolved.missingOriginals.length} 张原图未在个人zine项目文件夹中匹配到，使用了预览图。已写入项目目录 ${savedCount}/${selectedPages.length} 张。`
+        : `已按 ${jpgDpi} DPI 导出 ${selectedPages.length} 张 A4 JPG，项目目录已保存 ${savedCount} 张。`);
     } catch {
       setExportStatus('JPG 导出过程中出现异常，请重试或降低分辨率至 150 DPI。');
     } finally {

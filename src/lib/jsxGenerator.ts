@@ -1,4 +1,4 @@
-import {
+﻿import {
   A4_HEIGHT_MM,
   A4_WIDTH_MM,
   PortfolioDocumentState,
@@ -15,6 +15,7 @@ import {
   resolveInkIsLight,
 } from './appearance';
 import { extractRichTextStyleRuns, stripRichTags } from './richText';
+import { createProjectAssetId } from './projectAssets';
 
 function escapeJsString(str: string): string {
   return str
@@ -69,15 +70,46 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
   lines.push('  doc.documentPreferences.pagesPerDocument = ' + Math.max(1, selectedPages.length) + ';');
   lines.push('  doc.documentPreferences.pageOrientation = PageOrientation.PORTRAIT;');
   lines.push('');
-  lines.push('  // 素材根目录：请根据本机文件夹位置调整（默认相对脚本所在目录）');
+  lines.push('  // 素材依次从 JSX 配置目录和作品集项目素材目录查找');
   lines.push('  var scriptFile = File($.fileName);');
   lines.push('  var baseFolder = scriptFile.parent;');
   lines.push('  var ASSETS_REL_PATH = "' + escapeJsString(state.settings.jsxAssetsBasePath || './assets') + '";');
+  lines.push('  var PROJECT_ROOT_PATH = "D:/XLstudio_Person/03_Project/02_当前工程/04_个人作品集/个人zine";');
+  lines.push('  var PROJECT_DATA_PATH = PROJECT_ROOT_PATH + "/01-项目数据";');
+  lines.push('  var PROJECT_ASSETS_PATH = PROJECT_ROOT_PATH + "/02-项目素材";');
+  lines.push('  var PROJECT_ASSET_LINKS_PATH = PROJECT_DATA_PATH + "/素材链接";');
+  lines.push('  var PROJECT_OUTPUT_PATH = PROJECT_ROOT_PATH + "/02-产出";');
+  lines.push('  var projectAssetCache = {};');
+  lines.push('  function findProjectAssetByName(folder, fileName) {');
+  lines.push('    if (!folder.exists) return null;');
+  lines.push('    var folderPath = folder.fsName.replace(/\\\\/g, "/").toLowerCase();');
+  lines.push('    if (folderPath === PROJECT_DATA_PATH.toLowerCase() || folderPath.indexOf(PROJECT_DATA_PATH.toLowerCase() + "/") === 0) return null;');
+  lines.push('    if (folderPath === PROJECT_OUTPUT_PATH.toLowerCase() || folderPath.indexOf(PROJECT_OUTPUT_PATH.toLowerCase() + "/") === 0) return null;');
+  lines.push('    var entries = folder.getFiles();');
+  lines.push('    for (var i = 0; i < entries.length; i++) {');
+  lines.push('      if (entries[i] instanceof Folder) {');
+  lines.push('        var nested = findProjectAssetByName(entries[i], fileName);');
+  lines.push('        if (nested) return nested;');
+  lines.push('      } else if (entries[i].name.toLowerCase() === fileName.toLowerCase()) return entries[i];');
+  lines.push('    }');
+  lines.push('    return null;');
+  lines.push('  }');
   lines.push('');
-  lines.push('  function resolveAssetFile(relPath) {');
+  lines.push('  function resolveAssetFile(relPath, assetId) {');
+  lines.push('    if (assetId) {');
+  lines.push('      var aliasExtMatch = relPath.match(/\\.[^/.]+$/);');
+  lines.push('      var aliasFile = new File(PROJECT_ASSET_LINKS_PATH + "/" + assetId + (aliasExtMatch ? aliasExtMatch[0] : ""));');
+  lines.push('      if (aliasFile.exists) return aliasFile;');
+  lines.push('    }');
   lines.push('    var fullPath = baseFolder.fsName + "/" + ASSETS_REL_PATH.replace(/^\\.\\//, "") + "/" + relPath;');
   lines.push('    var f = new File(fullPath);');
-  lines.push('    return f.exists ? f : null;');
+  lines.push('    if (f.exists) return f;');
+  lines.push('    var projectPath = PROJECT_ASSETS_PATH + "/" + relPath;');
+  lines.push('    f = new File(projectPath);');
+  lines.push('    if (f.exists) return f;');
+  lines.push('    var fileName = relPath.split(/[\\\\/]/).pop();');
+  lines.push('    if (!projectAssetCache[fileName]) projectAssetCache[fileName] = findProjectAssetByName(new Folder(PROJECT_ROOT_PATH), fileName) || false;');
+  lines.push('    return projectAssetCache[fileName] || null;');
   lines.push('  }');
   lines.push('');
   lines.push('  function ensureLayer(name, printable) {');
@@ -178,10 +210,14 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
     geo.imageSlots.forEach((slot) => {
       imageSlotCount += 1;
       const crop = state.crops[slot.id];
-      const extMatch = crop?.fileName?.match(/\.[^/.]+$/);
+      const activeImageIndex = crop?.activeImageIndex ?? 0;
+      const activeMetadata = state.slotImageMetadata?.[slot.id]?.[activeImageIndex];
+      const activeImageFileName = activeMetadata?.fileName || crop?.fileName;
+      const activeAssetId = activeMetadata?.assetId || crop?.assetId || createProjectAssetId(slot.id, activeImageIndex + 1);
+      const extMatch = activeImageFileName?.match(/\.[^/.]+$/);
       const ext = extMatch ? extMatch[0] : '.jpg';
       const relFile = folderName + '/' + slot.id + ext;
-      const altRelFile = crop?.fileName ? folderName + '/' + crop.fileName : relFile;
+      const altRelFile = activeImageFileName ? folderName + '/' + activeImageFileName : relFile;
 
       const shapeFn = slot.circular ? 'page.ovals.add' : 'page.rectangles.add';
       lines.push('');
@@ -210,7 +246,7 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
         const gx2 = gx1 + placement.width;
         const gy2 = gy1 + placement.height;
 
-        lines.push('    var imgFile = resolveAssetFile("' + escapeJsString(relFile) + '") || resolveAssetFile("' + escapeJsString(altRelFile) + '");');
+        lines.push('    var imgFile = resolveAssetFile("' + escapeJsString(relFile) + '", "' + escapeJsString(activeAssetId) + '") || resolveAssetFile("' + escapeJsString(altRelFile) + '", "' + escapeJsString(activeAssetId) + '");');
         lines.push('    if (imgFile) {');
         lines.push('      var placed = rect.place(imgFile)[0];');
         lines.push('      rect.fillColor = "None";');
@@ -221,7 +257,7 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
         lines.push('      missingLinks.push("' + escapeJsString(slot.id + ' -> ' + relFile) + '");');
         lines.push('    }');
       } else {
-        lines.push('    var tryFile = resolveAssetFile("' + escapeJsString(relFile) + '");');
+        lines.push('    var tryFile = resolveAssetFile("' + escapeJsString(relFile) + '", "' + escapeJsString(activeAssetId) + '");');
         lines.push('    if (tryFile) {');
         lines.push('      rect.place(tryFile);');
         lines.push('      rect.fit(FitOptions.FILL_PROPORTIONALLY);');
@@ -286,7 +322,7 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
       }
       if (isBodyText && hasText) {
         lines.push('    for (var ci = 0; ci < tf.parentStory.characters.length; ci++) {');
-        lines.push('      var cc = tf.parentStory.characters[ci].contents.charCodeAt(0);');
+        lines.push('      var cc = String(tf.parentStory.characters[ci].contents).charCodeAt(0);');
         lines.push('      var isCjk = (cc >= 0x2E80 && cc <= 0xA4CF) || (cc >= 0xF900 && cc <= 0xFAFF);');
         lines.push('      tf.parentStory.characters[ci].pointSize = isCjk ? 10 : 8.5;');
         lines.push('    }');
@@ -344,13 +380,13 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
           ? effectiveFonts.displayFont
           : effectiveFonts.latinFont;
       if (preferredFont) {
-        lines.push('    try { tf.parentStory.appliedFont = "' + escapeJsString(preferredFont) + '"; } catch (e) {}');
+        lines.push('    try { tf.parentStory.appliedFont = app.fonts.itemByName("' + escapeJsString(preferredFont) + '" + String.fromCharCode(9) + "Regular"); } catch (e) {}');
       }
       if (tf.paragraphGapMm) {
         lines.push('    tf.parentStory.spaceAfter = ' + roundMm(tf.paragraphGapMm) + ';');
       }
       if (tf.verticalRl) {
-        lines.push('    tf.parentStory.storyPreferences.storyOrientation = StoryOrientation.VERTICAL;');
+        lines.push('    tf.parentStory.storyPreferences.storyOrientation = HorizontalOrVertical.VERTICAL;');
       }
       if (tf.rotateDeg) {
         const ccwAngle = -tf.rotateDeg;
@@ -363,10 +399,30 @@ export function generateInDesignJsx(state: PortfolioDocumentState): JsxMappingRe
     lines.push('');
   });
 
+  lines.push('  // Ensure placeholder and auxiliary text frames use the workbench fonts.');
+  lines.push('  var __latinFont = app.fonts.itemByName("Plus Jakarta Sans" + String.fromCharCode(9) + "Regular");');
+  lines.push('  var __cjkFont = app.fonts.itemByName("Noto Sans SC" + String.fromCharCode(9) + "Regular");');
+  lines.push('  for (var __fontFrameIndex = 0; __fontFrameIndex < doc.textFrames.length; __fontFrameIndex++) {');
+  lines.push('    var __fontStory = doc.textFrames[__fontFrameIndex].parentStory;');
+  lines.push('    if (!__fontStory.characters.length) continue;');
+  lines.push('    var __fontName = __fontStory.characters[0].appliedFont.name;');
+  lines.push('    if (__fontName.indexOf("Minion Pro") < 0) continue;');
+  lines.push('    for (var __fontCharIndex = 0; __fontCharIndex < __fontStory.characters.length; __fontCharIndex++) {');
+  lines.push('      var __fontCharCode = String(__fontStory.characters[__fontCharIndex].contents).charCodeAt(0);');
+  lines.push('      var __fontIsCjk = (__fontCharCode >= 0x2E80 && __fontCharCode <= 0xA4CF) || (__fontCharCode >= 0xF900 && __fontCharCode <= 0xFAFF);');
+  lines.push('      __fontStory.characters[__fontCharIndex].appliedFont = __fontIsCjk ? __cjkFont : __latinFont;');
+  lines.push('    }');
+  lines.push('  }');
+  lines.push('  var __projectOutputFolder = new Folder(PROJECT_OUTPUT_PATH);');
+  lines.push('  if (!__projectOutputFolder.exists) __projectOutputFolder.create();');
+  lines.push('  function __twoDigits(value) { return value < 10 ? "0" + value : String(value); }');
+  lines.push('  var __now = new Date();');
+  lines.push('  var __inddName = "portfolio-a4-layout-" + __now.getFullYear() + __twoDigits(__now.getMonth() + 1) + __twoDigits(__now.getDate()) + "-" + __twoDigits(__now.getHours()) + __twoDigits(__now.getMinutes()) + __twoDigits(__now.getSeconds()) + ".indd";');
+  lines.push('  doc.save(new File(__projectOutputFolder.fsName + "/" + __inddName));');
   lines.push('  if (missingLinks.length > 0) {');
-  lines.push('    alert("已完成版式导入，但有 " + missingLinks.length + " 张图片未在素材目录中找到：\\n" + missingLinks.slice(0, 12).join("\\n"));');
+  lines.push('    alert("已完成版式导入，并保存至项目产出目录，但有 " + missingLinks.length + " 张图片未在素材目录中找到：\\n" + missingLinks.slice(0, 12).join("\\n"));');
   lines.push('  } else {');
-  lines.push('    alert("已完成 A4 作品集导入，共 ' + selectedPages.length + ' 页。");');
+  lines.push('    alert("已完成 A4 作品集导入，共 ' + selectedPages.length + ' 页，并已保存至个人zine/02-产出。");');
   lines.push('  }');
   lines.push('})();');
 

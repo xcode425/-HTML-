@@ -1,5 +1,3 @@
-当前实际使用文件为 `../portfolioSnapshot.json`，由 `../initialPortfolio.ts` 单独导入。
-本目录的 JSON 均为历史备份，不参与工作台加载。
-- `portfolioSnapshot-d423abe.json` 是先前已推送版本。
-- `portfolioSnapshot-save-attempt-before-refresh.json` 是保存尝试生成的旧一字符版本。
-- `portfolioSnapshot-active-before-resave.json` 是本次更新后的实际文件副本。
+项目状态与历史 JSON 备份已迁移到 `../../../../个人zine/01-项目数据/`。
+当前实际项目文件为 `project.json`，历史备份在项目数据目录的 `backups/` 中。
+工程源码目录保留此说明文件，避免后续开发误将项目 JSON 放回 Git 仓库。
