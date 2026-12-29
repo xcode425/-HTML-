@@ -72,7 +72,26 @@
         "meta": 9
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-01-intro-l-title": {
+          "x": 14,
+          "y": 171,
+          "w": 182,
+          "h": 66
+        },
+        "p-01-intro-l-body": {
+          "x": 14,
+          "y": 244,
+          "w": 120,
+          "h": 22
+        },
+        "p-01-intro-l-meta": {
+          "x": 14,
+          "y": 277,
+          "w": 90,
+          "h": 6
+        }
+      }
     },
     {
       "id": "p-01-intro-r",
@@ -133,7 +152,38 @@
         "meta": 8
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-01-qa-l-toc": {
+          "x": 14,
+          "y": 22,
+          "w": 58,
+          "h": 120
+        },
+        "p-01-qa-l-title": {
+          "x": 14,
+          "y": 183,
+          "w": 120,
+          "h": 10
+        },
+        "p-01-qa-l-meta": {
+          "x": 14,
+          "y": 199,
+          "w": 68,
+          "h": 14
+        },
+        "p-01-qa-l-secondary": {
+          "x": 72,
+          "y": 217,
+          "w": 60,
+          "h": 66
+        },
+        "p-01-qa-l-body": {
+          "x": 137,
+          "y": 217,
+          "w": 58,
+          "h": 66
+        }
+      }
     },
     {
       "id": "p-01-qa-r",
@@ -164,7 +214,20 @@
         "meta": 9.5
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-01-qa-r-body": {
+          "x": 140,
+          "y": 22,
+          "w": 56,
+          "h": 90
+        },
+        "p-01-qa-r-toc": {
+          "x": 140,
+          "y": 128,
+          "w": 56,
+          "h": 150
+        }
+      }
     },
     {
       "id": "p-01-toc-l",
@@ -198,7 +261,38 @@
         "body": 10
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-01-toc-l-title": {
+          "x": 14,
+          "y": 14,
+          "w": 66,
+          "h": 14
+        },
+        "p-01-toc-l-meta": {
+          "x": 14,
+          "y": 28,
+          "w": 66,
+          "h": 6
+        },
+        "p-01-toc-l-toc": {
+          "x": 14,
+          "y": 43,
+          "w": 66,
+          "h": 78
+        },
+        "p-01-toc-l-body": {
+          "x": 14,
+          "y": 132,
+          "w": 66,
+          "h": 68
+        },
+        "p-01-toc-l-creditValue": {
+          "x": 140,
+          "y": 95,
+          "w": 56,
+          "h": 15
+        }
+      }
     },
     {
       "id": "p-01-toc-r",
@@ -236,7 +330,26 @@
         "body": 10
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-01-toc-r-title": {
+          "x": 147,
+          "y": 98,
+          "w": 49,
+          "h": 13
+        },
+        "p-01-toc-r-meta": {
+          "x": 14,
+          "y": 196,
+          "w": 58,
+          "h": 13
+        },
+        "p-01-toc-r-body": {
+          "x": 104,
+          "y": 270,
+          "w": 84,
+          "h": 13
+        }
+      }
     },
     {
       "id": "p-02-open-l",
@@ -291,7 +404,32 @@
         "color": "#2D5847"
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-open-r-title": {
+          "x": 14,
+          "y": 27.8,
+          "w": 58,
+          "h": 8
+        },
+        "p-02-open-r-meta": {
+          "x": 14,
+          "y": 37.5,
+          "w": 58,
+          "h": 12
+        },
+        "p-02-open-r-body": {
+          "x": 72,
+          "y": 27,
+          "w": 124,
+          "h": 90
+        },
+        "p-02-open-r-secondary": {
+          "x": 14,
+          "y": 119,
+          "w": 182,
+          "h": 164
+        }
+      }
     },
     {
       "id": "p-02-feat-l",
@@ -328,7 +466,14 @@
         "displayLine1": 72
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-feat-l-body": {
+          "x": 144,
+          "y": 18,
+          "w": 52,
+          "h": 98
+        }
+      }
     },
     {
       "id": "p-02-feat-r",
@@ -356,8 +501,28 @@
       },
       "textFrameGeometryOverrides": {
         "p-02-feat-r-secondary": {
-          "x": 12.384974739768289,
-          "y": 19.000029361609254
+          "x": 14,
+          "y": 19,
+          "w": 182,
+          "h": 152
+        },
+        "p-02-feat-r-creditLabel": {
+          "x": 14,
+          "y": 204,
+          "w": 32,
+          "h": 5
+        },
+        "p-02-feat-r-creditValue": {
+          "x": 14,
+          "y": 209,
+          "w": 34,
+          "h": 6
+        },
+        "p-02-feat-r-body": {
+          "x": 168,
+          "y": 203,
+          "w": 28,
+          "h": 78
         }
       },
       "textColorOverrides": {}
@@ -393,7 +558,14 @@
         "secondary": 9
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-case-l-secondary": {
+          "x": 14,
+          "y": 235,
+          "w": 162,
+          "h": 48
+        }
+      }
     },
     {
       "id": "p-02-case-r",
@@ -423,7 +595,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-case-r-body": {
+          "x": 14,
+          "y": 235,
+          "w": 180,
+          "h": 48
+        }
+      }
     },
     {
       "id": "p-02-story-l",
@@ -455,7 +634,20 @@
         "secondary": 9
       },
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-story-l-body": {
+          "x": 14,
+          "y": 196,
+          "w": 182,
+          "h": 39
+        },
+        "p-02-story-l-secondary": {
+          "x": 14,
+          "y": 237,
+          "w": 182,
+          "h": 46
+        }
+      }
     },
     {
       "id": "p-02-story-r",
@@ -581,7 +773,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-poster-l-body": {
+          "x": 14,
+          "y": 241,
+          "w": 182,
+          "h": 17
+        },
+        "p-02-poster-l-secondary": {
+          "x": 14,
+          "y": 259,
+          "w": 182,
+          "h": 24
+        }
+      }
     },
     {
       "id": "p-02-poster-r",
@@ -618,8 +823,22 @@
       "slotCaptions": {},
       "textFrameGeometryOverrides": {
         "p-02-poster-r-meta": {
-          "x": 12,
-          "y": 18
+          "x": 14,
+          "y": 18,
+          "w": 27,
+          "h": 28
+        },
+        "p-02-poster-r-body": {
+          "x": 14,
+          "y": 219,
+          "w": 182,
+          "h": 24
+        },
+        "p-02-poster-r-secondary": {
+          "x": 14,
+          "y": 245,
+          "w": 182,
+          "h": 38
         }
       },
       "fontSizeOverrides": {},
@@ -653,7 +872,26 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-dial-l-toc": {
+          "x": 14,
+          "y": 17,
+          "w": 80,
+          "h": 76
+        },
+        "p-02-dial-l-creditValue": {
+          "x": 14,
+          "y": 97,
+          "w": 62,
+          "h": 12
+        },
+        "p-02-dial-l-body": {
+          "x": 144,
+          "y": 18,
+          "w": 52,
+          "h": 92
+        }
+      }
     },
     {
       "id": "p-02-dial-r",
@@ -681,7 +919,32 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-dial-r-secondary": {
+          "x": 14,
+          "y": 19,
+          "w": 182,
+          "h": 128
+        },
+        "p-02-dial-r-creditLabel": {
+          "x": 14,
+          "y": 155,
+          "w": 50,
+          "h": 25
+        },
+        "p-02-dial-r-displayLine1": {
+          "x": 170,
+          "y": 154,
+          "w": 26,
+          "h": 52
+        },
+        "p-02-dial-r-body": {
+          "x": 14,
+          "y": 209,
+          "w": 182,
+          "h": 74
+        }
+      }
     },
     {
       "id": "p-02-show-l",
@@ -725,7 +988,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-show-l-creditLabel": {
+          "x": 14,
+          "y": 271,
+          "w": 110,
+          "h": 12
+        }
+      }
     },
     {
       "id": "p-02-show-r",
@@ -866,7 +1136,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-studio-l-creditLabel": {
+          "x": 14,
+          "y": 214,
+          "w": 32,
+          "h": 40
+        }
+      }
     },
     {
       "id": "p-02-studio-r",
@@ -902,7 +1179,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-studio-r-body": {
+          "x": 142,
+          "y": 86,
+          "w": 54,
+          "h": 194
+        }
+      }
     },
     {
       "id": "p-02-strip-l",
@@ -941,7 +1225,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-02-strip-l-body": {
+          "x": 38,
+          "y": 237,
+          "w": 158,
+          "h": 18
+        },
+        "p-02-strip-l-secondary": {
+          "x": 14,
+          "y": 257,
+          "w": 182,
+          "h": 26
+        }
+      }
     },
     {
       "id": "p-02-strip-r",
@@ -1029,7 +1326,26 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-open-r-title": {
+          "x": 14,
+          "y": 26,
+          "w": 58,
+          "h": 48
+        },
+        "p-03-open-r-body": {
+          "x": 72,
+          "y": 25.5,
+          "w": 124,
+          "h": 96
+        },
+        "p-03-open-r-secondary": {
+          "x": 14,
+          "y": 171,
+          "w": 182,
+          "h": 112
+        }
+      }
     },
     {
       "id": "p-03-feat-l",
@@ -1059,7 +1375,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-feat-l-body": {
+          "x": 144,
+          "y": 18,
+          "w": 52,
+          "h": 98
+        }
+      }
     },
     {
       "id": "p-03-feat-r",
@@ -1083,7 +1406,32 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-feat-r-secondary": {
+          "x": 14,
+          "y": 19,
+          "w": 182,
+          "h": 152
+        },
+        "p-03-feat-r-creditLabel": {
+          "x": 14,
+          "y": 204,
+          "w": 32,
+          "h": 5
+        },
+        "p-03-feat-r-creditValue": {
+          "x": 14,
+          "y": 209,
+          "w": 34,
+          "h": 6
+        },
+        "p-03-feat-r-body": {
+          "x": 168,
+          "y": 203,
+          "w": 28,
+          "h": 78
+        }
+      }
     },
     {
       "id": "p-03-int-l",
@@ -1109,7 +1457,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-int-l-secondary": {
+          "x": 14,
+          "y": 22,
+          "w": 114,
+          "h": 256
+        },
+        "p-03-int-l-body": {
+          "x": 130,
+          "y": 22,
+          "w": 66,
+          "h": 256
+        }
+      }
     },
     {
       "id": "p-03-int-r",
@@ -1149,7 +1510,32 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-int-r-title": {
+          "x": 14,
+          "y": 101,
+          "w": 56,
+          "h": 5
+        },
+        "p-03-int-r-meta": {
+          "x": 14,
+          "y": 107,
+          "w": 56,
+          "h": 12
+        },
+        "p-03-int-r-secondary": {
+          "x": 14,
+          "y": 126,
+          "w": 112,
+          "h": 152
+        },
+        "p-03-int-r-body": {
+          "x": 130,
+          "y": 126,
+          "w": 66,
+          "h": 152
+        }
+      }
     },
     {
       "id": "p-03-gal-l",
@@ -1183,7 +1569,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-gal-l-title": {
+          "x": 14,
+          "y": 267,
+          "w": 120,
+          "h": 6
+        },
+        "p-03-gal-l-meta": {
+          "x": 14,
+          "y": 274,
+          "w": 150,
+          "h": 6
+        }
+      }
     },
     {
       "id": "p-03-gal-r",
@@ -1255,7 +1654,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-pan-l-title": {
+          "x": 14,
+          "y": 270,
+          "w": 120,
+          "h": 6
+        },
+        "p-03-pan-l-meta": {
+          "x": 14,
+          "y": 277,
+          "w": 150,
+          "h": 6
+        }
+      }
     },
     {
       "id": "p-03-pan-r",
@@ -1327,6 +1739,24 @@
         "p-03-tilt-l-displayLine1": {
           "x": 25.302569071451824,
           "y": 31.025641025641022
+        },
+        "p-03-tilt-l-title": {
+          "x": 14,
+          "y": 114,
+          "w": 18,
+          "h": 76
+        },
+        "p-03-tilt-l-body": {
+          "x": 14,
+          "y": 196,
+          "w": 136,
+          "h": 36
+        },
+        "p-03-tilt-l-secondary": {
+          "x": 40,
+          "y": 235,
+          "w": 156,
+          "h": 48
         }
       },
       "textColorOverrides": {}
@@ -1362,7 +1792,38 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-tilt-r-creditLabel": {
+          "x": 14,
+          "y": 20,
+          "w": 56,
+          "h": 5
+        },
+        "p-03-tilt-r-creditValue": {
+          "x": 14,
+          "y": 25.5,
+          "w": 56,
+          "h": 6
+        },
+        "p-03-tilt-r-title": {
+          "x": 14,
+          "y": 61,
+          "w": 48,
+          "h": 5
+        },
+        "p-03-tilt-r-meta": {
+          "x": 132,
+          "y": 114,
+          "w": 64,
+          "h": 5
+        },
+        "p-03-tilt-r-body": {
+          "x": 132,
+          "y": 121,
+          "w": 64,
+          "h": 100
+        }
+      }
     },
     {
       "id": "p-03-spec-l",
@@ -1393,7 +1854,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-spec-l-secondary": {
+          "x": 14,
+          "y": 19,
+          "w": 182,
+          "h": 46
+        },
+        "p-03-spec-l-body": {
+          "x": 14,
+          "y": 70,
+          "w": 80,
+          "h": 52
+        }
+      }
     },
     {
       "id": "p-03-spec-r",
@@ -1424,7 +1898,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-spec-r-secondary": {
+          "x": 72,
+          "y": 19,
+          "w": 124,
+          "h": 38
+        },
+        "p-03-spec-r-body": {
+          "x": 120,
+          "y": 62,
+          "w": 76,
+          "h": 48
+        }
+      }
     },
     {
       "id": "p-03-brand-l",
@@ -1460,7 +1947,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-brand-l-title": {
+          "x": 14,
+          "y": 270.5,
+          "w": 120,
+          "h": 5.5
+        },
+        "p-03-brand-l-meta": {
+          "x": 14,
+          "y": 276.5,
+          "w": 165,
+          "h": 5.5
+        }
+      }
     },
     {
       "id": "p-03-brand-r",
@@ -1554,8 +2054,22 @@
       "slotCaptions": {},
       "textFrameGeometryOverrides": {
         "p-03-open4-r-title": {
-          "w": 56.69743092854817,
-          "h": 24
+          "w": 56.7,
+          "h": 24,
+          "x": 14,
+          "y": 26
+        },
+        "p-03-open4-r-body": {
+          "x": 72,
+          "y": 25.5,
+          "w": 124,
+          "h": 96
+        },
+        "p-03-open4-r-secondary": {
+          "x": 14,
+          "y": 171,
+          "w": 182,
+          "h": 112
         }
       },
       "fontSizeOverrides": {},
@@ -1596,11 +2110,29 @@
       ],
       "textFrameGeometryOverrides": {
         "p-03-expo-l-body": {
-          "x": 13.5,
+          "x": 14,
           "y": 196,
-          "w": 185,
+          "w": 182,
           "h": 82,
           "lineHeight": 1.2
+        },
+        "p-03-expo-l-creditLabel": {
+          "x": 14,
+          "y": 15,
+          "w": 90,
+          "h": 4.5
+        },
+        "p-03-expo-l-displayLine2": {
+          "x": 14,
+          "y": 156,
+          "w": 182,
+          "h": 10
+        },
+        "p-03-expo-l-title": {
+          "x": 14,
+          "y": 170,
+          "w": 182,
+          "h": 10
         }
       },
       "fontSizeOverrides": {},
@@ -1728,6 +2260,12 @@
         "p-03-ws-r-meta": {
           "x": 88,
           "y": 36
+        },
+        "p-03-ws-r-body": {
+          "x": 140,
+          "y": 80,
+          "w": 56,
+          "h": 196
         }
       },
       "fontSizeOverrides": {},
@@ -1764,7 +2302,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-way-l-body": {
+          "x": 14,
+          "y": 196,
+          "w": 182,
+          "h": 39
+        },
+        "p-03-way-l-secondary": {
+          "x": 14,
+          "y": 237,
+          "w": 182,
+          "h": 46
+        }
+      }
     },
     {
       "id": "p-03-way-r",
@@ -1828,7 +2379,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-arch-l-meta": {
+          "x": 14,
+          "y": 262,
+          "w": 132,
+          "h": 18
+        }
+      }
     },
     {
       "id": "p-03-arch-r",
@@ -1884,7 +2442,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-id-l-secondary": {
+          "x": 14,
+          "y": 22,
+          "w": 114,
+          "h": 256
+        },
+        "p-03-id-l-body": {
+          "x": 130,
+          "y": 22,
+          "w": 66,
+          "h": 256
+        }
+      }
     },
     {
       "id": "p-03-id-r",
@@ -1914,7 +2485,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-03-id-r-title": {
+          "x": 14,
+          "y": 270.5,
+          "w": 120,
+          "h": 5.5
+        },
+        "p-03-id-r-meta": {
+          "x": 14,
+          "y": 276.5,
+          "w": 165,
+          "h": 5.5
+        }
+      }
     },
     {
       "id": "p-04-vint-l",
@@ -1949,7 +2533,26 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-vint-l-meta": {
+          "x": 14,
+          "y": 84,
+          "w": 54,
+          "h": 38
+        },
+        "p-04-vint-l-secondary": {
+          "x": 148,
+          "y": 27,
+          "w": 48,
+          "h": 82
+        },
+        "p-04-vint-l-body": {
+          "x": 148,
+          "y": 116,
+          "w": 48,
+          "h": 72
+        }
+      }
     },
     {
       "id": "p-04-vint-r",
@@ -2011,7 +2614,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-qam-l-title": {
+          "x": 14,
+          "y": 266,
+          "w": 120,
+          "h": 5.5
+        },
+        "p-04-qam-l-meta": {
+          "x": 14,
+          "y": 272.5,
+          "w": 165,
+          "h": 5.5
+        }
+      }
     },
     {
       "id": "p-04-qam-r",
@@ -2041,7 +2657,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-qam-r-body": {
+          "x": 140,
+          "y": 20,
+          "w": 56,
+          "h": 256
+        }
+      }
     },
     {
       "id": "p-04-open5-l",
@@ -2099,7 +2722,22 @@
       "textColorOverrides": {},
       "textFrameGeometryOverrides": {
         "p-04-open5-r-title": {
-          "h": 24
+          "h": 24,
+          "x": 14,
+          "y": 26,
+          "w": 58
+        },
+        "p-04-open5-r-body": {
+          "x": 72,
+          "y": 25.5,
+          "w": 124,
+          "h": 96
+        },
+        "p-04-open5-r-secondary": {
+          "x": 14,
+          "y": 171,
+          "w": 182,
+          "h": 112
         }
       },
       "hiddenTextFrameIds": []
@@ -2161,7 +2799,26 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-grid-l-title": {
+          "x": 129,
+          "y": 223,
+          "w": 67,
+          "h": 22
+        },
+        "p-04-grid-l-meta": {
+          "x": 129,
+          "y": 247,
+          "w": 67,
+          "h": 7
+        },
+        "p-04-grid-l-body": {
+          "x": 14,
+          "y": 259,
+          "w": 182,
+          "h": 24
+        }
+      }
     },
     {
       "id": "p-04-quote-r",
@@ -2316,7 +2973,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-dir-r-displayLine3": {
+          "x": 184,
+          "y": 219,
+          "w": 12,
+          "h": 64
+        }
+      }
     },
     {
       "id": "p-04-uic-l",
@@ -2353,7 +3017,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-uic-l-secondary": {
+          "x": 14,
+          "y": 255,
+          "w": 182,
+          "h": 28
+        }
+      }
     },
     {
       "id": "p-04-uic-r",
@@ -2383,7 +3054,14 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-uic-r-body": {
+          "x": 14,
+          "y": 255,
+          "w": 182,
+          "h": 28
+        }
+      }
     },
     {
       "id": "p-04-post-l",
@@ -2420,7 +3098,20 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-post-l-title": {
+          "x": 14,
+          "y": 266,
+          "w": 76,
+          "h": 6
+        },
+        "p-04-post-l-meta": {
+          "x": 14,
+          "y": 273,
+          "w": 76,
+          "h": 6
+        }
+      }
     },
     {
       "id": "p-04-post-r",
@@ -2454,7 +3145,32 @@
       "slotCaptions": {},
       "fontSizeOverrides": {},
       "textColorOverrides": {},
-      "textFrameGeometryOverrides": {}
+      "textFrameGeometryOverrides": {
+        "p-04-post-r-title": {
+          "x": 152,
+          "y": 132,
+          "w": 44,
+          "h": 10
+        },
+        "p-04-post-r-meta": {
+          "x": 152,
+          "y": 143,
+          "w": 44,
+          "h": 6
+        },
+        "p-04-post-r-secondary": {
+          "x": 152,
+          "y": 256,
+          "w": 44,
+          "h": 12
+        },
+        "p-04-post-r-body": {
+          "x": 152,
+          "y": 269,
+          "w": 44,
+          "h": 6
+        }
+      }
     }
   ],
   "crops": {
