@@ -15,9 +15,18 @@ export default defineConfig(() => {
         name: 'save-portfolio-to-project',
         apply: 'serve',
         configureServer(server) {
-          const projectRootPath = path.resolve(__dirname, '..', '个人zine');
-          const projectDataPath = path.join(projectRootPath, '01-项目数据');
-          const snapshotPath = path.join(projectDataPath, 'project.json');
+          const externalProjectRootPath = path.resolve(__dirname, '..', '个人zine');
+          const externalProjectDataPath = path.join(externalProjectRootPath, '01-项目数据');
+          const externalSnapshotPath = path.join(externalProjectDataPath, 'project.json');
+          const previewProjectRootPath = path.resolve(__dirname, 'src', 'data', 'preview-project');
+          const previewProjectDataPath = path.join(previewProjectRootPath, '01-项目数据');
+          const useExternalProjectData = process.env.WORKBENCH_USE_REPO_PREVIEW !== '1'
+            && fs.existsSync(externalSnapshotPath);
+          const projectRootPath = useExternalProjectData ? externalProjectRootPath : previewProjectRootPath;
+          const projectDataPath = useExternalProjectData ? externalProjectDataPath : previewProjectDataPath;
+          const snapshotPath = useExternalProjectData
+            ? externalSnapshotPath
+            : path.join(previewProjectDataPath, 'project.json');
           const projectAssetLinksPath = path.join(projectDataPath, '素材链接');
           const projectOutputPath = path.join(projectRootPath, '02-产出');
           let cachedSnapshot: { signature: string; revision: string; state: unknown } | null = null;
