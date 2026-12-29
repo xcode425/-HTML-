@@ -12,6 +12,7 @@ import {
   RotateCcw,
   RotateCw,
   Trash2,
+  Type,
   Upload,
   ZoomIn,
   ZoomOut,
@@ -227,6 +228,7 @@ export default function App() {
   const [renameDraft, setRenameDraft] = useState('');
   const [selectedTextField, setSelectedTextField] = useState<TextFrameDef['field'] | null>(null);
   const [selectedTextFrameId, setSelectedTextFrameId] = useState<string | null>(null);
+  const [isAddingTextFrame, setIsAddingTextFrame] = useState(false);
   const [textColorDraft, setTextColorDraft] = useState('#18181B');
   const [draggingPageId, setDraggingPageId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<{
@@ -690,6 +692,50 @@ export default function App() {
     setSelectedTextField(field);
     setSelectedTextFrameId(id);
   };
+
+  const createTextFrame = (
+    pageId: string,
+    rect: Pick<TextFrameDef, 'x' | 'y' | 'w' | 'h'>
+  ) => {
+    const id = `${pageId}-custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const field = `custom:${id}` as TextFrameDef['field'];
+    const frame: TextFrameDef = {
+      id,
+      field,
+      hint: '新建文本',
+      ...rect,
+      fontSizePt: 12,
+      fontWeight: 400,
+      lineHeight: 1.4,
+      align: 'left',
+      color: '#18181B',
+      fixedHeight: true,
+    };
+    setState((previous) => ({
+      ...previous,
+      pages: previous.pages.map((page) => page.id === pageId
+        ? {
+            ...page,
+            customTextFrames: [...(page.customTextFrames ?? []), frame],
+            content: { ...page.content, [field]: '' },
+          }
+        : page),
+    }));
+    setSelectedPageId(pageId);
+    setSelectedTextField(field);
+    setSelectedTextFrameId(id);
+    setIsAddingTextFrame(false);
+    return id;
+  };
+
+  useEffect(() => {
+    if (!isAddingTextFrame) return;
+    const cancelCreation = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsAddingTextFrame(false);
+    };
+    document.addEventListener('keydown', cancelCreation);
+    return () => document.removeEventListener('keydown', cancelCreation);
+  }, [isAddingTextFrame]);
 
   const updateSelectedFrameNumber = (
     key: keyof TextFrameGeometryPatch,
@@ -2320,6 +2366,20 @@ export default function App() {
                   >
                     <ZoomIn className="h-3.5 w-3.5" />
                   </button>
+                  <button
+                    type="button"
+                    aria-pressed={isAddingTextFrame}
+                    onClick={() => setIsAddingTextFrame((current) => !current)}
+                    className={`ml-1 inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                      isAddingTextFrame
+                        ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
+                        : 'border-[#D4D4D0] bg-white text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
+                    }`}
+                    title={isAddingTextFrame ? '在页面上拖拽创建文本框，按 Esc 退出' : '新增文本框'}
+                  >
+                    <Type className="h-3.5 w-3.5" />
+                    <span>{isAddingTextFrame ? '绘制文本框' : '新增文本'}</span>
+                  </button>
                 </div>
               </div>
 
@@ -2404,6 +2464,7 @@ export default function App() {
                                 selectedSlotId={selectedSlotId}
                                 selectedPageId={selectedPage?.id ?? null}
                                 selectedTextFrameId={selectedTextFrameId}
+                                isAddingTextFrame={isAddingTextFrame}
                                 hiddenSlotIds={
                                   sharedSpreadSlot ? new Set([sharedSpreadSlot.id]) : undefined
                                 }
@@ -2422,6 +2483,7 @@ export default function App() {
                                 onUpdateText={updatePageText}
                                 textUndoSyncRequest={textUndoSyncRequest}
                                 onUpdateTextFrameGeometry={updatePageTextFrameGeometry}
+                                onCreateTextFrame={createTextFrame}
                                 onUpdateSlotCaption={updateSlotCaption}
                                 onSelectTextField={(pid, field, frameId) => {
                                   setSelectedPageId(pid);

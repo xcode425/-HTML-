@@ -45,6 +45,38 @@ import {
 
 /** 1mm in CSS pixels at 96dpi */
 const MM_TO_PX = 96 / 25.4;
+const SMART_GUIDE_THRESHOLD_MM = 1.5;
+
+function snapFrameAxis(
+  position: number,
+  size: number,
+  limit: number,
+  referenceLines: number[]
+): { position: number; guide: number | null } {
+  const boundedPosition = Math.max(0, Math.min(limit - size, position));
+  const anchors = [0, size / 2, size];
+  let closestDelta = 0;
+  let closestGuide: number | null = null;
+  let closestDistance = SMART_GUIDE_THRESHOLD_MM + Number.EPSILON;
+
+  for (const anchor of anchors) {
+    for (const guide of referenceLines) {
+      const delta = guide - (boundedPosition + anchor);
+      const distance = Math.abs(delta);
+      if (distance <= SMART_GUIDE_THRESHOLD_MM && distance < closestDistance) {
+        closestDelta = delta;
+        closestGuide = guide;
+        closestDistance = distance;
+      }
+    }
+  }
+
+  if (closestGuide === null) return { position: boundedPosition, guide: null };
+  return {
+    position: Math.max(0, Math.min(limit - size, boundedPosition + closestDelta)),
+    guide: closestGuide,
+  };
+}
 
 interface A4PageSheetProps {
   page: PortfolioPage;
@@ -81,6 +113,11 @@ interface A4PageSheetProps {
   onUpdateSlotCaption: (pageId: string, slotId: string, caption: string) => void;
   onSelectTextField?: (pageId: string, field: TextFrameDef['field'], frameId?: string) => void;
   selectedTextFrameId?: string | null;
+  isAddingTextFrame?: boolean;
+  onCreateTextFrame?: (
+    pageId: string,
+    rect: Pick<TextFrameDef, 'x' | 'y' | 'w' | 'h'>
+  ) => string;
   onUpdateTextFrameGeometry?: (
     pageId: string,
     frameId: string,
@@ -113,6 +150,8 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
   onSelectTextField,
   selectedTextFrameId,
   onUpdateTextFrameGeometry,
+  isAddingTextFrame = false,
+  onCreateTextFrame,
 }) => {
   const geo = resolvePageGeometry(page);
   const bgColor = getPageBackgroundColor(page);
@@ -142,6 +181,11 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
     frameId: string;
     patch: Partial<Pick<TextFrameDef, 'x' | 'y' | 'w' | 'h'>>;
   } | null>(null);
+  const [frameSmartGuides, setFrameSmartGuides] = useState<{
+    vertical: number | null;
+    horizontal: number | null;
+  } | null>(null);
+  const [textCreationPreview, setTextCreationPreview] = useState<Pick<TextFrameDef, 'x' | 'y' | 'w' | 'h'> | null>(null);
 
   const editableRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const captionEditableRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -178,9 +222,22 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
     w: number;
     h: number;
   } | null>(null);
+  const textCreationDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    currentX: number;
+    currentY: number;
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingUploadSlotRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (isAddingTextFrame) return;
+    textCreationDragRef.current = null;
+    setTextCreationPreview(null);
+  }, [isAddingTextFrame]);
 
   useEffect(() => {
     if (!editingCaptionId || printMode) return;
@@ -866,6 +923,51 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
 
         const resolvedColor = resolveTextColor(tf.color, lightInk);
         const fontFamily = buildFontStackForField(effectiveFonts, tf.field);
+        const getAlignedFramePosition = (
+          drag: NonNullable<typeof textFrameDragRef.current>,
+          clientX: number,
+          clientY: number
+        ) => {
+          const dx = (clientX - drag.startClientX) / (MM_TO_PX * zoom);
+          const dy = (clientY - drag.startClientY) / (MM_TO_PX * zoom);
+          const otherFrames = geo.textFrames.filter((frame) => frame.id !== drag.frameId);
+          const verticalReferences = [
+            0,
+            A4_WIDTH_MM / 2,
+            A4_WIDTH_MM,
+            14,
+            A4_WIDTH_MM - 14,
+            ...otherFrames.flatMap((frame) => [frame.x, frame.x + frame.w / 2, frame.x + frame.w]),
+            ...geo.imageSlots.flatMap((slot) => [slot.x, slot.x + slot.w / 2, slot.x + slot.w]),
+          ].filter((position) => position >= 0 && position <= A4_WIDTH_MM);
+          const horizontalReferences = [
+            0,
+            A4_HEIGHT_MM / 2,
+            A4_HEIGHT_MM,
+            14,
+            A4_HEIGHT_MM - 14,
+            ...otherFrames.flatMap((frame) => [frame.y, frame.y + frame.h / 2, frame.y + frame.h]),
+            ...geo.imageSlots.flatMap((slot) => [slot.y, slot.y + slot.h / 2, slot.y + slot.h]),
+          ].filter((position) => position >= 0 && position <= A4_HEIGHT_MM);
+          const horizontal = snapFrameAxis(
+            drag.y + dy,
+            drag.h,
+            A4_HEIGHT_MM,
+            horizontalReferences
+          );
+          const vertical = snapFrameAxis(
+            drag.x + dx,
+            drag.w,
+            A4_WIDTH_MM,
+            verticalReferences
+          );
+          return {
+            x: vertical.position,
+            y: horizontal.position,
+            verticalGuide: vertical.guide,
+            horizontalGuide: horizontal.guide,
+          };
+        };
 
         const baseStyle: React.CSSProperties = {
           left: `${viewTf.x}mm`,
@@ -907,6 +1009,7 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
                 event.stopPropagation();
                 onSelectPage(page.id);
                 onSelectTextField?.(page.id, tf.field, tf.id);
+                setFrameSmartGuides(null);
                 event.currentTarget.setPointerCapture(event.pointerId);
                 textFrameDragRef.current = {
                   frameId: tf.id, mode: 'move', startClientX: event.clientX, startClientY: event.clientY,
@@ -916,28 +1019,32 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
               onPointerMove={(event) => {
                 const drag = textFrameDragRef.current;
                 if (!drag || drag.frameId !== tf.id || drag.mode !== 'move') return;
-                const dx = (event.clientX - drag.startClientX) / (MM_TO_PX * zoom);
-                const dy = (event.clientY - drag.startClientY) / (MM_TO_PX * zoom);
+                const next = getAlignedFramePosition(drag, event.clientX, event.clientY);
                 setFrameDragPreview({ frameId: tf.id, patch: {
-                  x: Math.max(0, Math.min(A4_WIDTH_MM - drag.w, drag.x + dx)),
-                  y: Math.max(0, Math.min(A4_HEIGHT_MM - drag.h, drag.y + dy)),
+                  x: next.x,
+                  y: next.y,
                 } });
+                setFrameSmartGuides({ vertical: next.verticalGuide, horizontal: next.horizontalGuide });
               }}
               onPointerUp={(event) => {
                 const drag = textFrameDragRef.current;
                 if (drag?.frameId === tf.id && drag.mode === 'move') {
-                  const dx = (event.clientX - drag.startClientX) / (MM_TO_PX * zoom);
-                  const dy = (event.clientY - drag.startClientY) / (MM_TO_PX * zoom);
+                  const next = getAlignedFramePosition(drag, event.clientX, event.clientY);
                   onUpdateTextFrameGeometry?.(page.id, tf.id, {
-                    x: Math.max(0, Math.min(A4_WIDTH_MM - drag.w, drag.x + dx)),
-                    y: Math.max(0, Math.min(A4_HEIGHT_MM - drag.h, drag.y + dy)),
+                    x: next.x,
+                    y: next.y,
                   });
                 }
                 if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
                 textFrameDragRef.current = null;
                 setFrameDragPreview(null);
+                setFrameSmartGuides(null);
               }}
-              onPointerCancel={() => { textFrameDragRef.current = null; setFrameDragPreview(null); }}
+              onPointerCancel={() => {
+                textFrameDragRef.current = null;
+                setFrameDragPreview(null);
+                setFrameSmartGuides(null);
+              }}
             >
               <GripVertical className="h-3.5 w-3.5" />
             </button>
@@ -1230,6 +1337,125 @@ export const A4PageSheet: React.FC<A4PageSheetProps> = ({
           </React.Fragment>
         );
       })}
+
+      {!printMode && frameSmartGuides && (
+        <div className="pointer-events-none absolute inset-0 z-[90]" aria-hidden="true">
+          {frameSmartGuides.vertical !== null && (
+            <div
+              className="absolute inset-y-0 border-l border-dashed border-[#E11D74] shadow-[0_0_1px_#fff]"
+              style={{ left: `${frameSmartGuides.vertical}mm` }}
+            />
+          )}
+          {frameSmartGuides.horizontal !== null && (
+            <div
+              className="absolute inset-x-0 border-t border-dashed border-[#E11D74] shadow-[0_0_1px_#fff]"
+              style={{ top: `${frameSmartGuides.horizontal}mm` }}
+            />
+          )}
+        </div>
+      )}
+
+      {!printMode && isAddingTextFrame && (
+        <div
+          className="no-print absolute inset-0 z-[100] cursor-crosshair touch-none"
+          style={{ touchAction: 'none' }}
+          aria-label="拖拽创建文本框"
+          onPointerDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const x = Math.max(0, Math.min(A4_WIDTH_MM, (event.clientX - bounds.left) / bounds.width * A4_WIDTH_MM));
+            const y = Math.max(0, Math.min(A4_HEIGHT_MM, (event.clientY - bounds.top) / bounds.height * A4_HEIGHT_MM));
+            event.currentTarget.setPointerCapture(event.pointerId);
+            onSelectPage(page.id);
+            textCreationDragRef.current = {
+              pointerId: event.pointerId,
+              startX: x,
+              startY: y,
+              currentX: x,
+              currentY: y,
+            };
+            setTextCreationPreview({ x, y, w: 0, h: 0 });
+          }}
+          onPointerMove={(event) => {
+            const drag = textCreationDragRef.current;
+            if (!drag || drag.pointerId !== event.pointerId) return;
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const currentX = Math.max(0, Math.min(A4_WIDTH_MM, (event.clientX - bounds.left) / bounds.width * A4_WIDTH_MM));
+            const currentY = Math.max(0, Math.min(A4_HEIGHT_MM, (event.clientY - bounds.top) / bounds.height * A4_HEIGHT_MM));
+            drag.currentX = currentX;
+            drag.currentY = currentY;
+            setTextCreationPreview({
+              x: Math.min(drag.startX, currentX),
+              y: Math.min(drag.startY, currentY),
+              w: Math.abs(currentX - drag.startX),
+              h: Math.abs(currentY - drag.startY),
+            });
+          }}
+          onPointerUp={(event) => {
+            const drag = textCreationDragRef.current;
+            if (!drag || drag.pointerId !== event.pointerId) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const endX = Math.max(0, Math.min(A4_WIDTH_MM, (event.clientX - bounds.left) / bounds.width * A4_WIDTH_MM));
+            const endY = Math.max(0, Math.min(A4_HEIGHT_MM, (event.clientY - bounds.top) / bounds.height * A4_HEIGHT_MM));
+            const draggedW = Math.abs(endX - drag.startX);
+            const draggedH = Math.abs(endY - drag.startY);
+            let rect: Pick<TextFrameDef, 'x' | 'y' | 'w' | 'h'>;
+            if (draggedW < 3 && draggedH < 3) {
+              const w = 64;
+              const h = 24;
+              rect = {
+                x: Math.max(0, Math.min(A4_WIDTH_MM - w, drag.startX)),
+                y: Math.max(0, Math.min(A4_HEIGHT_MM - h, drag.startY)),
+                w,
+                h,
+              };
+            } else {
+              const w = Math.max(8, draggedW);
+              const h = Math.max(8, draggedH);
+              rect = {
+                x: Math.max(0, Math.min(A4_WIDTH_MM - w, Math.min(drag.startX, endX))),
+                y: Math.max(0, Math.min(A4_HEIGHT_MM - h, Math.min(drag.startY, endY))),
+                w,
+                h,
+              };
+            }
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+            textCreationDragRef.current = null;
+            setTextCreationPreview(null);
+            const frameId = onCreateTextFrame?.(page.id, rect);
+            if (frameId) {
+              const field = `custom:${frameId}` as TextFrameDef['field'];
+              onSelectTextField?.(page.id, field, frameId);
+              setEditingFieldId(frameId);
+            }
+          }}
+          onPointerCancel={() => {
+            textCreationDragRef.current = null;
+            setTextCreationPreview(null);
+          }}
+          onClick={(event) => event.stopPropagation()}
+        >
+          {textCreationPreview && textCreationPreview.w > 0 && textCreationPreview.h > 0 && (
+            <div
+              className="pointer-events-none absolute border border-dashed border-[#1D4ED8] bg-[#1D4ED8]/10"
+              style={{
+                left: `${textCreationPreview.x}mm`,
+                top: `${textCreationPreview.y}mm`,
+                width: `${textCreationPreview.w}mm`,
+                height: `${textCreationPreview.h}mm`,
+              }}
+            />
+          )}
+          <div className="pointer-events-none absolute left-2 top-2 rounded bg-[#18181B]/80 px-2 py-1 text-[10px] text-white shadow">
+            拖拽创建文本框，单击插入默认大小，Esc 退出
+          </div>
+        </div>
+      )}
     </div>
   );
 
