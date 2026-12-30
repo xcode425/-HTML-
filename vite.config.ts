@@ -24,9 +24,10 @@ export default defineConfig(() => {
             && fs.existsSync(externalSnapshotPath);
           const projectRootPath = useExternalProjectData ? externalProjectRootPath : previewProjectRootPath;
           const projectDataPath = useExternalProjectData ? externalProjectDataPath : previewProjectDataPath;
-          const snapshotPath = useExternalProjectData
-            ? externalSnapshotPath
-            : path.join(previewProjectDataPath, 'project.json');
+          // Keep the tracked repository snapshot authoritative so layouts move
+          // between computers with Git. The adjacent personalzine project is
+          // synchronized as a local mirror when it exists.
+          const snapshotPath = path.join(previewProjectDataPath, 'project.json');
           const projectAssetLinksPath = path.join(projectDataPath, '素材链接');
           const projectOutputPath = path.join(projectRootPath, '02-产出');
           let cachedSnapshot: { signature: string; revision: string; state: unknown } | null = null;
@@ -172,14 +173,21 @@ export default defineConfig(() => {
               response.writeHead(405).end('Method not allowed');
               return;
             }
-            let body = '';
+            const bodyChunks: Buffer[] = [];
+            let bodySize = 0;
             request.on('data', (chunk: Buffer) => {
-              body += chunk.toString();
-              if (body.length > 20_000) request.destroy();
+              bodySize += chunk.length;
+              if (bodySize > 20_000) {
+                response.writeHead(413).end('Request body is too large');
+                request.destroy();
+                return;
+              }
+              bodyChunks.push(chunk);
             });
             request.on('end', () => {
+              if (response.writableEnded) return;
               try {
-                const payload = JSON.parse(body) as { assetId?: string; fileName?: string; sha256?: string };
+                const payload = JSON.parse(Buffer.concat(bodyChunks, bodySize).toString('utf8')) as { assetId?: string; fileName?: string; sha256?: string };
                 const assetId = payload.assetId?.trim() ?? '';
                 const fileName = payload.fileName?.trim() ?? '';
                 const sha256 = payload.sha256?.trim().toLocaleLowerCase() ?? '';
@@ -249,31 +257,58 @@ export default defineConfig(() => {
               response.writeHead(405).end('Method not allowed');
               return;
             }
-            let body = '';
+            const bodyChunks: Buffer[] = [];
+            let bodySize = 0;
             request.on('data', (chunk: Buffer) => {
-              body += chunk.toString();
-              if (body.length > 5_000_000) request.destroy();
+              bodySize += chunk.length;
+              if (bodySize > 5_000_000) {
+                response.writeHead(413).end('Request body is too large');
+                request.destroy();
+                return;
+              }
+              bodyChunks.push(chunk);
             });
             request.on('end', () => {
+              if (response.writableEnded) return;
               try {
-                const state = JSON.parse(body);
+                const state = JSON.parse(Buffer.concat(bodyChunks, bodySize).toString('utf8'));
                 if (!Number.isInteger(state.version) || !Array.isArray(state.pages) || !Array.isArray(state.chapters) || !state.settings || !state.crops) {
                   throw new Error('作品集数据格式无效');
                 }
-                fs.mkdirSync(projectDataPath, { recursive: true });
-                const destination = snapshotPath;
-                if (fs.existsSync(destination)) {
-                  const backupsPath = path.join(projectDataPath, 'backups');
-                  fs.mkdirSync(backupsPath, { recursive: true });
-                  const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-                  fs.copyFileSync(destination, path.join(backupsPath, `project-${timestamp}.json`));
+                const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+                const backupName = `project-${timestamp}.json`;
+                const repositoryBackupsPath = path.join(previewProjectDataPath, 'backups');
+                fs.mkdirSync(repositoryBackupsPath, { recursive: true });
+                if (fs.existsSync(snapshotPath)) {
+                  fs.copyFileSync(snapshotPath, path.join(repositoryBackupsPath, backupName));
                 }
-                const temporary = `${destination}.tmp`;
-                fs.writeFileSync(temporary, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
-                fs.renameSync(temporary, destination);
+                if (useExternalProjectData && fs.existsSync(externalSnapshotPath)) {
+                  const externalBackupsPath = path.join(externalProjectDataPath, 'backups');
+                  fs.mkdirSync(externalBackupsPath, { recursive: true });
+                  fs.copyFileSync(externalSnapshotPath, path.join(externalBackupsPath, backupName));
+                }
+                const serializedState = `${JSON.stringify(state, null, 2)}\n`;
+                const writeSnapshot = (destination: string) => {
+                  const temporary = `${destination}.${process.pid}.tmp`;
+                  fs.writeFileSync(temporary, serializedState, 'utf8');
+                  fs.renameSync(temporary, destination);
+                };
+                fs.mkdirSync(previewProjectDataPath, { recursive: true });
+                writeSnapshot(snapshotPath);
+                if (useExternalProjectData && externalSnapshotPath !== snapshotPath) {
+                  fs.mkdirSync(externalProjectDataPath, { recursive: true });
+                  writeSnapshot(externalSnapshotPath);
+                }
                 cachedSnapshot = null;
                 response.setHeader('Content-Type', 'application/json; charset=utf-8');
-                response.end(JSON.stringify({ ok: true, path: '个人zine/01-项目数据/project.json', pages: state.pages.length }));
+                response.end(JSON.stringify({
+                  ok: true,
+                  paths: [
+                    'src/data/preview-project/01-项目数据/project.json',
+                    ...(useExternalProjectData ? ['个人zine/01-项目数据/project.json'] : []),
+                  ],
+                  pages: state.pages.length,
+                }));
               } catch (error) {
                 response.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
                 response.end(JSON.stringify({ ok: false, error: error instanceof Error ? error.message : '保存失败' }));
@@ -341,9 +376,9 @@ export default defineConfig(() => {
                 response.writeHead(400).end('A safe backup file name is required');
                 return;
               }
-              const backupsPath = path.join(projectDataPath, 'backups');
-              fs.mkdirSync(backupsPath, { recursive: true });
-              const destination = path.join(backupsPath, name);
+              const repositoryBackupsPath = path.join(previewProjectDataPath, 'backups');
+              fs.mkdirSync(repositoryBackupsPath, { recursive: true });
+              const destination = path.join(repositoryBackupsPath, name);
               const temporary = `${destination}.${process.pid}.tmp`;
               const output = fs.createWriteStream(temporary);
               output.on('error', (error) => {
@@ -354,8 +389,16 @@ export default defineConfig(() => {
               output.on('finish', () => {
                 try {
                   fs.renameSync(temporary, destination);
+                  if (useExternalProjectData) {
+                    const externalBackupsPath = path.join(externalProjectDataPath, 'backups');
+                    fs.mkdirSync(externalBackupsPath, { recursive: true });
+                    fs.copyFileSync(destination, path.join(externalBackupsPath, name));
+                  }
                   response.setHeader('Content-Type', 'application/json; charset=utf-8');
-                  response.end(JSON.stringify({ ok: true, path: `个人zine/01-项目数据/backups/${name}` }));
+                  response.end(JSON.stringify({ ok: true, paths: [
+                    `src/data/preview-project/01-项目数据/backups/${name}`,
+                    ...(useExternalProjectData ? [`个人zine/01-项目数据/backups/${name}`] : []),
+                  ] }));
                 } catch (error) {
                   fs.rmSync(temporary, { force: true });
                   response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });

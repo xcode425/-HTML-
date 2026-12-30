@@ -2316,8 +2316,8 @@ export default function App() {
                     <RotateCw className="h-3.5 w-3.5" />
                     <span>重做</span>
                   </button>
-                  <button type="button" onClick={handleSaveToProject} disabled={saveStatus === 'saving'} className="inline-flex items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40 transition-colors whitespace-nowrap" title="将当前文字、页面结构和版式设置写入工程源码">
-                    {saveStatus === 'saving' ? '保存中…' : saveStatus === 'saved' ? '已保存到工程' : saveStatus === 'error' ? '保存失败，请重试' : '保存到工程'}
+                  <button type="button" onClick={handleSaveToProject} disabled={saveStatus === 'saving'} className="inline-flex items-center gap-1 rounded border border-[#D4D4D0] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-40 transition-colors whitespace-nowrap" title="将当前内容保存到 Git 管理的项目 JSON，并同步到本机个人zine目录。Git 提交和推送需另行执行。">
+                    {saveStatus === 'saving' ? '保存中…' : saveStatus === 'saved' ? '已保存' : saveStatus === 'error' ? '保存失败，请重试' : '保存到工程'}
                   </button>
                   <button
                     type="button"

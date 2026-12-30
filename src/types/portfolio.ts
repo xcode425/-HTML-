@@ -216,6 +216,13 @@ export interface PortfolioPage {
   textColorOverrides?: Partial<Record<TextFieldKey, string>>;
   /** User-adjusted text frame geometry and spacing keyed by stable frame ID */
   textFrameGeometryOverrides?: Record<string, TextFrameGeometryPatch>;
+  /** User-adjusted structural rule coordinates keyed by the template rule index */
+  ruleGeometryOverrides?: Record<number, Partial<{
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+  }>>;
   /** Independently editable duplicated text frames */
   customTextFrames?: TextFrameDef[];
   /** Template text-frame IDs intentionally omitted on this page */

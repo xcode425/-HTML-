@@ -1,0 +1,4014 @@
+{
+  "version": 54,
+  "chapters": [
+    {
+      "id": "ch-01",
+      "number": "01",
+      "name": "导览",
+      "folderName": "01-导览",
+      "referenceNote": "暂定 1–2 页，包含目录和个人介绍。",
+      "referencePages": "1–2 页",
+      "selected": true
+    },
+    {
+      "id": "ch-02",
+      "number": "02",
+      "name": "策划运营类",
+      "folderName": "02-策划运营类",
+      "referenceNote": "第 1 跨页参考《brandesign》010–011 页双语章节开篇版式（竖排大标题 + 大数字 + 左题右文中文 + 下方通栏英文）。",
+      "referencePages": "开篇 2 页已排版（其余待补充）",
+      "selected": true
+    },
+    {
+      "id": "ch-03",
+      "number": "03",
+      "name": "产品类",
+      "folderName": "03-产品类",
+      "referenceNote": "开篇跨页参考《brandesign》058–059 页；034–035 参考 012–013；036–037 参考双栏访谈；038–039 参考图版画廊；040–041 参考双拼全景；042–043 参考斜排大字；044–045 参考 134–135 浅灰底标本图集；046–047 参考品牌视觉与物料展陈跨页。",
+      "referencePages": "已排版 16 页（032–047）",
+      "selected": true
+    },
+    {
+      "id": "ch-04",
+      "number": "04",
+      "name": "建筑设计类",
+      "folderName": "04-建筑设计类",
+      "referenceNote": "已排版 048–063（含冰蓝开篇、群展总览、工作空间与地图、导视改造、档案跨页、双语访谈、斜标人文、物料与问答）。",
+      "referencePages": "已排版 16 页（048–063）",
+      "selected": true
+    },
+    {
+      "id": "ch-05",
+      "number": "05",
+      "name": "个人摄影与模型作品",
+      "folderName": "05-个人摄影与模型作品",
+      "referenceNote": "已移入 064–075 六组跨页（米黄开篇 4、红底图阵海报与居中引文、满幅纪实与四图竖列、字标扉页与暖金三段目录、跨页案例、海报展陈）。",
+      "referencePages": "已排版 12 页（064–075）",
+      "selected": true
+    }
+  ],
+  "pages": [
+    {
+      "id": "p-01-intro-l",
+      "chapterId": "ch-01",
+      "code": "003",
+      "label": "导览宣言 · 红页",
+      "templateId": "editorial-manifesto-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#B84443",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "We explore.  We grow. We take action.\nWe are optimistic.\nIf something has to be done,\nwe figure out how to do it.\nAnd make good things happen.\n",
+        "meta": "ShawnXiong",
+        "body": "<span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">在探索中进步</span></span></span></span></span><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">，</span></span></span></span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">在行动中靠近美好。</span></span></span></span>\n<span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">保持对世界的好奇</span></span></span></span><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">，</span></span></span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">也认真对待每一个具体的问题。</span></span></span>\n</span>\n</span>",
+        "secondary": "",
+        "toc": ""
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "meta": 9
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-01-intro-l-title": {
+          "x": 14,
+          "y": 171,
+          "w": 182,
+          "h": 66
+        },
+        "p-01-intro-l-body": {
+          "x": 14,
+          "y": 244,
+          "w": 120,
+          "h": 22
+        },
+        "p-01-intro-l-meta": {
+          "x": 14,
+          "y": 277,
+          "w": 90,
+          "h": 6
+        }
+      }
+    },
+    {
+      "id": "p-01-intro-r",
+      "chapterId": "ch-01",
+      "code": "004",
+      "label": "导览人物 · 右页",
+      "templateId": "editorial-profile-right",
+      "slotIds": [
+        "01-04"
+      ],
+      "slotRoles": [
+        "个人肖像 / 简介配图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "个人简介",
+        "meta": "Designer\n<span style=\"font-weight:700\">姓名 /熊晓龙</span>\n\nYear\n<span style=\"font-weight:700\">2024 – 2026</span>\n\nLocation\n<span style=\"font-weight:700\">Xiamen, China</span>\n\nFocus Areas\n<span style=\"font-weight:700\">Curatorial Events</span>\n<span style=\"font-weight:700\">Web &amp; Product</span>\n<span style=\"font-weight:700\">Architecture</span>\n<span style=\"font-weight:700\">Photography</span>\n<span style=\"font-weight:700\">Model Making</span>",
+        "body": "<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"> </span></span></span></span></span></span></span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">本作品集杂志</span></span></span></span></span></span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">汇集了过去数年在策划运营、数字产品、建筑空间与个人影像模型中的代表性实践。每一部分都试图在真实场地与日常需求之间寻找清晰的结构与表达。</span></span></span></span></span></span></span></span></span></span></span></span></span>\n\n<span style=\"font-size:10pt\"><span style=\"font-size:10pt\">这些经历让我重新理解设计。它既是解决问题的方法</span></span><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">，</span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">也是一扇观察世界的窗</span></span><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">，</span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">让我看见日常中容易被忽略的需求</span></span><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">，</span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">并思考如何将发现转化为行动。未来</span></span><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">，</span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">我希望继续拓展视野</span></span><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">，</span></span><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">让想法在真实生活中生长。</span></span>\n\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">在探索中不断成长</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">在行动中让美好逐渐发生。</span></span>\n\n",
+        "secondary": "<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">This portfolio magazine brings together selected work from recent years across creative planning, digital products, architecture and spatial design, and personal explorations in imagery and modeling. Each piece seeks a clear way to organize and express ideas grounded in real places and everyday needs.</span></span></span></span></span></span></span></span>\n\n<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">These experiences have reshaped how I understand design. It is a way to solve problems and a lens through which I see the world. It helps me notice needs that are easily overlooked and turn what I discover into action. Looking ahead, I hope to keep broadening my perspective and give ideas room to grow in everyday life.</span></span></span></span></span></span></span></span>\n\n<span style=\"font-size:13pt;font-weight:700\">I keep growing through exploration and making good things happen through action.</span>\n",
+        "toc": "",
+        "creditLabel": "Portfolio Zine\n个人作品集杂志",
+        "displayLine1": "PERSONAL ZINE"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "meta": 9,
+        "body": 9
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-01-intro-r-meta": {
+          "x": 148,
+          "y": 17
+        }
+      }
+    },
+    {
+      "id": "p-01-qa-l",
+      "chapterId": "ch-01",
+      "code": "005",
+      "label": "导览问答 · 左页",
+      "templateId": "editorial-qa-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#EDF5F1",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "假如我不是设计师",
+        "meta": "ShawnXiong\n\n",
+        "body": "<span style=\"font-size:10pt\">你是否想过</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">如果当初没有走向设计与策划</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt;font-weight:700\">今天的自己会在做些什么</span><span style=\"font-size:8.5pt;font-weight:700\">？</span><span style=\"font-size:10pt\">这一页</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">我们暂时放下项目图纸与排期表</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">从童年的兴趣、日常的观察</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以及对其他职业的想象出发</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">寻找塑造自己看待世界方式的线索。也许身份会变</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">但那些让人愿意观察、动手和创造的热情</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">始终相通。</span>",
+        "secondary": "<span style=\"font-size:8.5pt\">Have you ever wondered what you might be doing today if you hadn’t found your way into design and planning? On this page, we set aside project drawings and schedules to revisit childhood interests, everyday observations, and the lives we might have chosen. Together, these small clues reveal how we came to see the world—and the curiosity that might stay with us, whatever we do.</span>",
+        "toc": "<span style=\"font-weight:700\">Keywords:</span>\n<span style=\"font-style:italic;font-weight:700\">空间策划</span>\n<span style=\"font-style:italic;font-weight:700\">数字产品</span>\n<span style=\"font-style:italic;font-weight:700\">建筑设计</span>\n<span style=\"font-style:italic;font-weight:700\">摄影影像</span>\n<span style=\"font-style:italic;font-weight:700\">实体建造</span>\n<span style=\"font-style:italic;font-weight:700\">日常观察</span>",
+        "runningRight": " PORTFOLIO",
+        "displayLine1": "If I Were Not A Designer "
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "meta": 8
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-01-qa-l-toc": {
+          "x": 14,
+          "y": 22,
+          "w": 58,
+          "h": 120
+        },
+        "p-01-qa-l-title": {
+          "x": 14,
+          "y": 183,
+          "w": 120,
+          "h": 10
+        },
+        "p-01-qa-l-meta": {
+          "x": 14,
+          "y": 199,
+          "w": 68,
+          "h": 14
+        },
+        "p-01-qa-l-secondary": {
+          "x": 72,
+          "y": 217,
+          "w": 60,
+          "h": 66
+        },
+        "p-01-qa-l-body": {
+          "x": 137,
+          "y": 217,
+          "w": 58,
+          "h": 66
+        }
+      }
+    },
+    {
+      "id": "p-01-qa-r",
+      "chapterId": "ch-01",
+      "code": "006",
+      "label": "导览问答 · 右页",
+      "templateId": "editorial-qa-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#EDF5F1",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "导览问答 · 右页",
+        "meta": "<span style=\"font-weight:700;font-style:italic\">What makes me stop and look?</span>\nSometimes, a small detail. It makes me wonder why things are the way they are, and what might happen if they were different.\n\n<span style=\"font-weight:700;font-style:italic\">What would I do if I didn’t work in design?</span>\nPerhaps I’d curate exhibitions or become a chef.\n\n<span style=\"font-weight:700;font-style:italic\">What draws me to those possibilities?</span>\nBoth involve working within limits, choosing materials, and arranging details to create something others can experience.\n\n<span style=\"font-weight:700;font-style:italic\">Is it a particular profession that I’m drawn to?</span>\nPerhaps it’s the process itself. I enjoy noticing a question, exploring what’s possible within the constraints, and making an idea tangible.\n\n<span style=\"font-weight:700;font-style:italic\">So what feels most like me?</span>\nThe way of thinking behind design. It gives my curiosity a direction and invites me to keep testing ways to make things better. Whatever I do in the future, design thinking is the path that feels most natural to me, and the one I want to keep following.",
+        "body": "<span style=\"font-weight:700\"><span style=\"font-size:10pt\">小时候想过长大后做什么吗</span><span style=\"font-size:10pt\">？</span></span>\n<span style=\"font-size:10pt\">想过很多种</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">没有一个特别确定的答案。</span>\n\n<span style=\"font-size:10pt;font-weight:700\">那时最喜欢做什么</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">喜欢动手做点东西。搭起来、拆开</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再换一种做法试试。</span>\n\n<span style=\"font-size:10pt;font-weight:700\">现在空闲时</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">还会这样吗</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">会。只是除了动手</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">我也更喜欢观察了。带着相机散步时</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">我会留意傍晚的光怎样落在街道上</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也会注意一些平常匆匆走过的地方。</span>",
+        "secondary": "<span style=\"font-weight:700;font-style:italic\">Did I know what I wanted to be when I was little?</span>\n<span style=\"font-style:normal\">I imagined many possibilities, but never settled on one.</span>\n\n<span style=\"font-weight:700;font-style:italic\">What did I enjoy doing back then?</span>\nMaking things with my hands. I would build something, take it apart, and try another way.\n\n<span style=\"font-weight:700;font-style:italic\">Do I still do that now?</span>\nYes, though I spend more time observing, too. When I walk with my camera, I notice how the evening light falls across a street and the places I might otherwise pass by.",
+        "toc": "<span style=\"font-weight:700\">是什么让我停下来？</span>\n可能是一个很小的细节。它会让我想，这里为什么是现在的样子？如果换一种方式，又会怎样？\n\n<span style=\"font-weight:700\">如果不做设计，我会做什么？</span>\n也许会去策展，或者做一名厨师。\n\n<span style=\"font-weight:700\">这两件事吸引我的地方是什么？</span>\n它们都需要从有限的条件出发，选择材料、安排细节，最后把一种想法变成别人能够亲身感受的体验。\n\n<span style=\"font-weight:700\">那我真正享受的是什么？</span>\n<span style=\"font-weight:700\"><span style=\"font-weight:400\">我享受从观察中发现问题，在限制中寻找可能，再动手把想法变成可以被感受的东西。</span></span>\n\n<span style=\"font-weight:700\">所以，什么与我最契合？</span>\n<b><span style=\"font-weight:400\">设计背后的思维方式。它让我保持好奇，认真对待具体的问题，也愿意通过一次次尝试，让事情变得更好。无论未来从事什么，这种设计思维，都是我最自然、也最愿意坚持的道路。</span>\n</b>\n<span style=\"font-weight:700\"><span style=\"font-weight:400\">\n</span></span>\n<span style=\"font-weight:700\"><span style=\"font-weight:400\">\n</span></span>",
+        "runningLeft": "If I Were Not A Designer",
+        "runningRight": "006",
+        "creditLabel": "姓名 / Name 01\n策划与设计\nXiamen",
+        "creditValue": "姓名 / Name 02\n视觉与影像\nXiamen"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "toc": 10,
+        "meta": 9.5
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-01-qa-r-body": {
+          "x": 140,
+          "y": 22,
+          "w": 56,
+          "h": 90
+        },
+        "p-01-qa-r-toc": {
+          "x": 140,
+          "y": 128,
+          "w": 56,
+          "h": 150
+        }
+      }
+    },
+    {
+      "id": "p-01-toc-l",
+      "chapterId": "ch-01",
+      "code": "007",
+      "label": "全书目录 · 左页",
+      "templateId": "editorial-toc-left",
+      "slotIds": [
+        "01-05",
+        "01-06",
+        "01-10",
+        "01-11"
+      ],
+      "slotRoles": [
+        "目录缩略图 1（导览）",
+        "目录主图 2 · 上",
+        "目录主图 2 · 中",
+        "目录主图 2 · 下"
+      ],
+      "content": {
+        "title": "<b>CONTEXT</b>",
+        "meta": "Edition.   2024 – 2026",
+        "body": "<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\">Contents</span></span></span>\n\n<span style=\"font-size:10pt;font-weight:700\"><span style=\"font-size:10pt\"><span style=\"font-size:10.5pt\">这本作品集收录了我在策划运营、数字产品、建筑设计与摄影模型中的实践，记录了不断形成的观察方式与创作方法。</span></span></span>\n<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:10.5pt\">→    Overview</span></span></span>\n<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:10.5pt\">→    Curatorial Events</span></span></span>\n<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:10.5pt\">→    Digital Products</span></span></span>\n<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:10.5pt\">→    Architecture</span></span></span>\n<span style=\"font-size:8.5pt\"><span style=\"font-size:8.5pt\"><span style=\"font-size:10.5pt\">→    Photo &amp; Models</span></span></span>",
+        "secondary": "",
+        "toc": "<span style=\"font-size:10pt\">Index</span>\n\n<span style=\"font-weight:700;font-size:10pt\">01    导览 · Overview</span>\n<span style=\"font-weight:700;font-size:10pt\">02    策划运营 · Curatorial Events</span>\n<span style=\"font-weight:700;font-size:10pt\">03    产品实践 · Digital Products</span>\n<span style=\"font-weight:700;font-size:10pt\">04    建筑设计 · Architecture</span>\n<span style=\"font-weight:700;font-size:10pt\">05    摄影与模型 · Photo &amp; Models</span>",
+        "runningLeft": "PERSONAL ZINE",
+        "displayLine1": "PORTFOLIO",
+        "displayLine2": "003",
+        "creditLabel": "<span style=\"font-size:10pt;font-weight:700\"> 导              览</span>\n<span style=\"font-size:10pt\">Overview</span>",
+        "displayLine3": "010",
+        "creditValue": "<span style=\"font-size:10pt\"><span style=\"font-weight:700\">策 </span><span style=\"font-weight:700\">                                  展</span></span>\n<span style=\"font-size:10pt\">Curatorial Events</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "body": 10
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-01-toc-l-title": {
+          "x": 14,
+          "y": 14,
+          "w": 66,
+          "h": 14
+        },
+        "p-01-toc-l-meta": {
+          "x": 14,
+          "y": 28,
+          "w": 66,
+          "h": 6
+        },
+        "p-01-toc-l-toc": {
+          "x": 14,
+          "y": 43,
+          "w": 66,
+          "h": 78
+        },
+        "p-01-toc-l-body": {
+          "x": 14,
+          "y": 132,
+          "w": 66,
+          "h": 68
+        },
+        "p-01-toc-l-creditValue": {
+          "x": 140,
+          "y": 95,
+          "w": 56,
+          "h": 15
+        },
+        "p-01-toc-l-displayLine2": {
+          "x": 88,
+          "y": 15
+        }
+      },
+      "ruleGeometryOverrides": {
+        "1": {
+          "x1": 14,
+          "x2": 80
+        },
+        "2": {
+          "x1": 14,
+          "x2": 80
+        },
+        "3": {
+          "x1": 14,
+          "x2": 80
+        },
+        "4": {
+          "x1": 14,
+          "x2": 80
+        }
+      }
+    },
+    {
+      "id": "p-01-toc-r",
+      "chapterId": "ch-01",
+      "code": "008",
+      "label": "全书目录 · 右页",
+      "templateId": "editorial-toc-right",
+      "slotIds": [
+        "01-07",
+        "01-08",
+        "01-09",
+        "01-12",
+        "01-13"
+      ],
+      "slotRoles": [
+        "目录图版 3（产品类）· 左竖版",
+        "目录图版 4（建筑设计类）",
+        "目录图版 5（个人摄影与模型）· 左竖版",
+        "目录图版 3（产品类）· 右竖版",
+        "目录图版 5（个人摄影与模型）· 右竖版"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "<span style=\"font-weight:700;font-size:10pt\">产                             品</span>\n<span style=\"font-size:10pt\">Digital Products</span>",
+        "meta": "<span style=\"font-size:10pt;font-weight:700\">建                       筑</span>\n<span style=\"font-size:10pt\">Architecture</span>",
+        "body": "<b><span style=\"font-size:10pt\">图像</span><span style=\"font-size:8.5pt\">    |   </span><span style=\"font-size:10pt\">视觉</span></b>\n<span style=\"font-size:8.5pt\">Image | Visual</span>",
+        "secondary": "",
+        "toc": "",
+        "displayNum": "030",
+        "displayLine1": "038",
+        "displayLine2": "048"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "meta": 10,
+        "body": 10
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-01-toc-r-title": {
+          "x": 147,
+          "y": 98,
+          "w": 49,
+          "h": 13
+        },
+        "p-01-toc-r-meta": {
+          "x": 14,
+          "y": 196,
+          "w": 58,
+          "h": 13
+        },
+        "p-01-toc-r-body": {
+          "x": 104,
+          "y": 270,
+          "w": 84,
+          "h": 13
+        },
+        "p-01-toc-r-displayNum": {
+          "x": 146,
+          "y": 14
+        },
+        "p-01-toc-r-displayLine1": {
+          "x": 14,
+          "y": 120
+        }
+      }
+    },
+    {
+      "id": "p-02-open-l",
+      "chapterId": "ch-02",
+      "code": "010",
+      "label": "策划运营 · 开篇左页",
+      "templateId": "editorial-opener-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "content": {
+        "title": "策划运营",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "010",
+        "runningRight": "PORTFOLIO",
+        "displayNum": "1",
+        "displayLine1": "Curatorial",
+        "displayLine2": "Events"
+      },
+      "slotCaptions": {},
+      "background": {
+        "color": "#2D5847"
+      },
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-02-open-r",
+      "chapterId": "ch-02",
+      "code": "011",
+      "label": "策划运营 · 开篇右页",
+      "templateId": "editorial-opener-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "content": {
+        "title": "策              展",
+        "meta": "<span style=\"font-size:15.5pt\"><span style=\"font-weight:700\">CURATORIAL</span></span>",
+        "body": "<span style=\"font-size:10pt\">我参与的策展实践主要以装置艺术展为主。装置进入公共空间后</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">作品与场地、观众及日常活动之间的关系</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也成为策展需要考虑的内容。</span>\n\n<span style=\"font-size:10pt\">对我而言</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">策展是一种具有<span style=\"font-weight:700;font-size:10pt\">实验性</span>的工作。它从观察场地如何被使用开始</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">提出关于空间体验的设想</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再通过作品的选择、布置与活动组织</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让设想在现场接受检验。人们是否愿意靠近、停留</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">是否因此重新注意到身边的环境</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">都可能与最初的预期不同。</span>\n\n<span style=\"font-size:10pt\">装置展的<span style=\"font-weight:700\">临时性</span></span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">为这种检验留下了空间。许多改变日常体验的介入尺度很小</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">甚至难以被定义为常规意义上的</span><span style=\"font-size:8.5pt\">“</span><span style=\"font-size:10pt\">工程项目</span><span style=\"font-size:8.5pt\">”</span><span style=\"font-size:10pt\">。策展可以让这些设想先在真实场地中发生</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">借由公众的体验与反馈</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">理解空间还有哪些可能</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以及哪些改变值得进一步推进。</span>\n",
+        "secondary": "<span style=\"font-weight:700\"><span style=\"font-size:12.5pt\"> What Does Curating Mean to Me?</span></span>\n\n<span style=\"font-size:12.5pt\">Most of the curatorial projects I have worked on have been installation art exhibitions. When an installation enters a public space, curating involves more than the work itself. It also means considering its relationship with the site, its visitors, and the activities already taking place there. :codex-annotation</span>\n<span style=\"font-size:12.5pt\">For me, curating is an experimental practice. It begins with observing how a place is used, then proposing a different spatial experience. The selection and placement of works, along with the activities around them, allow that idea to be tested on site. Whether people approach, pause, or notice their surroundings anew may differ from what was first imagined.</span>\n\n<span style=\"font-size:12.5pt\">The temporary nature of installation exhibitions makes room for this kind of testing. Small interventions can change how a place feels in everyday life, even when they fall outside the scope of a conventional construction project. Curating lets these ideas take shape in a real setting, where public experience and feedback can reveal which possibilities are worth pursuing further.</span>",
+        "toc": "",
+        "runningLeft": "011",
+        "runningRight": "CURATORIAL EVENTS"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "secondary": 16
+      },
+      "background": {
+        "color": "#2D5847"
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-open-r-title": {
+          "x": 14,
+          "y": 27.8,
+          "w": 58,
+          "h": 8
+        },
+        "p-02-open-r-meta": {
+          "x": 14,
+          "y": 37.5,
+          "w": 58,
+          "h": 12
+        },
+        "p-02-open-r-body": {
+          "x": 72,
+          "y": 27,
+          "w": 124,
+          "h": 90
+        },
+        "p-02-open-r-secondary": {
+          "x": 14,
+          "y": 119,
+          "w": 182,
+          "h": 164
+        }
+      }
+    },
+    {
+      "id": "p-02-feat-l",
+      "chapterId": "ch-02",
+      "code": "012",
+      "label": "2025 高崎海洋文化时尚艺术季 · 左页",
+      "templateId": "editorial-feature-left",
+      "slotIds": [
+        "02-01"
+      ],
+      "slotRoles": [
+        "主视觉肖像 / 现场"
+      ],
+      "content": {
+        "title": "Gaoqi Art Season 2025",
+        "meta": "",
+        "body": "<span style=\"font-size:10pt\"><span style=\"font-size:10pt;font-weight:700\"><span style=\"font-size:10pt\"><span style=\"font-size:10pt\">高崎海洋文化时尚艺术季</span></span></span></span>\n\n作为 2025 年厦门城市设计周分会场活动，厦门高崎海洋文化时尚艺术节以“海·潮”为主题，回应高崎的海防记忆与渔村文化。项目计划邀请设计师在社区 20 处公共空间创作装置，以临时构造与夜间照明，将城中村转化为可停留、可阅读的开放展场，并引导公众关注海洋保护与文化传承。",
+        "secondary": "<span style=\"font-size:8.5pt\"><span style=\"font-size:9.5pt\">As part of the 2025 Xiamen Urban Design Week, the Gaoqi Marine Culture and Fashion Art Festival takes “Sea · Tide” as its theme, drawing on Gaoqi’s coastal defense history and fishing village culture. The project plans to invite designers to create installations across 20 public spaces in the community. Through temporary structures and nighttime lighting, it aims to turn the urban village into an open exhibition space where visitors can pause and explore, while encouraging attention to marine conservation and cultural heritage.</span></span>",
+        "toc": "",
+        "runningLeft": "012",
+        "runningRight": "PORTFOLIO",
+        "displayNum": "2025 ",
+        "displayLine1": "Marine Culture",
+        "displayLine2": "<span style=\"color:#2D5847\">GAOQI   ART</span>",
+        "displayLine3": "<span style=\"color:#2D5847\">SEASON</span>"
+      },
+      "slotCaptions": {},
+      "background": {
+        "color": "#FFFFFF"
+      },
+      "fontSizeOverrides": {
+        "secondary": 8.5,
+        "title": 10,
+        "displayLine1": 72
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-feat-l-body": {
+          "x": 144,
+          "y": 18,
+          "w": 52,
+          "h": 98
+        }
+      }
+    },
+    {
+      "id": "p-02-feat-r",
+      "chapterId": "ch-02",
+      "code": "013",
+      "label": "2025 高崎海洋文化时尚艺术季 · 右页",
+      "templateId": "editorial-feature-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "content": {
+        "title": "<span style=\"color:#2D5847\">Where Tides Rise,</span>\n<span style=\"color:#2D5847\">Life Comes</span>\n<span style=\"color:#2D5847\">Into View</span>",
+        "meta": "",
+        "body": "<span style=\"font-size:10pt\">海潮涌动</span>\n<span style=\"font-size:10pt\">让高崎被重新看见</span>",
+        "secondary": "<span style=\"font-size:13.5pt\">“海”是高崎的地理起点，也承载着渔港生活与海洋文化的记忆。</span><span style=\"font-size:13.5pt\">“潮”既是海水的涨落，也指向当下不断变化的城市生活。</span><span style=\"font-size:13.5pt\">以“海·潮”为主题，从高崎的场地与日常出发，通过公共空间中的艺术装置，让海洋记忆与当代创意在街巷间相遇，</span><span style=\"font-size:13.5pt\">也让人们重新感受高崎与海的联系。</span>\n<span style=\"font-size:11.5pt\">\n</span><span style=\"font-size:8.5pt\">\n</span><span style=\"font-size:12.5pt\">The “Sea” marks Gaoqi’s geographical beginnings and holds the memory of its fishing port and maritime culture. “Tide” refers both to the ebb and flow of the sea and to the changing life of the city. With “Sea · Tide”as its theme, the project draws on Gaoqi’s places and everyday life. Through art installations in public spaces, it brings maritime memory and contemporary creativity together in the streets, inviting people to rediscover Gaoqi’s connection to the sea.</span>",
+        "toc": "",
+        "runningLeft": "013",
+        "runningRight": "CURATORIAL EVENTS",
+        "creditLabel": "Theme",
+        "creditValue": "策划与负责人"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "creditLabel": 10,
+        "creditValue": 9
+      },
+      "textFrameGeometryOverrides": {
+        "p-02-feat-r-secondary": {
+          "x": 14,
+          "y": 19,
+          "w": 182,
+          "h": 152
+        },
+        "p-02-feat-r-creditLabel": {
+          "x": 14,
+          "y": 204,
+          "w": 32,
+          "h": 5
+        },
+        "p-02-feat-r-creditValue": {
+          "x": 14,
+          "y": 209,
+          "w": 34,
+          "h": 6
+        },
+        "p-02-feat-r-body": {
+          "x": 168,
+          "y": 203,
+          "w": 28,
+          "h": 78
+        }
+      },
+      "textColorOverrides": {}
+    },
+    {
+      "id": "p-02-case-l",
+      "chapterId": "ch-02",
+      "code": "014",
+      "label": "海沧湖公共空间艺术装置展 · 左页",
+      "templateId": "editorial-case-left",
+      "slotIds": [
+        "02-18"
+      ],
+      "slotRoles": [
+        "跨页主视觉（合并 014–015）"
+      ],
+      "background": {
+        "color": "#CECECC",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "高崎社19处公共空间艺术装置展",
+        "meta": "<span style=\"font-size:6.5pt\">No. 01</span>\n<span style=\"font-size:6.5pt;font-weight:700\">上海建筑设计研究院有限公司厦门分院</span>\n\n<span style=\"font-size:6.5pt\">No. 02</span>\n<span style=\"font-size:6.5pt;font-weight:700\">沈阳建筑大学</span>\n\n<span style=\"font-size:6.5pt\">No. 03</span>\n<span style=\"font-size:6.5pt;font-weight:700\">澳门科技大学</span>\n\n<span style=\"font-size:6.5pt\">No. 04</span>\n<span style=\"font-size:6.5pt;font-weight:700\">厦门理工学院</span>\n\n<span style=\"font-size:6.5pt\">No. 05</span>\n<span style=\"font-size:6.5pt;font-weight:700\">厦门中福元建筑设计研究院有限公司</span>\n\n<span style=\"font-size:6.5pt\">No. 06</span>\n<span style=\"font-size:6.5pt;font-weight:700\">同济大学 / TAG建筑设计事务所</span>\n\n<span style=\"font-size:6.5pt\">No. 07</span>\n<span style=\"font-size:6.5pt;font-weight:700\">重庆大学</span>\n\n<span style=\"font-size:6.5pt\">No. 08</span>\n<span style=\"font-size:6.5pt;font-weight:700\">西安建筑科技大学</span>\n\n<span style=\"font-size:6.5pt\">No. 09</span>\n<span style=\"font-size:6.5pt;font-weight:700\">苏州大学</span>\n\n<span style=\"font-size:6.5pt\">No. 10</span>\n<span style=\"font-size:6.5pt;font-weight:700\">MAT 超级建筑事务所</span>\n\n<span style=\"font-size:6.5pt\">No. 11</span>\n<span style=\"font-size:6.5pt;font-weight:700\">福建省建筑设计研究院</span>\n\n<span style=\"font-size:6.5pt\">No. 12</span>\n<span style=\"font-size:6.5pt;font-weight:700\">众建筑</span>\n\n<span style=\"font-size:6.5pt\">No. 13</span>\n<span style=\"font-size:6.5pt;font-weight:700\">中国矿业大学</span>\n\n<span style=\"font-size:6.5pt\">No. 14</span>\n<span style=\"font-size:6.5pt;font-weight:700\">深圳大学</span>\n\n<span style=\"font-size:6.5pt\">No. 15</span>\n<span style=\"font-size:6.5pt;font-weight:700\">华南理工大学</span>\n\n<span style=\"font-size:6.5pt\">No. 16</span>\n<span style=\"font-size:6.5pt;font-weight:700\">清华大学</span>\n\n<span style=\"font-size:6.5pt\">No. 17</span>\n<span style=\"font-size:6.5pt;font-weight:700\">华侨大学</span>\n\n<span style=\"font-size:6.5pt\">No. 18</span>\n<span style=\"font-size:6.5pt;font-weight:700\">清华大学、厦门合立道设计集团</span>\n\n<span style=\"font-size:6.5pt\">No. 19</span>\n<span style=\"font-size:6.5pt;font-weight:700\">哈尔滨工业大学</span>",
+        "body": "<span style=\"font-size:8.5pt;font-weight:700\">01 / </span><span style=\"font-size:10pt;font-weight:700\">原有节点改造</span><span style=\"font-size:8.5pt;font-weight:700\">  </span>\n<span style=\"font-size:10pt\">利用高崎社现有的街巷转角、空地与公共空间节点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">结合场地特点进行改造</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让原有空间承载新的活动。</span>\n\n<span style=\"font-size:8.5pt;font-weight:700\">02 / </span><span style=\"font-size:10pt;font-weight:700\">互动装置激活</span><span style=\"font-size:8.5pt;font-weight:700\">  </span>\n<span style=\"font-size:10pt\">在未被充分利用的空间中设置可参与、可互动的装置</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">吸引人们走近、停留</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">重新注意到这些日常场所。</span>\n\n<span style=\"font-size:8.5pt;font-weight:700\">03 / </span><span style=\"font-size:10pt;font-weight:700\">视觉装置营造</span><span style=\"font-size:8.5pt;font-weight:700\">  </span>\n<span style=\"font-size:10pt\">通过视觉装置回应高崎的海洋文化</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">为街巷建立鲜明的视觉记忆</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也让分散的改造节点形成联系。</span>",
+        "secondary": "<span style=\"font-size:9.5pt;font-weight:700\">Gaoqi is an evolving urban village shaped by its fishing port history and everyday community life. As the area grows denser, some public spaces have become places people pass through rather than places to gather.</span>\n\n<span style=\"font-size:9.5pt;font-weight:700\">The art season explores their potential through small adaptations, interactive installations, and visual works inspired by Gaoqi’s maritime culture. As a temporary curatorial experiment, it invites people to rediscover the village and offers insights for future public space improvements.</span>\n",
+        "toc": "",
+        "runningLeft": "014",
+        "runningRight": "PORTFOLIO",
+        "displayLine1": "Art  Installation  Exhibition "
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "secondary": 9
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-case-l-secondary": {
+          "x": 14,
+          "y": 235,
+          "w": 162,
+          "h": 48
+        }
+      }
+    },
+    {
+      "id": "p-02-case-r",
+      "chapterId": "ch-02",
+      "code": "015",
+      "label": "海沧湖公共空间艺术装置展 · 右页",
+      "templateId": "editorial-case-right",
+      "slotIds": [
+        "02-18"
+      ],
+      "slotRoles": [
+        "跨页主视觉（合并 014–015）"
+      ],
+      "background": {
+        "color": "#CECECC",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "海沧湖公共空间艺术装置展",
+        "meta": "",
+        "body": "<span style=\"font-size:9pt\">高崎社作为一处仍在持续生长的城中村</span><span style=\"font-size:9pt\">，</span><span style=\"font-size:9pt\">保留着渔港聚落的历史痕迹</span><span style=\"font-size:9pt\">，</span><span style=\"font-size:9pt\">也承载着居民具体而鲜活的日常生活。随着周边城市的发展</span><span style=\"font-size:9pt\">，</span><span style=\"font-size:9pt\">村内空间逐渐变得密集</span><span style=\"font-size:9pt\">，</span><span style=\"font-size:9pt\">街巷转角、建筑间隙与一些原有的公共节点虽仍被人们经过</span><span style=\"font-size:9pt\">，</span><span style=\"font-size:9pt\">却缺少停留、交流和共同使用的机会。与此同时</span><span style=\"font-size:9pt\">，</span><span style=\"font-size:9pt\">高崎的海洋文化与社区生活</span><span style=\"font-size:9pt\">，</span><span style=\"font-size:9pt\">也需要更多能被公众感知和理解的表达。、</span>\n<span style=\"font-size:10pt\">策划这场艺术季</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">源于我们对高崎社空间与文化价值的关注。我们从现有场所出发</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">观察街巷的日常使用与生活记忆</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">通过改造原有节点、设置互动装置</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让闲置角落吸引人们走近、停留与交谈</span><span style=\"font-size:8.5pt\">；</span><span style=\"font-size:10pt\">再以视觉装置呈现海洋文化</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">串联分散的空间节点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">共同讲述高崎的故事。</span>\n<span style=\"font-size:9pt\">我们期待通过这场临时性的策展实验，让人们重新看见高崎社的空间与文化价值，并为未来的公共空间更新提供参考。</span>",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "015",
+        "runningRight": "CURATORIAL EVENTS"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-case-r-body": {
+          "x": 14,
+          "y": 235,
+          "w": 180,
+          "h": 48
+        }
+      }
+    },
+    {
+      "id": "p-02-story-l",
+      "chapterId": "ch-02",
+      "code": "016",
+      "label": "24H 实体建造活动 · 左页",
+      "templateId": "editorial-story-left",
+      "slotIds": [
+        "02-20"
+      ],
+      "slotRoles": [
+        "主视觉图版"
+      ],
+      "content": {
+        "title": "2026 大中学生两岸 24H 实体建造活动",
+        "meta": "Theme  \n<span style=\"font-size:8pt;font-weight:700\">海·潮</span>\n\nSite  \n<span style=\"font-size:8pt;font-weight:700\">厦门 · 高崎社</span>\n\nApproach  \n<span style=\"font-size:8pt;font-weight:700\">原有节点改造</span>\n\nFormat  \n<span style=\"font-size:8pt;font-weight:700\">临时艺术装置</span>\n\nInteraction  \n<span style=\"font-size:8pt;font-weight:700\">公众参与与停留</span>\n\nFocus  \n<span style=\"font-size:8pt;font-weight:700\">海洋文化与社区生活</span>\n\nYear  \n<span style=\"font-size:8pt;font-weight:700\">2025</span>",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">高崎社的</span><span style=\"font-size:8.5pt;font-weight:700\"> 19 </span><span style=\"font-size:10pt;font-weight:700\">处装置分布在街巷、院落与公共空间节点</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">各自回应不同的场地条件</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">也共同描绘着设计师对这片社区的观察与想象。创作从高崎的海洋文化、渔港记忆与居民日常中汲取灵感</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">运用多样的形态、材料、光影与互动方式</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">为熟悉的空间带来新的视觉体验与使用可能。</span>\n<span style=\"font-size:10pt\"><span style=\"font-weight:700\">它们既记录了各个点位的设计构想，也展现了艺术介入如何引导人们走近、停留，并重新感受高崎社的空间与生活。</span>\n</span>",
+        "secondary": "<span style=\"font-size:9.5pt\">Across Gaoqi, 19 installations occupy its lanes, courtyards, and public spaces. Each responds to the character of its site, together reflecting the designers’ observations and interpretations of the community. Inspired by Gaoqi’s maritime culture, fishing port heritage, and residents’ everyday lives, the works use varied forms, materials, light, and interactive elements to offer new ways of seeing and experiencing familiar places.</span>\n\n<span style=\"font-size:9.5pt\">Together, they document the ideas behind each site and show how art can invite people to draw closer, pause, and rediscover the spaces and everyday life of Gaoqi.</span>",
+        "toc": "",
+        "runningLeft": "016",
+        "runningRight": "PORTFOLIO",
+        "displayLine1": "<span style=\"font-weight:700\">街巷中的作品</span>",
+        "displayLine2": "Art in the Streets"
+      },
+      "slotCaptions": {
+        "02-20": ""
+      },
+      "fontSizeOverrides": {
+        "secondary": 9
+      },
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-story-l-body": {
+          "x": 14,
+          "y": 196,
+          "w": 182,
+          "h": 39
+        },
+        "p-02-story-l-secondary": {
+          "x": 14,
+          "y": 237,
+          "w": 182,
+          "h": 46
+        }
+      }
+    },
+    {
+      "id": "p-02-story-r",
+      "chapterId": "ch-02",
+      "code": "017",
+      "label": "24H 实体建造活动 · 右页",
+      "templateId": "editorial-story-right",
+      "slotIds": [
+        "02-21",
+        "02-22",
+        "02-23"
+      ],
+      "slotRoles": [
+        "左上横图",
+        "右上出血竖图",
+        "底部宽幅主图"
+      ],
+      "content": {
+        "title": "2026 大中学生两岸 24H 实体建造活动",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "017",
+        "runningRight": "CURATORIAL EVENTS"
+      },
+      "slotCaptions": {
+        "02-21": "",
+        "02-22": ""
+      },
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-02-fold-l",
+      "chapterId": "ch-02",
+      "code": "018",
+      "label": "跨页整图 · 018 左页",
+      "templateId": "editorial-foldout-left",
+      "slotIds": [
+        "02-30"
+      ],
+      "slotRoles": [
+        "跨页整图（合并 018–019）"
+      ],
+      "background": {
+        "color": "#D5D5D3",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "跨页整图 · 左页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "018",
+        "runningRight": "PORTFOLIO"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-02-fold-r",
+      "chapterId": "ch-02",
+      "code": "019",
+      "label": "跨页整图 · 019 右页",
+      "templateId": "editorial-foldout-right",
+      "slotIds": [
+        "02-30"
+      ],
+      "slotRoles": [
+        "跨页整图（合并 018–019）"
+      ],
+      "background": {
+        "color": "#D5D5D3",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "跨页整图 · 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "019",
+        "runningRight": "CURATORIAL EVENTS"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-02-poster-l",
+      "chapterId": "ch-02",
+      "code": "020",
+      "label": "视觉专题 · 020 左页",
+      "templateId": "editorial-poster-left",
+      "slotIds": [
+        "02-24",
+        "02-25"
+      ],
+      "slotRoles": [
+        "上部满幅主图",
+        "右下细节附图"
+      ],
+      "background": {
+        "color": "#EFEFED",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "视觉专题 · 左页",
+        "meta": "D\n主创设计师\n\nDS\n视觉系统 / 出版物\n\n2026",
+        "body": "<span style=\"font-weight:700\">以“海·潮”为线索，19 件装置从高崎的渔港记忆与社区生活中汲取灵感，以多样的材料和形式回应海洋文化。</span>",
+        "secondary": "<span style=\"font-size:9.5pt;font-weight:400\">Guided by “Sea and Tide,” the 19 installations draw on Gaoqi’s fishing-port heritage and community life, expressing maritime culture through varied materials and forms.</span>",
+        "toc": "",
+        "runningLeft": "020",
+        "runningRight": "PORTFOLIO",
+        "displayLine1": "“BETWEEN SEA AND TIDE”"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-poster-l-body": {
+          "x": 14,
+          "y": 241,
+          "w": 182,
+          "h": 17
+        },
+        "p-02-poster-l-secondary": {
+          "x": 14,
+          "y": 259,
+          "w": 182,
+          "h": 24
+        }
+      }
+    },
+    {
+      "id": "p-02-poster-r",
+      "chapterId": "ch-02",
+      "code": "021",
+      "label": "视觉专题 · 021 右页",
+      "templateId": "editorial-poster-right",
+      "slotIds": [
+        "02-26",
+        "02-27",
+        "02-28",
+        "02-29"
+      ],
+      "slotRoles": [
+        "左上图版 1",
+        "右上图版 2",
+        "左下图版 3",
+        "右下图版 4"
+      ],
+      "background": {
+        "color": "#EFEFED",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "视觉专题 · 右页",
+        "meta": "D\n主创设计师\n\n2026",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">作品分布在街巷、院落、古厝前庭与公共节点之中</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">回应着不同的场地条件与居民需求。有些装置成为休憩、游戏和交流的场所</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">有些借助光影、声音或镜面带来新的观看体验。它们共同构成一组融入社区日常的现场作品</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">呈现海洋文化在当代生活中的延续与转译。</span>",
+        "secondary": "<span style=\"font-size:8.5pt;font-weight:400\">Set among lanes, courtyards, historic houses, and public spaces, the works respond to the character of each site and the needs of its community. Some offer places to rest, play, and gather, while others use light, sound, or reflection to create new ways of seeing. Together, they form a collection of works woven into everyday life, carrying maritime culture into the present.</span>",
+        "toc": "",
+        "runningLeft": "021",
+        "runningRight": "CURATORIAL EVENTS",
+        "displayLine1": ""
+      },
+      "slotCaptions": {},
+      "textFrameGeometryOverrides": {
+        "p-02-poster-r-meta": {
+          "x": 14,
+          "y": 18,
+          "w": 27,
+          "h": 28
+        },
+        "p-02-poster-r-body": {
+          "x": 14,
+          "y": 219,
+          "w": 182,
+          "h": 24
+        },
+        "p-02-poster-r-secondary": {
+          "x": 14,
+          "y": 245,
+          "w": 182,
+          "h": 38
+        }
+      },
+      "fontSizeOverrides": {},
+      "textColorOverrides": {}
+    },
+    {
+      "id": "p-02-dial-l",
+      "chapterId": "ch-02",
+      "code": "024",
+      "label": "项目对话 · 024 左页",
+      "templateId": "editorial-dialogue-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#86988A",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "CURATORIAL",
+        "meta": "",
+        "body": "<span style=\"font-size:14pt;font-weight:700\">潮起·潮新</span>\n<span style=\"font-size:10pt\">厦门城市设计周以海沧湾为主会场</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">聚焦滨海公共空间活力不足、岸线利用与慢行衔接等问题</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">通过空间艺术装置、</span><span style=\"font-size:8.5pt\">24</span><span style=\"font-size:10pt\">小时实体建造节等二十余项活动</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">将设计实践带入真实城市场景。活动以临时性介入和公众参与激活公共空间</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">提升滨海体验</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并展现设计推动城市更新、丰富日常生活的可能。</span>",
+        "secondary": "<span style=\"font-size:8.5pt;font-style:italic;font-weight:700\">Xiamen Urban Design Week took Haicang Bay as its main venue, addressing challenges such as limited activity in waterfront public spaces, underused shoreline resources, and gaps in pedestrian connections. Through more than twenty events—including public art installations and a 24-hour student build festival—the program brought design practice into real urban settings. Temporary interventions and public participation activated shared spaces, enhanced the waterfront experience, and showed how design can support urban renewal and enrich everyday life.</span>",
+        "toc": "<span style=\"font-weight:700;font-size:9pt\">汪妍泽</span><span style=\"font-size:9pt\"> @ 同济大学、TAG建筑设计事务所</span>\n<span style=\"font-weight:700;font-size:9pt\">胡兴</span><span style=\"font-size:9pt\"> @ 华中科技大学、青微舍工作室</span>\n<span style=\"font-weight:700;font-size:9pt\">张鹏举、扎拉根白尔</span><span style=\"font-size:9pt\"> @ 内蒙古工业大学、阁尔建筑</span>\n<span style=\"font-weight:700;font-size:9pt\">朱小地</span><span style=\"font-size:9pt\"> @ 朱小地建筑事务所</span>\n<span style=\"font-weight:700;font-size:9pt\">洪人杰、Songkittipakdee</span><span style=\"font-size:9pt\"> @ HAS.城市研究与建筑设计工作室</span>\n<span style=\"font-weight:700;font-size:9pt\">蔡韻璇</span><span style=\"font-size:9pt\"> @ 澳门建筑师协会</span>\n<span style=\"font-weight:700;font-size:9pt\">林秋达、杨路</span><span style=\"font-size:9pt\"> @ 厦门合立道工程设计集团股份有限公司、西安交通大学</span>\n<span style=\"font-weight:700;font-size:9pt\">罗宇杰</span><span style=\"font-size:9pt\"> @ LUO studio</span>\n<span style=\"font-weight:700;font-size:9pt\">任天</span><span style=\"font-size:9pt\"> @ 中国美术学院、任天建筑事务所</span>\n<span style=\"font-weight:700;font-size:9pt\">张喆涵</span><span style=\"font-size:9pt\"> @ 厦门大学</span>\n<span style=\"font-weight:700;font-size:9pt\">程大鹏</span><span style=\"font-size:9pt\"> @ Do度•联体艺术设计机构</span>\n<span style=\"font-weight:700;font-size:9pt\">臧峰</span><span style=\"font-size:9pt\"> @ 众建筑</span>\n<span style=\"font-weight:700;font-size:9pt\">林攀科</span><span style=\"font-size:9pt\"> @ 华侨大学建筑学院</span>",
+        "runningLeft": "024",
+        "runningRight": "PORTFOLIO",
+        "displayLine1": "<span style=\"font-size:72pt\">URBAN DESIGN</span>",
+        "displayLine2": "<span style=\"font-size:60pt\">PUBLIC  ART  INSTALLATIONS</span> ",
+        "displayLine3": "with",
+        "creditValue": "<span style=\"font-size:8pt\">2026厦门城市设计周主会场</span>\n<span style=\"font-size:8pt;font-weight:700\">@海沧湖公园</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-dial-l-toc": {
+          "x": 14,
+          "y": 17,
+          "w": 80,
+          "h": 76
+        },
+        "p-02-dial-l-creditValue": {
+          "x": 14,
+          "y": 97,
+          "w": 62,
+          "h": 12
+        },
+        "p-02-dial-l-body": {
+          "x": 144,
+          "y": 18,
+          "w": 52,
+          "h": 92
+        }
+      }
+    },
+    {
+      "id": "p-02-dial-r",
+      "chapterId": "ch-02",
+      "code": "025",
+      "label": "专题长文 · 025 右页",
+      "templateId": "editorial-essay-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#86988A",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "Rising Tides\nRenewed  Horizons  Design Makes\nLife Better\n",
+        "meta": "",
+        "body": "<span style=\"font-size:11pt\">伴随城市建设由外延扩张转向存量更新</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">滨水空间的价值也逐渐从景观塑造与城市形象</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">延伸至公共性、可达性和日常使用。海沧湖东岸拥有连续的滨水环境与慢行基础</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">但沿线空间体验仍以通行为主</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">驻留、交往和共享活动的场景相对有限。这反映出滨水资源与市民公共生活之间尚未充分衔接</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">也折射出海湾型城市发展中的一个普遍议题</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">即如何让岸线在承担生态与景观功能的同时</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">成为公众能够持续进入和共同使用的城市空间。</span>\n\n<span style=\"font-size:11pt\">此次展览以临时性空间实践为媒介</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">将设计、场所与公众体验纳入同一讨论</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">拓展人们对滨水空间使用方式的想象。它促使岸线从单一的景观界面</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">向承载休闲、交往与文化体验的复合公共空间转变</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">也重新建立人与水岸的日常联系。由此引出的讨论进一步指向公共空间如何支持社会交往、培育地方认同并增强城市活力</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">为海湾型城市从空间建设走向公共生活营造提供了实践参照。</span>",
+        "secondary": "<span style=\"font-size:10.5pt\">As urban development shifts from outward expansion toward the renewal of existing areas, the value of waterfront spaces is increasingly understood in terms of public access and everyday use, as well as landscape and urban image. The eastern shore of Haicang Lake has a continuous waterfront and an established walking route, yet the experience remains primarily one of passing through, with relatively few places for people to pause, meet, and spend time together. This points to a gap between waterfront resources and residents’ public life, and raises a broader question for bay cities: how can shorelines serve ecological and scenic functions while remaining accessible, welcoming spaces for shared use?</span>\n\n<span style=\"font-size:10.5pt\">Through temporary spatial interventions, the exhibition brings design, place, and public experience into a shared conversation. It expands the possibilities for how waterfront spaces can be used and encourages a closer everyday relationship between people and the water’s edge. The exhibition invites further discussion about how public spaces can support social interaction, foster a sense of place, and contribute to urban vitality. It also offers a practical reference for bay cities seeking to move from building spaces toward cultivating public life.</span>",
+        "toc": "",
+        "runningLeft": "025",
+        "runningRight": "CURATORIAL EVENTS",
+        "displayLine1": "设计让生活更美好",
+        "creditLabel": "<span style=\"font-size:8.5pt\">潮起·潮新</span>\n<span style=\"font-size:8.5pt\">海湾城市的基因赓续与场景再造</span>\n<span style=\"font-size:8.5pt\">\n</span><span style=\"font-size:7.5pt\">Rising Tides, New Horizons</span>\n<span style=\"font-size:7.5pt\">Bay City, Reimagined</span><span style=\"font-size:8.5pt\">\n</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-dial-r-secondary": {
+          "x": 14,
+          "y": 19,
+          "w": 182,
+          "h": 128
+        },
+        "p-02-dial-r-creditLabel": {
+          "x": 14,
+          "y": 155,
+          "w": 50,
+          "h": 25
+        },
+        "p-02-dial-r-displayLine1": {
+          "x": 170,
+          "y": 154,
+          "w": 26,
+          "h": 52
+        },
+        "p-02-dial-r-body": {
+          "x": 14,
+          "y": 209,
+          "w": 182,
+          "h": 74
+        }
+      }
+    },
+    {
+      "id": "p-02-show-l",
+      "chapterId": "ch-02",
+      "code": "022",
+      "label": "衍生展陈 · 022 左页",
+      "templateId": "editorial-showcase-left",
+      "slotIds": [
+        "02-32",
+        "02-34",
+        "02-35",
+        "02-36",
+        "02-37",
+        "02-38",
+        "02-39"
+      ],
+      "slotRoles": [
+        "主徽标图",
+        "四宫格 1",
+        "四宫格 2",
+        "四宫格 3",
+        "四宫格 4",
+        "跨页上叠图（合并 022–023）",
+        "跨页下叠图（合并 022–023）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "AMOY\nURBAN DESIGN WEEK",
+        "meta": "",
+        "body": "",
+        "secondary": "<span style=\"font-size:8.5pt;font-weight:700\">厦门城市设计周以真实城市场地为实践载体，汇聚多方力量，探索城市更新与公共空间提升，让设计回应城市发展和市民日常。</span>\n\n<span style=\"font-size:8.5pt\">Xiamen Urban Design Week uses real urban sites as a platform for practice, bringing diverse perspectives together to explore urban renewal and improve public spaces, so design can respond to the city’s development and everyday life.\n</span>",
+        "toc": "",
+        "runningLeft": "022",
+        "runningRight": "PORTFOLIO",
+        "creditLabel": "高崎海洋文化时尚艺术季\n<span style=\"font-weight:700\">AMOY </span><span style=\"font-weight:700\">URBAN  DESIGN  WEEK</span>",
+        "creditValue": "2025 Xiamen"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-show-l-creditLabel": {
+          "x": 14,
+          "y": 271,
+          "w": 110,
+          "h": 12
+        }
+      }
+    },
+    {
+      "id": "p-02-show-r",
+      "chapterId": "ch-02",
+      "code": "023",
+      "label": "衍生展陈 · 023 右页",
+      "templateId": "editorial-showcase-right",
+      "slotIds": [
+        "02-38",
+        "02-39",
+        "02-40",
+        "02-41",
+        "02-42",
+        "02-43",
+        "02-44"
+      ],
+      "slotRoles": [
+        "跨页上叠图（合并 022–023）",
+        "跨页下叠图（合并 022–023）",
+        "右上主视觉图",
+        "中栏物料 1",
+        "中栏物料 2",
+        "中栏物料 3",
+        "右下竖幅现场图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "衍生展陈 · 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "CURATORIAL EVENTS",
+        "runningRight": "023"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-02-fold2-l",
+      "chapterId": "ch-02",
+      "code": "026",
+      "label": "跨页整图 · 026 左页",
+      "templateId": "editorial-foldout-left",
+      "slotIds": [
+        "02-61"
+      ],
+      "slotRoles": [
+        "跨页整图（合并 026–027）"
+      ],
+      "background": {
+        "color": "#D5D5D3",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "跨页整图 · 左页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "026",
+        "runningRight": "PORTFOLIO"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-02-fold2-r",
+      "chapterId": "ch-02",
+      "code": "027",
+      "label": "跨页整图 · 027 右页",
+      "templateId": "editorial-foldout-right",
+      "slotIds": [
+        "02-61"
+      ],
+      "slotRoles": [
+        "跨页整图（合并 026–027）"
+      ],
+      "background": {
+        "color": "#D5D5D3",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "跨页整图 · 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "027",
+        "runningRight": "CURATORIAL EVENTS"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-02-studio-l",
+      "chapterId": "ch-02",
+      "code": "028",
+      "label": "空间图集 · 028 左页",
+      "templateId": "editorial-studio-left",
+      "slotIds": [
+        "02-46",
+        "02-47",
+        "02-48",
+        "02-49",
+        "02-50"
+      ],
+      "slotRoles": [
+        "左上宽幅主图 1",
+        "左中横幅图 2",
+        "左下横幅图 3",
+        "右中出血竖图 4",
+        "跨页底部宽图（合并 026–027）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "空间图集 · 左页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "028",
+        "runningRight": "PORTFOLIO",
+        "creditLabel": "Shoreline Nodes &amp; Spatial Connections\n<span style=\"font-weight:700;font-size:7pt\">岸线节点与空间串联</span>\n\nWaterfront Experiences &amp; Public Life\n<span style=\"font-weight:700;font-size:7pt\">滨水体验与场景营造</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-studio-l-creditLabel": {
+          "x": 14,
+          "y": 214,
+          "w": 32,
+          "h": 40
+        }
+      }
+    },
+    {
+      "id": "p-02-studio-r",
+      "chapterId": "ch-02",
+      "code": "029",
+      "label": "空间图集 · 029 右页",
+      "templateId": "editorial-studio-right",
+      "slotIds": [
+        "02-51",
+        "02-52",
+        "02-50",
+        "02-54"
+      ],
+      "slotRoles": [
+        "左上出血竖图",
+        "左中横幅图",
+        "跨页底部宽图（合并 026–027）",
+        "右上区位示意图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "<span style=\"font-size:12pt\">城市公共空间的临时性介入</span>",
+        "meta": "Location\nXiamen, China\n\nProgram\nWorkshop & Exhibition Bay",
+        "body": "<span style=\"font-size:10pt\">城市公共空间的临时性介入是城市设计与城市更新中的重要机制。它以低成本、轻量化、可试验、可调整的方式</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">突破既有城市管理和空间使用中的惯性思维</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">为存量空间提质增效探索更具创造性的解决方案。同时</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">临时性介入也是观察公众反馈、测试空间需求、验证设计策略的重要途径。通过短期装置、临时建筑、公共艺术和互动活动的植入</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">可以在较短时间内激活低效空间</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">形成新的公共场景</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并为后续长期更新提供真实依据。</span>\n\n<span style=\"font-size:10pt\">目前</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">临时性介入在国内学术讨论与实践认知中仍未得到充分重视</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">甚至常被误解为短期投入或资源浪费。然而</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">恰恰是这种</span><span style=\"font-size:8.5pt\">“</span><span style=\"font-size:10pt\">临时性</span><span style=\"font-size:8.5pt\">”，</span><span style=\"font-size:10pt\">使其具备灵活试错、快速回应和广泛参与的独特价值。当临时性城市介入取得积极成效时</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">它便有机会进一步转化为长期乃至永久性的城市更新行动</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">成为推动城市空间持续改善的重要起点。</span>",
+        "secondary": "<span style=\"font-size:8.5pt\">Temporary interventions in public space offer a flexible, low-cost approach to urban design and urban renewal. Through installations, temporary structures, public art, and participatory activities, they can activate underused spaces and create new settings for public life. These interventions also allow designers to observe public responses, identify spatial needs, and test strategies in real-world conditions. Though often viewed as short-term measures, their capacity for experimentation, adaptation, and public engagement can generate valuable evidence for long-term renewal and the continued improvement of urban spaces.</span>\n",
+        "toc": "",
+        "runningLeft": "CURATORIAL EVENTS",
+        "runningRight": "029"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-studio-r-body": {
+          "x": 142,
+          "y": 86,
+          "w": 54,
+          "h": 194
+        }
+      }
+    },
+    {
+      "id": "p-02-strip-l",
+      "chapterId": "ch-02",
+      "code": "030",
+      "label": "连环图辑 · 030 左页",
+      "templateId": "editorial-strip-left",
+      "slotIds": [
+        "02-55",
+        "02-56",
+        "02-57",
+        "02-58",
+        "02-59"
+      ],
+      "slotRoles": [
+        "左列横条图 1",
+        "左列横条图 2",
+        "左列横条图 3",
+        "左列横条图 4",
+        "上部跨页主视觉（合并 030–031）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "连环图辑 · 左页",
+        "meta": "<span style=\"font-size:8pt;font-weight:700\">INTERVENTION</span>\n<span style=\"font-size:8pt\">轻量介入</span>\n<span style=\"font-size:8pt\">模块化构造</span>\n<span style=\"font-size:8pt\">场地适配</span>\n<span style=\"font-size:8pt\">节点串联</span>\n<span style=\"font-size:8pt\">功能复合</span>\n<span style=\"font-size:8pt\">公众参与</span>\n\n<span style=\"font-size:8pt\">2026</span>",
+        "body": "<span style=\"font-size:10pt\">介入手法从岸线整体联系与各节点的场地特征出发</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以轻量、灵活的装置补充休憩、观景、交流与互动功能。通过对装置尺度、位置和开放方式的差异化回应</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">串联原本分散的空间节点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">延展沿岸步行体验</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">使滨水空间更贴近日常使用。</span>",
+        "secondary": "<span style=\"font-size:9.5pt\">The intervention approach considers both the continuity of the shoreline and the distinct character of each site. Lightweight, adaptable installations introduce places to rest, enjoy the views, meet, and interact. By responding to each location through the scale, placement, and openness of the installations, the approach connects dispersed nodes, enriches the experience along the waterfront, and brings these spaces closer to everyday use.</span>",
+        "toc": "",
+        "runningLeft": "030",
+        "runningRight": "PORTFOLIO",
+        "displayLine1": "<span style=\"font-size:19pt\">T</span><span style=\"font-size:19pt\">EMPORARY INTERVENTIONS</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-02-strip-l-body": {
+          "x": 38,
+          "y": 237,
+          "w": 158,
+          "h": 18
+        },
+        "p-02-strip-l-secondary": {
+          "x": 14,
+          "y": 257,
+          "w": 182,
+          "h": 26
+        }
+      }
+    },
+    {
+      "id": "p-02-strip-r",
+      "chapterId": "ch-02",
+      "code": "031",
+      "label": "连环图辑 · 031 右页",
+      "templateId": "editorial-strip-right",
+      "slotIds": [
+        "02-59",
+        "02-60"
+      ],
+      "slotRoles": [
+        "上部跨页主视觉（合并 030–031）",
+        "下部满幅主图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "连环图辑 · 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "031",
+        "runningRight": "CURATORIAL EVENTS"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-open-l",
+      "chapterId": "ch-03",
+      "code": "032",
+      "label": "产品类 · 开篇左页",
+      "templateId": "editorial-opener3-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#A16A1B",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "产品设计实践",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "032",
+        "runningRight": "PORTFOLIO",
+        "displayNum": "2",
+        "displayLine1": "Digital&",
+        "displayLine2": "Production",
+        "displayLine3": "Design"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-open-r",
+      "chapterId": "ch-03",
+      "code": "033",
+      "label": "产品类 · 开篇右页",
+      "templateId": "editorial-opener3-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#A16A1B",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "产                    品\n<span style=\"font-size:15.5pt;font-weight:400\">PRODUCTION</span>",
+        "meta": "",
+        "body": "<span style=\"font-size:11pt\">在观察设计如何进入实际使用时</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">我逐渐注意到</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">作品在呈现阶段带来的吸引力</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">并不总能转化为长期价值。它能否被持续使用、是否真正回应人的处境</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">往往要经过时间才会显现。这个落差让我把思考从设计结果延伸到产品与人的长期关系</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">重新理解创意、体验和日常生活之间的联系。</span>\n\n<span style=\"font-size:11pt\">沿着这份思考</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">我发现设计思维与产品思维都始于理解人、关照真实处境。注释</span><span style=\"font-size:11pt\"> 1</span><span style=\"font-size:11pt\">设计思维让我感知体验的意义与可能性</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">产品思维则让我看见这些可能性如何与用户、技术、组织和资源相连</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">并在持续使用中形成价值。</span>\n\n<span style=\"font-size:11pt\">对我而言</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">产品的价值会在真实生活中慢慢显现。它影响人的选择、习惯与感受</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">也需要在变化中持续回应需求。产品思维因此是一份长期责任</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">让我在判断什么值得被创造时</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">始终看见选择背后的人</span><span style=\"font-size:11pt\">，</span><span style=\"font-size:11pt\">以及产品可能带来的影响。</span>",
+        "secondary": "<span style=\"font-size:11.5pt\">As I observed how design enters everyday use, I began to notice that the appeal a work creates when first presented does not always translate into lasting value. Whether it continues to be used and truly responds to people’s circumstances often becomes clear only over time. This gap led me to look beyond design outcomes and consider the long-term relationship between products and people, reshaping how I understand the connections between creativity, experience, and everyday life.</span>\n\n<span style=\"font-size:11.5pt\">Following this line of thought, I came to see that both design thinking and product thinking begin with understanding people and attending to their real circumstances. Design thinking helps me recognize the meaning and possibilities of an experience. Product thinking helps me see how those possibilities connect with users, technology, organizations, and resources, and how they can create value through continued use.</span>\n\n<span style=\"font-size:11.5pt\">To me, a product’s value emerges gradually in real life. It shapes people’s choices, habits, and feelings, and must continue to respond as their needs change. Product thinking is therefore a long-term responsibility. When deciding what is worth creating, I want to keep in view the people behind each choice and the impact a product may have.</span>",
+        "toc": "",
+        "runningLeft": "033",
+        "runningRight": "PRODUCT DESIGN"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-open-r-title": {
+          "x": 14,
+          "y": 26,
+          "w": 58,
+          "h": 48
+        },
+        "p-03-open-r-body": {
+          "x": 72,
+          "y": 25.5,
+          "w": 124,
+          "h": 96
+        },
+        "p-03-open-r-secondary": {
+          "x": 14,
+          "y": 171,
+          "w": 182,
+          "h": 112
+        }
+      }
+    },
+    {
+      "id": "p-03-feat-l",
+      "chapterId": "ch-03",
+      "code": "034",
+      "label": "个人网页 · 034 左页",
+      "templateId": "editorial-feature-left",
+      "slotIds": [
+        "03-10"
+      ],
+      "slotRoles": [
+        "主视觉肖像 / 界面"
+      ],
+      "content": {
+        "title": "<span style=\"font-size:9.5pt\">RESUME AGENT  2026</span>",
+        "meta": "",
+        "body": "<span style=\"font-size:12pt;font-weight:700\">RESUME AGENT</span>\n<span style=\"font-size:10pt\">简历生成</span><span style=\"font-size:8.5pt\"> Agent </span><span style=\"font-size:10pt\">面向求职者</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">构建从个人经历沉淀到简历生成的完整产品链路。个人信息库集中管理用户填写的项目经历与上传附件</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">形成可持续补充和复用的资料基础</span><span style=\"font-size:8.5pt\">；</span><span style=\"font-size:10pt\">用户选择求职方向后</span><span style=\"font-size:8.5pt\">，Agent </span><span style=\"font-size:10pt\">从已有资料中识别相关经验、提炼成果与能力亮点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并组织成针对性的简历内容。产品由此将简历制作从每次重新整理</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">转变为持续积累、按目标灵活生成的过程。</span>",
+        "secondary": "<span style=\"font-size:8.5pt\">The Resume Generation Agent supports job seekers through an end-to-end process, from organizing their experience to creating tailored resumes. Its personal information library brings together project descriptions and uploaded documents, creating a resource that users can continually update and reuse. Once users choose a career direction, the Agent identifies relevant experience, highlights achievements and strengths, and shapes them into a targeted resume. This turns resume writing from a task that starts from scratch each time into an ongoing process of building, refining, and adapting personal information.</span>",
+        "toc": "",
+        "runningLeft": "034",
+        "runningRight": "PORTFOLIO",
+        "displayNum": "<span style=\"color:#A16A1B;font-weight:700\">2026</span>",
+        "displayLine1": "<b><span style=\"font-size:78pt;color:#A16A1B\">PRODUCTION</span></b>",
+        "displayLine2": "<span style=\"color:#A16A1B\">  RESUME,</span>",
+        "displayLine3": "<span style=\"color:#A16A1B\">AGENT.</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-feat-l-body": {
+          "x": 144,
+          "y": 18,
+          "w": 52,
+          "h": 98
+        }
+      }
+    },
+    {
+      "id": "p-03-feat-r",
+      "chapterId": "ch-03",
+      "code": "035",
+      "label": "个人网页 · 035 右页",
+      "templateId": "editorial-feature-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "content": {
+        "title": "<span style=\"color:#A16A1B\">Build Your </span>\n<span style=\"color:#A16A1B\">Story</span>\n<span style=\"color:#A16A1B\">Tailor Your </span>\n<span style=\"color:#A16A1B\">Resume.</span>\n",
+        "meta": "",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">让经历持续沉淀</span><span style=\"font-size:8.5pt;font-weight:700\">  </span>\n<span style=\"font-size:10pt;font-weight:700\">让简历回应目标方向</span>",
+        "secondary": "<span style=\"font-size:10.5pt;font-weight:700\">毕业季求职往往需要同时关注多个岗位，而不同岗位对经验与能力的关注点并不相同。用户不仅要反复查找、整理个人经历，还要不断调整简历中的内容与表达，才能突出与岗位相关的优势。简历生成 Agent 因此围绕“经历沉淀”与“定向表达”展开：个人信息库用于集中记录个人背景、项目经历并归档相关附件，减少资料反复整理；用户选择求职方向后，Agent 从已有信息中识别相关经历，提炼项目成果与能力亮点，再组织成匹配该方向的简历内容。这样，个人资料可以持续积累和复用，简历也能随求职目标灵活调整。</span>\n\n<span style=\"font-size:10.5pt\">During graduation season, job seekers often apply to multiple roles, each with different expectations for experience and skills. They must repeatedly search for and organize their background, then revise their resumes to highlight strengths relevant to each position. The Resume Generation Agent is designed around two needs: building a reusable record of experience and tailoring how it is presented. Its personal information library brings together users’ backgrounds, project experience, and supporting documents. Once users choose a career direction, the Agent identifies relevant experience, draws out project achievements and strengths, and shapes them into a resume tailored to that direction. This allows personal information to build over time and be reused, while resumes can be adapted to different goals.</span>",
+        "toc": "",
+        "runningLeft": "035",
+        "runningRight": "PRODUCT DESIGN",
+        "creditLabel": "Role",
+        "creditValue": "个人开发原型"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-feat-r-secondary": {
+          "x": 14,
+          "y": 19,
+          "w": 182,
+          "h": 152
+        },
+        "p-03-feat-r-creditLabel": {
+          "x": 14,
+          "y": 204,
+          "w": 32,
+          "h": 5
+        },
+        "p-03-feat-r-creditValue": {
+          "x": 14,
+          "y": 209,
+          "w": 34,
+          "h": 6
+        },
+        "p-03-feat-r-body": {
+          "x": 168,
+          "y": 203,
+          "w": 28,
+          "h": 78
+        }
+      }
+    },
+    {
+      "id": "p-03-int-l",
+      "chapterId": "ch-03",
+      "code": "036",
+      "label": "工作室网页 · 036 左页",
+      "templateId": "editorial-interview-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "工作室网页 · 036 左页",
+        "meta": "",
+        "body": "<span style=\"font-weight:700\"><span style=\"font-size:10pt\">这个产品是什么</span><span style=\"font-size:8.5pt\">？</span></span>\n<span style=\"font-size:10pt\">我将它设计为一款基于个人信息库的简历生成</span><span style=\"font-size:8.5pt\"> Agent</span><span style=\"font-size:10pt\">。用户录入项目经历并上传附件</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">资料库作为外部</span><span style=\"font-size:8.5pt\"> RAG </span><span style=\"font-size:10pt\">数据源</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">模型通过</span><span style=\"font-size:8.5pt\"> API </span><span style=\"font-size:10pt\">检索相关信息</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">从同一份经历中提炼不同亮点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并围绕目标岗位生成简历。产品初期聚焦简历生成</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">回应开发者当前求职与投递的实际需求。</span>\n\n<span style=\"font-size:10pt;font-weight:700\">为什么第一版做成桌面端</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">开发者的求职经历往往需要针对不同岗位反复调整表达。我希望通过个人信息库减少重复整理</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并让已有经历能够按需调用。考虑到我和身边朋友主要以电脑作为工作与求职环境</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">产品初期选择桌面端</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">更贴近日常使用习惯。</span><span style=\"font-size:10pt\">。</span>\n\n<span style=\"font-size:10pt;font-weight:700\">开发过程中有什么难点</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">关键难点是让模型既能从同一段经历中识别与岗位相关的亮点</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">又不偏离用户提供的事实。这要求个人信息库中的经历与附件易于检索</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也要求生成结果清晰、可核对、方便修改。</span>\n<span style=\"font-size:10pt\">\n</span>\n<span style=\"font-size:10pt\"><span style=\"font-weight:700\">第一版如何确定功能范围？</span>\n我优先回应开发者求职与简历投递的实际需求，因此将第一版聚焦于一条核心流程：整理个人经历、选择求职方向，并生成针对性的简历。其他功能可以在核心体验清晰、可用后再逐步扩展。\n\n<span style=\"font-weight:700\">如何让生成的简历建立在真实经历之上？</span>\nAgent依据用户提供的经历和附件提炼相关亮点，避免把推测写成未经证实的事实。生成内容也需要方便用户检查和修改，再用于实际投递。\n\n<span style=\"font-weight:700\">个人信息库如何支持经历复用？</span>\n我不把每份简历视为独立文档，而是让用户持续积累个人背景、项目经历和相关材料。面对不同求职方向，同一段经历可以被重新检索，并呈现出不同的能力侧面。\n\n\n</span>",
+        "secondary": "<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">What Is the Product?</span></span>\n<span style=\"font-size:8.5pt\">I designed it as a resume-generation Agent built around a personal information library. Users add project experience and upload supporting materials. The library serves as an external RAG data source, which the model accesses through an API to retrieve relevant information, draw out different strengths from the same experience, and generate a resume tailored to a target role. The first version focuses on resume generation to address developers’ immediate job-search and application needs.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">Why Was the First Version Desktop-Based?</span></span>\n<span style=\"font-size:8.5pt\">Developers often need to tailor how they present their experience for different roles. I wanted the personal information library to reduce repetitive</span><span style=\"font-size:10pt\">整理</span><span style=\"font-size:8.5pt\"> and make existing experience available for reuse. Since my peers and I primarily use computers for work and job searching, a desktop app felt like the most natural starting point.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">What Were the Main Development Challenges?</span></span>\n<span style=\"font-size:8.5pt\">The key challenge was enabling the model to identify strengths relevant to a role without straying from the facts users provided. This required making experience and attachments easy to retrieve, while ensuring the generated resume was clear, verifiable, and easy to revise.</span>\n<span style=\"font-size:8.5pt\">\n</span>\n<span style=\"font-size:8.5pt\"><span style=\"font-weight:700\">How Did I Define the Scope of the First Release?</span>\nI focused on developers’ immediate needs around job searching and resume applications. The first release centers on a clear workflow: organize personal experience, choose a career direction, and generate a tailored resume. Additional features can follow once the core experience is clear and useful.\n\n<span style=\"font-weight:700\">How Does the Agent Keep Generated Resumes Grounded in Real Experience?</span>\nThe Agent draws out relevant strengths from the experience and supporting materials users provide, avoiding unsupported claims based on speculation. Generated content should also be easy to review and revise before it is used in an application.\n\n<span style=\"font-weight:700\">How Does the Personal Information Library Support Reuse?</span>\nRather than treating each resume as a separate document, I designed the library for users to continually build a record of their background, project experience, and supporting materials. For different career directions, the same experience can be retrieved and presented through different strengths.\n</span>",
+        "toc": "",
+        "runningLeft": "036",
+        "runningRight": "PRODUCT DESIGN"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-int-l-secondary": {
+          "x": 14,
+          "y": 22,
+          "w": 114,
+          "h": 256
+        },
+        "p-03-int-l-body": {
+          "x": 130,
+          "y": 22,
+          "w": 66,
+          "h": 256
+        }
+      }
+    },
+    {
+      "id": "p-03-int-r",
+      "chapterId": "ch-03",
+      "code": "037",
+      "label": "工作室网页 · 037 右页",
+      "templateId": "editorial-interview-right",
+      "slotIds": [
+        "03-11",
+        "03-12",
+        "03-13",
+        "03-14",
+        "03-15",
+        "03-16"
+      ],
+      "slotRoles": [
+        "左上立式主图",
+        "右上组件图 1",
+        "右上组件图 2",
+        "中栏界面卡 1",
+        "中栏界面卡 2",
+        "中栏界面卡 3"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "The  Resume Logo",
+        "meta": "<span style=\"font-size:7pt\">PRODUCTIION: XLstudio</span>\n<span style=\"font-size:7pt\">Year: 2026</span>",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">在产品逻辑与交互原型阶段</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">你们如何平衡视觉表达与实际开发</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">我们会先梳理用户需求、信息结构与关键操作路径</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再逐步推进视觉设计。原型阶段同步考虑组件状态、交互反馈和技术实现</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让视觉方向与开发条件尽早对齐</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">避免设计与落地脱节</span>\n\n<span style=\"font-size:10pt;font-weight:700\">不仅展示页面样式</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">你们为什么还会呈现组件与实际使用场景</span><span style=\"font-size:8.5pt;font-weight:700\">？</span>\n<span style=\"font-size:10pt\">页面呈现某一时刻的界面效果</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">组件能进一步说明设计规则如何复用并保持一致</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">使用场景则展示用户如何理解信息、完成操作。三者结合</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">才能更完整地传达产品从视觉到实际体验的逻辑。</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">团队日常如何保持跨区域协作与版本迭代节奏</span><span style=\"font-size:8.5pt\">？</span></span>\n<span style=\"font-size:10pt\">我们以统一的需求文档、设计规范和版本记录作为协作依据</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">通过异步反馈与阶段性沟通持续对齐。任务按优先级拆分</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并在每轮迭代后检查实现效果、记录问题</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让不同区域的成员能够围绕同一进度推进。</span>\n",
+        "secondary": "<span style=\"font-size:8.5pt;font-weight:700\">During Product Logic and Interaction Prototyping, How Do You Balance Visual Expression with Implementation?</span>\n<span style=\"font-size:8.5pt\">We begin by clarifying user needs, information architecture, and key interaction flows, then develop the visual design step by step. At the prototyping stage, we also consider component states, interaction feedback, and technical feasibility. This helps align the visual direction with implementation requirements early and keeps the design grounded in what can be built.</span>\n<span style=\"font-size:8.5pt\">\n</span>\n<span style=\"font-size:8.5pt;font-weight:700\">Why Present Components and Real-World Use Cases in Addition to Page Designs?</span>\n<span style=\"font-size:8.5pt\">A page shows how the interface looks at a particular moment. Components reveal how design rules can be reused consistently, while use cases show how people understand information and complete tasks. Together, they communicate the product logic more fully, from visual design to actual experience.</span>\n\n<span style=\"font-size:8.5pt;font-weight:700\">How Does the Team Maintain Cross-Regional Collaboration and a Steady Iteration Rhythm?</span>\n<span style=\"font-size:8.5pt\">We work from shared requirements, design guidelines, and version records, using asynchronous feedback and regular check-ins to stay aligned. Tasks are prioritized, and after each iteration we review the implementation and document issues. This helps team members across regions move forward with a shared view of progress.</span>",
+        "toc": "",
+        "runningLeft": "STUDIO WEB",
+        "runningRight": "037"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-int-r-title": {
+          "x": 14,
+          "y": 101,
+          "w": 56,
+          "h": 5
+        },
+        "p-03-int-r-meta": {
+          "x": 14,
+          "y": 107,
+          "w": 56,
+          "h": 12
+        },
+        "p-03-int-r-secondary": {
+          "x": 14,
+          "y": 126,
+          "w": 112,
+          "h": 152
+        },
+        "p-03-int-r-body": {
+          "x": 130,
+          "y": 126,
+          "w": 66,
+          "h": 152
+        }
+      }
+    },
+    {
+      "id": "p-03-gal-l",
+      "chapterId": "ch-03",
+      "code": "038",
+      "label": "Agent 简历助手 · 038 左页",
+      "templateId": "editorial-gallery-left",
+      "slotIds": [
+        "03-17",
+        "03-18",
+        "03-19"
+      ],
+      "slotRoles": [
+        "上部巨幅主图",
+        "左下宽幅图版",
+        "右下细节图版"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "Agent 简历助手 · 交互与界面系统",
+        "meta": "PRODUCTIION: XLstudio  ·  Year: 2026",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "038",
+        "runningRight": "PRODUCT DESIGN"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-gal-l-title": {
+          "x": 14,
+          "y": 267,
+          "w": 120,
+          "h": 6
+        },
+        "p-03-gal-l-meta": {
+          "x": 14,
+          "y": 274,
+          "w": 150,
+          "h": 6
+        }
+      }
+    },
+    {
+      "id": "p-03-gal-r",
+      "chapterId": "ch-03",
+      "code": "039",
+      "label": "Agent 简历助手 · 039 右页",
+      "templateId": "editorial-gallery-right",
+      "slotIds": [
+        "03-20",
+        "03-21",
+        "03-22",
+        "03-23"
+      ],
+      "slotRoles": [
+        "左上立式主图",
+        "右上模块图 1",
+        "右中模块图 2",
+        "下部宽幅总览图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "Agent 简历助手 · 039 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "AGENT RESUME",
+        "runningRight": "039"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-pan-l",
+      "chapterId": "ch-03",
+      "code": "040",
+      "label": "全景双拼 · 040 左页",
+      "templateId": "editorial-panorama-left",
+      "slotIds": [
+        "03-24",
+        "03-25",
+        "03-26",
+        "03-27"
+      ],
+      "slotRoles": [
+        "左上宽幅主图",
+        "左下宽幅图版",
+        "跨页上大图（合并 040–041）",
+        "跨页下叠图（合并 040–041）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "产品界面演示",
+        "meta": "PRODUCTIION: XLstudio · Year: 2026",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "040",
+        "runningRight": "PRODUCT DESIGN"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-pan-l-title": {
+          "x": 14,
+          "y": 270,
+          "w": 120,
+          "h": 6
+        },
+        "p-03-pan-l-meta": {
+          "x": 14,
+          "y": 277,
+          "w": 150,
+          "h": 6
+        }
+      }
+    },
+    {
+      "id": "p-03-pan-r",
+      "chapterId": "ch-03",
+      "code": "041",
+      "label": "全景双拼 · 041 右页",
+      "templateId": "editorial-panorama-right",
+      "slotIds": [
+        "03-26",
+        "03-27",
+        "03-28",
+        "03-29"
+      ],
+      "slotRoles": [
+        "跨页上大图（合并 040–041）",
+        "跨页下叠图（合并 040–041）",
+        "中下宽幅图版",
+        "右下方形图版"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "全景双拼 · 041 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "PRODUCT SYSTEM",
+        "runningRight": "041"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-tilt-l",
+      "chapterId": "ch-03",
+      "code": "042",
+      "label": "工作室网站搭建",
+      "templateId": "editorial-tilted-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#CC8548",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "个人工作室网站",
+        "meta": "",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">“从个人展示站到协作网页与</span><span style=\"font-size:8.5pt;font-weight:700\"> AI </span><span style=\"font-size:10pt;font-weight:700\">简历助手</span><span style=\"font-size:8.5pt;font-weight:700\">，</span>\n<span style=\"font-size:10pt;font-weight:700\">数字产品的本质在于用清晰的结构回应真实的使用情景。每一轮界面迭代都在删繁就简</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">让信息秩序、反馈节奏与手写笔触般的温度自然共存。</span>\n<span style=\"font-size:10pt;font-weight:700\">当工具不再制造额外认知负担</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">用户便能更专注地表达自己的想法与成果。”</span>",
+        "secondary": "<span style=\"font-size:10.5pt\">From personal portfolio sites to collaborative web platforms and an AI resume assistant, digital products use clear structures to respond to real-world needs. Each round of interface refinement pares things back, allowing information hierarchy, interaction feedback, and the warmth of a handwritten touch to coexist naturally. When a tool no longer adds cognitive burden, users can focus more fully on expressing their ideas and achievements.</span>",
+        "toc": "",
+        "runningLeft": "042",
+        "runningRight": "PORTFOLIO",
+        "displayLine1": "<span style=\"font-size:73pt\">‘Personal</span>",
+        "displayLine2": "Stu'dio'",
+        "displayLine3": "of  Web’"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {
+        "displayLine2": 78,
+        "displayLine1": 78,
+        "displayLine3": 78
+      },
+      "textFrameGeometryOverrides": {
+        "p-03-tilt-l-displayLine1": {
+          "x": 25.302569071451824,
+          "y": 31.025641025641022
+        },
+        "p-03-tilt-l-title": {
+          "x": 14,
+          "y": 114,
+          "w": 18,
+          "h": 76
+        },
+        "p-03-tilt-l-body": {
+          "x": 14,
+          "y": 196,
+          "w": 136,
+          "h": 36
+        },
+        "p-03-tilt-l-secondary": {
+          "x": 40,
+          "y": 235,
+          "w": 156,
+          "h": 48
+        }
+      },
+      "textColorOverrides": {}
+    },
+    {
+      "id": "p-03-tilt-r",
+      "chapterId": "ch-03",
+      "code": "043",
+      "label": "个人网站",
+      "templateId": "editorial-tilted-right",
+      "slotIds": [
+        "03-30",
+        "03-31"
+      ],
+      "slotRoles": [
+        "右上肖像 / 图标",
+        "左下主图 / 设备展示"
+      ],
+      "background": {
+        "color": "#CC8548",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "Design Approach",
+        "meta": "产品设计方法与实践",
+        "body": "<span style=\"font-size:10pt\">在数字产品的构建中</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">我习惯从信息流梳理与典型任务路径出发</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">先建立清晰的数据模型与交互骨架</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再推进界面视觉与印刷感排版。</span>\n<span style=\"font-size:10pt\">通过前端原型直接验证真实内容密度与跨端响应式表现</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">避免设计稿与上线产品之间产生割裂</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">使每一处细节都服务于实际阅读与使用效率。</span>",
+        "secondary": "<span style=\"font-size:10.5pt\">In building digital tools, I start by mapping information flows and core user tasks before refining typographic hierarchy and interactive feedback.</span>\n<span style=\"font-size:10.5pt\">Prototyping directly in code allows real content density, responsive grids, and layout edge cases to be tested early—keeping visual clarity aligned with engineering reality from initial sketch to shipped product.</span>",
+        "toc": "",
+        "runningLeft": "043",
+        "creditLabel": "The Web of Studio",
+        "creditValue": "XLstudio / 2026"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-tilt-r-creditLabel": {
+          "x": 14,
+          "y": 20,
+          "w": 56,
+          "h": 5
+        },
+        "p-03-tilt-r-creditValue": {
+          "x": 14,
+          "y": 25.5,
+          "w": 56,
+          "h": 6
+        },
+        "p-03-tilt-r-title": {
+          "x": 14,
+          "y": 61,
+          "w": 48,
+          "h": 5
+        },
+        "p-03-tilt-r-meta": {
+          "x": 132,
+          "y": 114,
+          "w": 64,
+          "h": 5
+        },
+        "p-03-tilt-r-body": {
+          "x": 132,
+          "y": 121,
+          "w": 64,
+          "h": 100
+        }
+      }
+    },
+    {
+      "id": "p-03-spec-l",
+      "chapterId": "ch-03",
+      "code": "044",
+      "label": "网页",
+      "templateId": "editorial-specimen-left",
+      "slotIds": [
+        "03-32"
+      ],
+      "slotRoles": [
+        "跨页标本主图（合并 044–045）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "标本图集 · 044 左页",
+        "meta": "",
+        "body": "<span style=\"font-size:8.5pt\"><span style=\"font-weight:700\">XLstudio</span> </span><span style=\"font-size:10pt\">是一家独立设计工作室</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">探索品牌识别、空间系统与富有触感的印刷设计。我们剥去多余的装饰</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">呈现每个想法背后的核心结构</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以清晰克制的黑白表达、经得起时间考验的工艺</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以及沉静而坚定的态度</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">传达设计的本质。</span>",
+        "secondary": "<span style=\"font-size:10.5pt\">XLstudio is an independent design studio exploring brand identity, spatial systems, and tactile print. We strip away unnecessary decoration to reveal the essential structure behind every idea, expressing it through monochrome clarity, enduring craftsmanship, and quiet conviction.</span>",
+        "toc": "",
+        "runningLeft": "044",
+        "runningRight": "PORTFOLIO",
+        "displayLine1": "<span style=\"font-size:28pt\">Design That Make Sence</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-spec-l-secondary": {
+          "x": 14,
+          "y": 19,
+          "w": 182,
+          "h": 46
+        },
+        "p-03-spec-l-body": {
+          "x": 14,
+          "y": 70,
+          "w": 80,
+          "h": 52
+        }
+      }
+    },
+    {
+      "id": "p-03-spec-r",
+      "chapterId": "ch-03",
+      "code": "045",
+      "label": "网页",
+      "templateId": "editorial-specimen-right",
+      "slotIds": [
+        "03-32"
+      ],
+      "slotRoles": [
+        "跨页标本主图（合并 044–045）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "标本图集 · 045 右页",
+        "meta": "",
+        "body": "设计首先要回答“为什么”，在策略、共情与逻辑中厘清问题，让想法通过系统与体验回应人的需要；同时，设计也承担着面向使用者、环境与协作者的责任，应创造经得起时间检验的价值；在此基础上，设计还需要保持开放与好奇，不被既有形式束缚，持续探索新的可能，并在不同媒介与实践中不断演进。",
+        "secondary": "<span style=\"font-size:8.5pt\">Design begins by asking why. Strategy, empathy, and clear reasoning help define the problem, while systems and experiences turn ideas into meaningful responses to people’s needs. Design also carries responsibility toward users, environments, and collaborators. It should create value that endures beyond short-lived trends while remaining open and curious, questioning established forms and exploring new possibilities across different media and practices.</span>",
+        "toc": "",
+        "runningLeft": "045",
+        "runningRight": "PRODUCT DESIGN",
+        "displayLine1": "HOME"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-spec-r-secondary": {
+          "x": 72,
+          "y": 19,
+          "w": 124,
+          "h": 38
+        },
+        "p-03-spec-r-body": {
+          "x": 120,
+          "y": 62,
+          "w": 76,
+          "h": 48
+        }
+      }
+    },
+    {
+      "id": "p-03-brand-l",
+      "chapterId": "ch-03",
+      "code": "046",
+      "label": "品牌视觉 · 046 左页",
+      "templateId": "editorial-brand-left",
+      "slotIds": [
+        "03-34",
+        "03-35",
+        "03-36",
+        "03-37"
+      ],
+      "slotRoles": [
+        "左上主标识图",
+        "左中应用图版",
+        "右上大方形图版",
+        "底部通栏展陈主图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "个人工作室网站搭建",
+        "meta": "Design & Dev: Personal / Studio  ·  Year: 2026",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "046",
+        "runningRight": "PORTFOLIO"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-brand-l-title": {
+          "x": 14,
+          "y": 270.5,
+          "w": 120,
+          "h": 5.5
+        },
+        "p-03-brand-l-meta": {
+          "x": 14,
+          "y": 276.5,
+          "w": 165,
+          "h": 5.5
+        }
+      }
+    },
+    {
+      "id": "p-03-brand-r",
+      "chapterId": "ch-03",
+      "code": "047",
+      "label": "品牌视觉 · 047 右页",
+      "templateId": "editorial-brand-right",
+      "slotIds": [
+        "03-38",
+        "03-39",
+        "03-40",
+        "03-41",
+        "03-42"
+      ],
+      "slotRoles": [
+        "左上细节图 1",
+        "右上细节图 2",
+        "中左细节图 3",
+        "中右细节图 4",
+        "左下宽幅展陈图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "品牌视觉 · 047 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "PRODUCT DESIGN",
+        "runningRight": "047"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-open4-l",
+      "chapterId": "ch-04",
+      "code": "048",
+      "label": "界面设计 · 开篇左页",
+      "templateId": "editorial-opener3-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#29617F",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "界面与系统设计",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "048",
+        "runningRight": "PORTFOLIO",
+        "displayNum": "3",
+        "displayLine1": "ARCHITECTURE",
+        "displayLine2": "DESIGN",
+        "displayLine3": ""
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-open4-r",
+      "chapterId": "ch-04",
+      "code": "049",
+      "label": "界面设计 · 开篇右页",
+      "templateId": "editorial-opener3-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#29617F",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "建                       筑\n<span style=\"font-size:15.5pt;font-weight:400\">ARCHITECTURE</span>",
+        "meta": "",
+        "body": "<span style=\"font-size:12pt\">建筑设计关涉空间如何成为人的生活世界。设计通过尺度、材料、光线、边界与路径塑造身体经验</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">也参与社会关系、文化记忆与公共秩序的形成。建筑回应功能、技术和环境条件</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">同时以空间形式体现对居住、共处与未来生活的价值判断。它的意义从建成之时开始</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">并在人们的使用、感知与持续改造中不断生成。因此</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">建筑设计既是一种面向现实条件的空间实践</span><span style=\"font-size:12pt\">，</span><span style=\"font-size:12pt\">也是一种关于人如何存在、如何与他者及环境共同生活的哲学思考。</span>",
+        "secondary": "<span style=\"font-size:12.5pt\">Architectural design concerns how space becomes part of the human lifeworld. Through scale, materials, light, boundaries, and paths, it shapes embodied experience and contributes to the formation of social relations, cultural memory, and public order. Architecture responds to functional, technical, and environmental conditions while expressing value judgments about dwelling, coexistence, and future ways of life. Its meaning begins with construction and continues to emerge through people’s use, perception, and ongoing transformation of space. Architectural design is therefore both a spatial practice grounded in real conditions and a philosophical inquiry into how people exist and live with others and the environment.</span>",
+        "toc": "",
+        "runningLeft": "049",
+        "runningRight": "USER INTERFACE DESIGN"
+      },
+      "slotCaptions": {},
+      "textFrameGeometryOverrides": {
+        "p-03-open4-r-title": {
+          "w": 56.7,
+          "h": 24,
+          "x": 14,
+          "y": 26
+        },
+        "p-03-open4-r-body": {
+          "x": 72,
+          "y": 25.5,
+          "w": 124,
+          "h": 96
+        },
+        "p-03-open4-r-secondary": {
+          "x": 14,
+          "y": 171,
+          "w": 182,
+          "h": 112
+        }
+      },
+      "fontSizeOverrides": {},
+      "textColorOverrides": {}
+    },
+    {
+      "id": "p-03-expo-l",
+      "chapterId": "ch-04",
+      "code": "050",
+      "label": "群展总览 · 050 左页",
+      "templateId": "editorial-expo-left",
+      "slotIds": [
+        "03-43"
+      ],
+      "slotRoles": [
+        "顶部展场鸟瞰主图"
+      ],
+      "background": {
+        "color": "#E4E2B6",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "建筑实践-FAstudio",
+        "meta": "",
+        "body": "<span style=\"font-size:12pt;font-weight:700\">从空间与生活的关系出发，建筑设计首先需要建立清晰的秩序。结构、材料、比例、光线与细部共同组织人的感受和行动，使建造逻辑自然显现，也让空间在克制中保持丰富。建筑形式由场地条件、构造方式与实际使用逐渐生成，每一项决定都回应具体的人与环境。</span>\n\n<span style=\"font-size:12pt;font-weight:700\">建筑的意义会在使用中不断展开。它回应当下的生活与环境，也为未来变化保留弹性；既承载日常活动，也支持人与人之间的交往。由此，建筑成为连接场地、生活与时间的空间框架。</span>\n<span style=\"font-size:12pt\">\n</span>\n<span style=\"font-size:12pt\">Architectural design brings structure, materials, light, and proportion together to shape how people experience a place. Its form grows from the site, the act of building, and everyday use.\n\nBy supporting daily life and human connection while adapting to change, architecture becomes a lasting framework for living.\n</span>",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "050",
+        "runningRight": "PORTFOLIO",
+        "creditLabel": "SPATIAL & EXHIBITION ARCHIVE",
+        "displayLine1": " ",
+        "displayLine2": "2024-2026 Architectural Practice"
+      },
+      "slotCaptions": {},
+      "hiddenTextFrameIds": [
+        "p-03-expo-l-meta",
+        "p-03-expo-l-secondary"
+      ],
+      "textFrameGeometryOverrides": {
+        "p-03-expo-l-body": {
+          "x": 14,
+          "y": 196,
+          "w": 182,
+          "h": 82,
+          "lineHeight": 1.2
+        },
+        "p-03-expo-l-creditLabel": {
+          "x": 14,
+          "y": 15,
+          "w": 90,
+          "h": 4.5
+        },
+        "p-03-expo-l-displayLine2": {
+          "x": 14,
+          "y": 156,
+          "w": 182,
+          "h": 10
+        },
+        "p-03-expo-l-title": {
+          "x": 14,
+          "y": 170,
+          "w": 182,
+          "h": 10
+        }
+      },
+      "fontSizeOverrides": {},
+      "textColorOverrides": {}
+    },
+    {
+      "id": "p-03-expo-r",
+      "chapterId": "ch-04",
+      "code": "051",
+      "label": "群展总览 · 051 右页",
+      "templateId": "editorial-expo-right",
+      "slotIds": [
+        "03-44",
+        "03-45",
+        "03-46",
+        "03-47",
+        "03-48",
+        "03-49",
+        "03-50",
+        "03-51",
+        "03-52",
+        "03-53"
+      ],
+      "slotRoles": [
+        "单元图 1",
+        "单元图 2",
+        "单元图 3",
+        "单元图 4",
+        "单元图 5",
+        "单元图 6",
+        "单元图 7",
+        "单元图 8（大幅主图）",
+        "单元图 9（左下竖图）",
+        "单元图 10（右下宽图）"
+      ],
+      "background": {
+        "color": "#E4E2B6",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "群展总览 · 051 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "051",
+        "runningRight": "SPATIAL EXHIBITION"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-ws-l",
+      "chapterId": "ch-04",
+      "code": "052",
+      "label": "工作空间 · 052 左页",
+      "templateId": "editorial-workspace-left",
+      "slotIds": [
+        "03-54",
+        "03-55",
+        "03-56",
+        "03-57"
+      ],
+      "slotRoles": [
+        "顶部空间外景图",
+        "左中平面图示",
+        "左下室内细部图",
+        "右下竖幅空间图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "工作空间 · 052 左页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "052",
+        "runningRight": "PORTFOLIO"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-ws-r",
+      "chapterId": "ch-04",
+      "code": "053",
+      "label": "工作空间 · 053 右页",
+      "templateId": "editorial-workspace-right",
+      "slotIds": [
+        "03-58",
+        "03-59",
+        "03-60"
+      ],
+      "slotRoles": [
+        "左中出血细节条",
+        "左下工作台实景图",
+        "右上区位地图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "<span style=\"font-weight:700;font-size:12pt\">泉州晋江松熹中学</span>",
+        "meta": "Location: QuanZhou / Studio\nPractice: Architecture",
+        "body": "<span style=\"font-size:10pt;font-weight:700\">设计从传统书院的空间类型中汲取线索</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">让一垣围合、五院相望</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">讲学、起居与交往在院落间层层展开。书院的空间秩序被转译为当代校园的</span><span style=\"font-size:8.5pt;font-weight:700\">“</span><span style=\"font-size:10pt;font-weight:700\">一垣五院</span><span style=\"font-size:8.5pt;font-weight:700\">”，</span><span style=\"font-size:10pt;font-weight:700\">再以</span><span style=\"font-size:8.5pt;font-weight:700\">“</span><span style=\"font-size:10pt;font-weight:700\">一埕五院</span><span style=\"font-size:8.5pt;font-weight:700\">”</span><span style=\"font-size:10pt;font-weight:700\">串联起共享生活</span><span style=\"font-size:8.5pt;font-weight:700\">；</span><span style=\"font-size:10pt;font-weight:700\">地面与平台交织成双重路径</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">让学习与日常彼此相遇。校园更新依循</span><span style=\"font-size:8.5pt;font-weight:700\">“</span><span style=\"font-size:10pt;font-weight:700\">高中优先、功能置换</span><span style=\"font-size:8.5pt;font-weight:700\">”</span><span style=\"font-size:10pt;font-weight:700\">的两期节奏</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">在延续生活的同时渐次生长。红砖以参数化砌筑回应场地肌理</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">弹性空间容纳未来的变化。朱熹理学中求知、修身与共处的精神</span><span style=\"font-size:8.5pt;font-weight:700\">，</span><span style=\"font-size:10pt;font-weight:700\">也在庭院、步径与日常相逢中悄然延续。</span>",
+        "secondary": "<span style=\"font-size:8.5pt\">How is your workspace organized day to day?</span>\n<span style=\"font-size:8.5pt\">The space stays flexible between digital and physical work. Daylight tables hold sketches, models, and printed proofs, while the inner desk supports front-end layout and documentation.</span>\n\n<span style=\"font-size:8.5pt\">What defines an ideal working environment?</span>\n<span style=\"font-size:8.5pt\">Quiet, open, and adaptable enough to lay multiple drafts side by side. Functional surfaces that absorb notes and proof sheets matter more than decorative finishes.</span>\n\n<span style=\"font-size:8.5pt\">Which corner do you enjoy most?</span>\n<span style=\"font-size:8.5pt\">The long table by the window in the afternoon—ideal for checking printed A4 sheets and layout pacing.</span>",
+        "toc": "",
+        "runningLeft": "WORKSPACE NOTES",
+        "runningRight": "053"
+      },
+      "slotCaptions": {},
+      "textFrameGeometryOverrides": {
+        "p-03-ws-r-title": {
+          "x": 88,
+          "y": 20
+        },
+        "p-03-ws-r-meta": {
+          "x": 88,
+          "y": 36
+        },
+        "p-03-ws-r-body": {
+          "x": 140,
+          "y": 80,
+          "w": 56,
+          "h": 196
+        }
+      },
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "hiddenTextFrameIds": []
+    },
+    {
+      "id": "p-03-way-l",
+      "chapterId": "ch-04",
+      "code": "054",
+      "label": "导视改造 · 054 左页",
+      "templateId": "editorial-story-left",
+      "slotIds": [
+        "03-61"
+      ],
+      "slotRoles": [
+        "右侧竖幅主图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "导视改造项目",
+        "meta": "Design\n<span style=\"font-weight:700\">FAstudio</span>\n\nYear\n<span style=\"font-weight:700\">2025</span>\n\nScope\n<span style=\"font-weight:700\">室内改造方案设计</span>",
+        "body": "<span style=\"font-size:10pt\">本项目探索既有建筑空间更新与清晰导视系统之间的协同关系。在保留原有墙体肌理与日常尺度的前提下</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">通过克制的线条、编号层级与色彩区分</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">重组楼梯、门扇与公共区域的识别路径。</span>\n<span style=\"font-size:10pt\">后续可在此补充具体的场地背景、改造策略与个人负责模块。</span>",
+        "secondary": "The design takes its cues from the spatial order of classical architecture, translating arches, pilasters, and symmetry into a coherent interior language. Cream walls and timber surfaces create a warm, restrained atmosphere, while deep green accents and geometric flooring give the space a distinct identity. Repeated arches, layered sightlines, and soft lighting connect areas for postal services, exhibition, and gathering. The post office thus continues to serve everyday needs while offering an open place to experience local culture and take part in public life.\n",
+        "toc": "",
+        "runningLeft": "054",
+        "runningRight": "PORTFOLIO",
+        "displayLine1": "廈門一等郵局室內改造方案設計",
+        "displayLine2": "<span style=\"font-size:20pt\">Xiamen First-Class Post Office</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-way-l-body": {
+          "x": 14,
+          "y": 196,
+          "w": 182,
+          "h": 39
+        },
+        "p-03-way-l-secondary": {
+          "x": 14,
+          "y": 237,
+          "w": 182,
+          "h": 46
+        }
+      }
+    },
+    {
+      "id": "p-03-way-r",
+      "chapterId": "ch-04",
+      "code": "055",
+      "label": "导视改造 · 055 右页",
+      "templateId": "editorial-story-right",
+      "slotIds": [
+        "03-62",
+        "03-63",
+        "03-64"
+      ],
+      "slotRoles": [
+        "左上导视细节图",
+        "右上出血竖图",
+        "底部宽幅空间图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "导视改造 · 055 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "055",
+        "runningRight": "WAYFINDING & SPACE"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-arch-l",
+      "chapterId": "ch-04",
+      "code": "056",
+      "label": "档案跨页 · 056 左页",
+      "templateId": "editorial-archival-left",
+      "slotIds": [
+        "03-65"
+      ],
+      "slotRoles": [
+        "居中跨页画册主图（合并 056–057）"
+      ],
+      "background": {
+        "color": "#F1F0EE",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "档案与画册跨页",
+        "meta": "Archival Publication Spread · Placeholder Caption\n可在此记录图版来源、出版年份、纸张规格或项目背景注释。",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "056",
+        "runningRight": "PORTFOLIO"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-arch-l-meta": {
+          "x": 14,
+          "y": 262,
+          "w": 132,
+          "h": 18
+        }
+      }
+    },
+    {
+      "id": "p-03-arch-r",
+      "chapterId": "ch-04",
+      "code": "057",
+      "label": "档案跨页 · 057 右页",
+      "templateId": "editorial-archival-right",
+      "slotIds": [
+        "03-65"
+      ],
+      "slotRoles": [
+        "居中跨页画册主图（合并 056–057）"
+      ],
+      "background": {
+        "color": "#F1F0EE",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "档案跨页 · 057 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "057",
+        "runningRight": "ARCHIVE & PRINT"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-03-id-l",
+      "chapterId": "ch-04",
+      "code": "058",
+      "label": "双语访谈 · 058 左页",
+      "templateId": "editorial-interview-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "双语访谈 · 058 左页",
+        "meta": "",
+        "body": "<span style=\"font-size:10pt\"><span style=\"font-weight:700\">关于设计的未来愿景？</span>\n面向未来</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">设计希望邮局在延续日常服务的同时</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">成为连接城市记忆与当代生活的公共空间。灵活的展示与停留区域可随社区活动和文化内容不断更新</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让寄递、阅读、交流与展览在日常中自然交汇。随着人们持续使用与参与</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">这里也将逐渐积累新的记忆</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">成为一处富有服务温度、文化辨识度与社区活力的城市场所。</span>\n<span style=\"font-size:10pt\">\n</span>\n<span style=\"font-size:10pt\"><span style=\"font-weight:700\">为什么选择拱形作为空间线索？</span>\n拱形既能回应经典建筑的空间秩序，也能柔化服务空间的边界。连续的开口串联不同区域，让空间保持通透，并形成清晰的视觉节奏。\n\n<span style=\"font-weight:700\">如何让邮局同时具备服务与展示功能？</span>\n设计通过开放的空间关系连接营业、展示与停留区域，使展示内容融入日常动线。人们在办理业务的同时，也能自然地接触空间中的文化信息。\n\n<span style=\"font-weight:700\">米白、木色与深绿色如何共同塑造空间氛围？</span>\n米白作为整体背景，带来明亮、安静的感受；木质界面增加温度，深绿色则形成视觉重点。不同材质与色彩相互平衡，让空间兼具秩序感与亲和力。\n\n<span style=\"font-weight:700\">如何让空间在未来适应不同的使用需求？</span>\n设计为展示与停留预留了调整空间，使其能够随着活动内容和社区需求变化而灵活使用。空间的意义也会在持续使用中逐步丰富。\n\n<span style=\"font-weight:700\">你希望这个邮局成为怎样的城市场所？</span>\n我希望它不只是完成邮政服务的功能空间，也能成为人们愿意走入、短暂停留并彼此交流的公共场所，让城市文化在日常生活中被看见、被分享。\n</span>",
+        "secondary": "<span style=\"font-weight:700\"><span style=\"font-size:9.5pt\">What Is the Design’s Future Vision?</span></span>\n<span style=\"font-size:9.5pt\">Looking ahead, the design aims to preserve the post office’s everyday services while making it a public space that connects the city’s memories with contemporary life. Flexible areas for exhibitions and gathering can evolve with community activities and cultural programs, bringing postal services, reading, conversation, and exhibitions into the rhythm of daily life. As people use and participate in the space, it will gradually gather new memories and become a civic place with a welcoming service experience, a distinct cultural identity, and a vibrant community life.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:9.5pt\">Why Choose Arches as a Spatial Motif?</span></span>\n<span style=\"font-size:9.5pt\">Arches echo the spatial order of classical architecture while softening the boundaries of a service environment. Their repeated openings connect different areas, keeping the space open and creating a clear visual rhythm.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:9.5pt\">How Can the Post Office Combine Services and Exhibitions?</span></span>\n<span style=\"font-size:9.5pt\">The design connects service, exhibition, and gathering areas through an open spatial layout, integrating displays into the everyday circulation. Visitors can encounter cultural content naturally as they use the post office.</span>\n\n<span style=\"font-size:9.5pt;font-weight:700\">How Do Off-White, Wood, and Deep Green Shape the Atmosphere?</span>\n<span style=\"font-size:9.5pt\">Off-white forms a bright, quiet backdrop. Wood adds warmth, while deep green creates a visual focal point. Together, these materials and colors balance a sense of order with an inviting character.</span>\n\n<span style=\"font-size:9.5pt;font-weight:700\">How Can the Space Adapt to Future Needs?</span>\n<span style=\"font-size:9.5pt\">Flexible areas for exhibitions and gathering allow the space to respond to changing activities and community needs. Its meaning can continue to grow through everyday use.</span>\n\n<span style=\"font-size:9.5pt;font-weight:700\">What Kind of Civic Place Do You Hope This Post Office Will Become?</span>\n<span style=\"font-size:9.5pt\">I hope it will be more than a place for postal services. It can become a welcoming public space where people choose to gather, pause, and connect, allowing the city’s culture to be seen and shared in everyday life.</span>",
+        "toc": "",
+        "runningLeft": "058",
+        "runningRight": "INTERVIEW"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-id-l-secondary": {
+          "x": 14,
+          "y": 22,
+          "w": 114,
+          "h": 256
+        },
+        "p-03-id-l-body": {
+          "x": 130,
+          "y": 22,
+          "w": 66,
+          "h": 256
+        }
+      }
+    },
+    {
+      "id": "p-03-id-r",
+      "chapterId": "ch-04",
+      "code": "059",
+      "label": "视觉专题 · 059 右页",
+      "templateId": "editorial-identity-right",
+      "slotIds": [
+        "03-66"
+      ],
+      "slotRoles": [
+        "满幅主视觉图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "廈門一等郵局室內改造方案",
+        "meta": "FA Studio  ·  Year: 2025",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "VISUAL SYSTEM",
+        "runningRight": "059"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-03-id-r-title": {
+          "x": 14,
+          "y": 270.5,
+          "w": 120,
+          "h": 5.5
+        },
+        "p-03-id-r-meta": {
+          "x": 14,
+          "y": 276.5,
+          "w": 165,
+          "h": 5.5
+        }
+      }
+    },
+    {
+      "id": "p-04-vint-l",
+      "chapterId": "ch-04",
+      "code": "060",
+      "label": "斜标档案 · 060 左页",
+      "templateId": "editorial-vintage-left",
+      "slotIds": [
+        "04-13"
+      ],
+      "slotRoles": [
+        "左上竖幅档案图"
+      ],
+      "background": {
+        "color": "#EBE9C9",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "旧物与场地档案",
+        "meta": "<span style=\"font-size:18.5pt;font-weight:700\">娟姑住宅</span>\nYear：2024-2026\n\n",
+        "body": "<span style=\"font-weight:700\"><span style=\"font-size:10pt\">设计以现代简约为基调</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">通过清晰的几何形体与克制的白色立面建立整体秩序。立面开口、退进空间与屋顶框景共同调节光线、视线和居住私密性</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">木质细节则为空间注入温暖的生活气息。住宅在简洁表达中回应家庭日常</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让建筑既具有鲜明的外部形象</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也保留舒适、安定的居住感受。</span></span>\n",
+        "secondary": "<span style=\"font-size:8.5pt\">Crisp geometric forms and a restrained white façade define the home’s minimalist character. Carefully placed openings, recessed spaces, and a framed rooftop terrace shape light, views, and privacy. Warm timber accents soften the architecture, creating a calm, welcoming setting for everyday family life.</span>",
+        "toc": "",
+        "runningLeft": "060",
+        "runningRight": "PORTFOLIO",
+        "creditLabel": " Aunt Juan’s Residence",
+        "creditValue": "<span style=\"font-style:normal;font-weight:700\">For</span>",
+        "displayLine1": "<span style=\"font-weight:700\">Renovation Design</span>",
+        "displayLine2": "<span style=\"font-weight:700\">Aunt Juan’s</span>",
+        "displayLine3": "<span style=\"font-weight:700\">Residence</span>"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-vint-l-meta": {
+          "x": 14,
+          "y": 84,
+          "w": 54,
+          "h": 38
+        },
+        "p-04-vint-l-secondary": {
+          "x": 148,
+          "y": 27,
+          "w": 48,
+          "h": 82
+        },
+        "p-04-vint-l-body": {
+          "x": 148,
+          "y": 116,
+          "w": 48,
+          "h": 72
+        }
+      }
+    },
+    {
+      "id": "p-04-vint-r",
+      "chapterId": "ch-04",
+      "code": "061",
+      "label": "整页图版 · 061 右页",
+      "templateId": "editorial-fullbleed-right",
+      "slotIds": [
+        "04-14"
+      ],
+      "slotRoles": [
+        "整页满幅主图（210×297mm）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "整页图版 · 061 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": ""
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-04-qam-l",
+      "chapterId": "ch-04",
+      "code": "062",
+      "label": "物料展陈 · 062 左页",
+      "templateId": "editorial-qa-media-left",
+      "slotIds": [
+        "04-15",
+        "04-16",
+        "04-17"
+      ],
+      "slotRoles": [
+        "顶部宽幅主图",
+        "左下徽标与贴纸图",
+        "右下展陈细部图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "娟姑住宅",
+        "meta": "Renovation Design for Aunt Juan’s Residence",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "062",
+        "runningRight": "PORTFOLIO"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-qam-l-title": {
+          "x": 14,
+          "y": 266,
+          "w": 120,
+          "h": 5.5
+        },
+        "p-04-qam-l-meta": {
+          "x": 14,
+          "y": 272.5,
+          "w": 165,
+          "h": 5.5
+        }
+      }
+    },
+    {
+      "id": "p-04-qam-r",
+      "chapterId": "ch-04",
+      "code": "063",
+      "label": "双语问答 · 063 右页",
+      "templateId": "editorial-qa-media-right",
+      "slotIds": [
+        "04-18"
+      ],
+      "slotRoles": [
+        "左下嵌入横图"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "双语问答 · 063 右页",
+        "meta": "",
+        "body": "<span style=\"font-weight:700\"><span style=\"font-size:10pt\">如何让住宅在简洁中呈现层次</span><span style=\"font-size:8.5pt\">？</span></span><span style=\"font-size:8.5pt\">  </span>\n<span style=\"font-size:10pt\">通过体量的错动、立面的退进与窗洞变化</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让白色建筑在光影中显出丰富的表情。</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">如何处理住宅与街巷的关系</span><span style=\"font-size:8.5pt\">？</span></span><span style=\"font-size:8.5pt\">  </span>\n<span style=\"font-size:10pt\">设计以相对完整的外部界面回应街道</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">同时通过不同尺度的开口引入光线与视线</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">在开放感和居住私密之间寻求平衡。</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">为什么选择白色与木色作为主要表达</span><span style=\"font-size:8.5pt\">？  </span></span>\n<span style=\"font-size:10pt\">白色呈现清晰、安静的建筑轮廓</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">木色则为空间增添亲切感</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让简洁的形式更贴近日常生活。</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:10pt\">住宅如何回应家庭的日常</span><span style=\"font-size:8.5pt\">？  </span></span>\n我理想的家，是一个能顺应生活节奏、也容纳变化的地方。清晨有自然光落入起居空间，日常活动之间联系清楚。家人相聚时，可以自在交流；想安静独处时，也有合适的位置。收纳与动线贴合真实习惯，让物品容易归位，让做饭、休息、工作和待客都能顺畅发生。材料与空间尺度带来放松感，也为家具、兴趣和家庭状态的变化留出余地。家的价值，就在每天使用时的顺手、安定与亲切，让人回家后愿意停留，并在不断变化的生活里持续找到归属。",
+        "secondary": "<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">How can the home feel layered while remaining simple?  </span></span>\n<span style=\"font-size:8.5pt\">Offset volumes, recessed façades, and varied openings give the white exterior depth and character as the light changes.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">How does the home relate to the street?  </span></span>\n<span style=\"font-size:8.5pt\">A composed exterior meets the street, while openings of different sizes bring in light and views, balancing openness with privacy.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">Why use white and timber as the primary materials?  </span></span>\n<span style=\"font-size:8.5pt\">White gives the architecture a clear, quiet presence. Timber adds warmth and makes the simple forms feel more welcoming.</span>\n\n<span style=\"font-weight:700\"><span style=\"font-size:8.5pt\">How does the design respond to everyday family life?  </span></span>\n<span style=\"font-size:8.5pt\">My ideal home is a place that moves with the rhythms of everyday life and makes room for change. Morning light reaches the living areas, while daily activities connect naturally. There is space to gather and talk, as well as a quiet corner for time alone. Storage and circulation reflect real routines, making it easy to put things away and move between cooking, resting, working, and hosting. Materials and proportions create a sense of ease, while leaving room for furniture, interests, and family life to evolve. A home’s value lies in the comfort, calm, and warmth it offers each day—a place where people want to linger and continue to feel they belong as life changes.</span>",
+        "toc": "",
+        "runningLeft": "INTERVIEW",
+        "runningRight": "063"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-qam-r-body": {
+          "x": 140,
+          "y": 20,
+          "w": 56,
+          "h": 256
+        }
+      }
+    },
+    {
+      "id": "p-04-open5-l",
+      "chapterId": "ch-05",
+      "code": "064",
+      "label": "导视指南 · 开篇左页",
+      "templateId": "editorial-opener3-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#AA3C7C",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "说明指南与符号系统",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "064",
+        "runningRight": "PORTFOLIO",
+        "displayNum": "4",
+        "displayLine1": "Instruction",
+        "displayLine2": "Books",
+        "displayLine3": ""
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-04-open5-r",
+      "chapterId": "ch-05",
+      "code": "065",
+      "label": "导视指南 · 开篇右页",
+      "templateId": "editorial-opener3-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#AA3C7C",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "图  像 &amp; 视  觉\n<span style=\"font-size:15.5pt;font-weight:400\">Image &amp; Visual </span>",
+        "meta": "",
+        "body": "<span style=\"font-size:10pt\">对我而言</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">摄影与视觉始于观看</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也在选择中形成表达。镜头记录眼前的对象</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也留下我对光线、关系与日常细节的感受。拍摄需要停下来观察</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">辨认场景中的情绪、秩序与变化</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">再通过距离、构图和时间</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">将这些发现转化为图像。</span>\n\n<span style=\"font-size:10pt\">我关心普通事物如何承载具体的生活经验</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也关注图像怎样引导人们观看。色彩、质感、比例与画面之间的联系</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">共同构成视觉叙事的节奏。摄影因此既是对现实的回应</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也是重新理解现实的过程。我希望作品能够呈现真实而细微的感受</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让熟悉的事物显出新的意义</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">并为观看者留下继续思考与想象的空间。</span>",
+        "secondary": "<span style=\"font-size:13.5pt\">For me, photography and visual expression begin with looking and take shape through choices. The camera captures what is in front of me while also reflecting my attention to light, relationships, and everyday details. Taking a photograph means pausing to observe—to notice the emotions, patterns, and changes within a scene—and translating these discoveries into images through distance, composition, and timing.</span>\n\n<span style=\"font-size:13.5pt\">I’m interested in how ordinary things hold traces of lived experience, and in how images guide the way we see. Color, texture, proportion, and the relationships between images all contribute to a visual narrative. Photography is both a response to reality and a way of understanding it anew. I hope my work conveys genuine, subtle feelings, reveals new meaning in familiar things, and leaves viewers room to reflect and imagine.</span>",
+        "toc": "",
+        "runningLeft": "065",
+        "runningRight": "INSTRUCTION BOOKS"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-open5-r-title": {
+          "h": 24,
+          "x": 14,
+          "y": 26,
+          "w": 58
+        },
+        "p-04-open5-r-body": {
+          "x": 72,
+          "y": 25.5,
+          "w": 124,
+          "h": 96
+        },
+        "p-04-open5-r-secondary": {
+          "x": 14,
+          "y": 171,
+          "w": 182,
+          "h": 112
+        }
+      },
+      "hiddenTextFrameIds": []
+    },
+    {
+      "id": "p-04-grid-l",
+      "chapterId": "ch-05",
+      "code": "066",
+      "label": "图阵海报 · 066 左页",
+      "templateId": "editorial-contact-left",
+      "slotIds": [
+        "04-19",
+        "04-20",
+        "04-21",
+        "04-22",
+        "04-23",
+        "04-24",
+        "04-25",
+        "04-26",
+        "04-27",
+        "04-28",
+        "04-29",
+        "04-30",
+        "04-31",
+        "04-32",
+        "04-33",
+        "04-34"
+      ],
+      "slotRoles": [
+        "标识图阵 1",
+        "标识图阵 2",
+        "标识图阵 3",
+        "标识图阵 4",
+        "标识图阵 5",
+        "标识图阵 6",
+        "标识图阵 7",
+        "标识图阵 8",
+        "标识图阵 9",
+        "标识图阵 10",
+        "标识图阵 11",
+        "标识图阵 12",
+        "标识图阵 13",
+        "标识图阵 14",
+        "标识图阵 15",
+        "标识图阵 16"
+      ],
+      "background": {
+        "color": "#BF2A26",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "2024–2026\nISSUE.01",
+        "meta": "FIELD ARCHIVE",
+        "body": "<span style=\"font-size:10pt\">城市街头与公共建筑中的警示标识、方向箭头与临时告示往往拥有高度浓缩的图形语言。通过连续两年的田野采集与归类排版</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">观察不同材料、比例与语境下的视觉秩序。</span>",
+        "secondary": "",
+        "toc": "",
+        "displayLine1": "IMAGE"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-grid-l-title": {
+          "x": 129,
+          "y": 223,
+          "w": 67,
+          "h": 22
+        },
+        "p-04-grid-l-meta": {
+          "x": 129,
+          "y": 247,
+          "w": 67,
+          "h": 7
+        },
+        "p-04-grid-l-body": {
+          "x": 14,
+          "y": 259,
+          "w": 182,
+          "h": 24
+        }
+      }
+    },
+    {
+      "id": "p-04-quote-r",
+      "chapterId": "ch-05",
+      "code": "067",
+      "label": "居中引文 · 067 右页",
+      "templateId": "editorial-pullquote-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "“在记录中回望，时间便有了可触的痕迹。照片留住曾经的光线、人物与情绪，让过去不再只是模糊的记忆，而能与此刻重新相遇。每一次重新观看，都会带着新的经验回到熟悉的日常，让曾经忽略的细节、关系与感受逐渐显现。画面因此不断生长出新的理解，也为下一次观看打开入口。”",
+        "meta": "",
+        "body": "<span style=\"font-size:10pt\">摄影为转瞬即逝的生活留下可被重新观看的痕迹。光线、人物、街道</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">以及不易察觉的细微情绪</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">在快门落下的瞬间被收进画面</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">成为时间中难以复刻的片段。它将寻常日常转化为可以保存、分享与回望的经验。</span>\n\n<span style=\"font-size:10pt\">照片无法留住时间</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">却让某个时刻在日后再次显现</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">为记忆提供具体的依托</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">也让过去与当下重新相遇。随着生活继续</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">新的经验不断加入</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">照片所承载的意义也随之变化。摄影的记录由此延续生活经验</span><span style=\"font-size:8.5pt\">，</span><span style=\"font-size:10pt\">让曾经真实发生的时刻持续参与人们对自己、他人与世界的理解。</span>\n",
+        "secondary": "<span style=\"font-size:8.5pt\">Photography leaves traces of fleeting life that can be seen again. Light, people, streets, and subtle emotions enter the frame at the moment the shutter falls, becoming moments that cannot be recreated. It turns everyday life into an experience that can be kept, shared, and revisited.\n\nA photograph allows a moment to reappear long after it has passed, giving memory something tangible to hold and bringing past and present into conversation. As life continues, new experiences gather around the image, and its meaning shifts with them. Through this act of recording, photography carries lived experience forward, allowing moments once lived to remain part of how we understand ourselves, others, and the world.</span>",
+        "toc": "",
+        "creditLabel": "<span style=\"font-weight:700;font-size:12.5pt\">“Looking back through photographs gives time a tangible trace. Images hold the light, people, and emotions of a moment, allowing the past to meet the present beyond the blur of memory. Each return brings new experience to familiar scenes, revealing details, relationships, and feelings once overlooked. The image gathers new meaning with every viewing and opens a path to the next.”</span>",
+        "displayLine1": "<span style=\"font-weight:400\">摄影是观看被具体化的过程。每次拍摄，镜头都要作出取舍：看向哪里、与对象保持多远、等待怎样的光线与时刻。取景将某些事物带入画面，也让画框之外的部分暂时退后。照片由此呈现出一个经过选择的现实片段，经验、记忆与期待都参与其中，也让观看者的理解与判断显现出来。</span>\n\n<span style=\"font-weight:400\">反复拍摄与回看，会让这种理解不断得到检视和调整。熟悉的场景在不同时间里显出新的层次，曾经忽略的细节也重新进入视野。影像邀请观看者从画面出发，建立自己的联想与判断。摄影因此延展了观看，让人们在观察、选择与回望中不断重新认识周围的世界。</span>",
+        "displayLine2": "<span style=\"font-weight:700\"><span style=\"font-weight:400\">Photography gives concrete form to the act of seeing. Each photograph involves choices: where to look, how close to get, and what light or moment to wait for. Framing brings certain things into view while allowing others to recede beyond the edges. A photograph presents a selected fragment of reality, shaped by experience, memory, and expectation, and reveals something of the viewer’s understanding and judgment.</span>\n\n<span style=\"font-weight:400\">Taking photographs and looking back at them can continually test and refine that understanding. Familiar scenes reveal new layers over time, and details once overlooked return to view. Images invite viewers to form their own associations and interpretations. Photography thus extends the act of seeing, allowing us to reconsider the world around us through observation, selection, and reflection.</span></span>",
+        "runningLeft": "067",
+        "runningRight": "Critical Notes"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-04-pic-l",
+      "chapterId": "ch-05",
+      "code": "068",
+      "label": "满幅纪实 · 068 左页",
+      "templateId": "editorial-photo-left",
+      "slotIds": [
+        "04-35"
+      ],
+      "slotRoles": [
+        "整页满幅纪实主图"
+      ],
+      "background": {
+        "color": "#1C1917",
+        "inkMode": "light"
+      },
+      "content": {
+        "title": "街头符号采集",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "Site Record\n2024-2026"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-04-pic-r",
+      "chapterId": "ch-05",
+      "code": "069",
+      "label": "四图竖列 · 069 右页",
+      "templateId": "editorial-trio-right",
+      "slotIds": [
+        "04-36",
+        "04-37",
+        "04-38",
+        "04-39"
+      ],
+      "slotRoles": [
+        "横版图版 1",
+        "横版图版 2",
+        "横版图版 3",
+        "横版图版 4"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "四图竖列 · 069 右页",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "069",
+        "runningRight": "Photography Collection\nissue 1.0"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {}
+    },
+    {
+      "id": "p-04-dir-l",
+      "chapterId": "ch-05",
+      "code": "070",
+      "label": "标识扉页 · 070 左页",
+      "templateId": "editorial-brandmark-left",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "<span style=\"font-size:70pt\"><span style=\"font-size:64pt\">Graphic Design</span></span>",
+        "meta": "",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "070",
+        "runningRight": "PORTFOLIO"
+      },
+      "slotCaptions": {},
+      "textFrameGeometryOverrides": {
+        "p-04-dir-l-title": {
+          "w": 179.14046696254186,
+          "h": 32.60476421174549
+        }
+      },
+      "fontSizeOverrides": {},
+      "textColorOverrides": {}
+    },
+    {
+      "id": "p-04-dir-r",
+      "chapterId": "ch-05",
+      "code": "071",
+      "label": "三段目录 · 071 右页",
+      "templateId": "editorial-toc3-right",
+      "slotIds": [],
+      "slotRoles": [],
+      "background": {
+        "color": "#DFC28C",
+        "inkMode": "auto"
+      },
+      "content": {
+        "title": "Spatial Structure\n& Systems\nCase Dialogue I",
+        "meta": "Note · p.074",
+        "body": "Visual Archive\n& Posters\nCase Dialogue III",
+        "secondary": "Information\n& Interface\nCase Dialogue II",
+        "toc": "",
+        "creditLabel": "Note · p.072",
+        "creditValue": "Note · p.073",
+        "displayLine1": "空间与结构系统",
+        "displayLine2": "信息与界面研究",
+        "displayLine3": "视觉海报与归档",
+        "runningLeft": "071"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-dir-r-displayLine3": {
+          "x": 184,
+          "y": 219,
+          "w": 12,
+          "h": 64
+        }
+      }
+    },
+    {
+      "id": "p-04-uic-l",
+      "chapterId": "ch-05",
+      "code": "072",
+      "label": "跨页案例 · 072 左页",
+      "templateId": "editorial-ui-case-left",
+      "slotIds": [
+        "04-40",
+        "04-41",
+        "04-42",
+        "04-43"
+      ],
+      "slotRoles": [
+        "缩略图 1",
+        "缩略图 2",
+        "缩略图 3",
+        "跨页主视觉（合并 072–073）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "交互系统与视觉图谱",
+        "meta": "Role\n信息架构与前端\n\nYear\n2026\n\nScope\n网页界面与插画",
+        "body": "",
+        "secondary": "This interactive web study organizes complex topics into an approachable visual map. By pairing concise interface previews on the left with a continuous panoramic illustration across the gutter, readers can inspect both system structure and narrative atmosphere in one spread.",
+        "toc": "",
+        "displayLine1": "PROJECT INDEX",
+        "runningLeft": "072",
+        "runningRight": "PORTFOLIO"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-uic-l-secondary": {
+          "x": 14,
+          "y": 255,
+          "w": 182,
+          "h": 28
+        }
+      }
+    },
+    {
+      "id": "p-04-uic-r",
+      "chapterId": "ch-05",
+      "code": "073",
+      "label": "跨页案例 · 073 右页",
+      "templateId": "editorial-ui-case-right",
+      "slotIds": [
+        "04-43"
+      ],
+      "slotRoles": [
+        "跨页主视觉（合并 072–073）"
+      ],
+      "background": {
+        "color": "#FFFFFF",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "跨页案例 · 073 右页",
+        "meta": "",
+        "body": "项目将多维度的研究信息转译为可浏览的图形化网页系统。左侧保留三组界面缩略视图与竖排索引信息，上方主图跨过书脊完整展开，底部则用中英文简要交代设计思路与使用场景。",
+        "secondary": "",
+        "toc": "",
+        "runningLeft": "073",
+        "runningRight": "INTERFACE & VISUAL"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-uic-r-body": {
+          "x": 14,
+          "y": 255,
+          "w": 182,
+          "h": 28
+        }
+      }
+    },
+    {
+      "id": "p-04-post-l",
+      "chapterId": "ch-05",
+      "code": "074",
+      "label": "海报展陈 · 074 左页",
+      "templateId": "editorial-posters-left",
+      "slotIds": [
+        "04-44",
+        "04-45",
+        "04-46",
+        "04-47",
+        "04-48"
+      ],
+      "slotRoles": [
+        "左上主海报",
+        "左中延展条图",
+        "左下细节图 1",
+        "左下细节图 2",
+        "跨页巨幅海报（合并 074–075）"
+      ],
+      "background": {
+        "color": "#DEDEDE",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "系列海报与延展视觉",
+        "meta": "Design: Personal / Studio  ·  2026",
+        "body": "",
+        "secondary": "",
+        "toc": "",
+        "runningRight": "POSTER SERIES"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-post-l-title": {
+          "x": 14,
+          "y": 266,
+          "w": 76,
+          "h": 6
+        },
+        "p-04-post-l-meta": {
+          "x": 14,
+          "y": 273,
+          "w": 76,
+          "h": 6
+        }
+      }
+    },
+    {
+      "id": "p-04-post-r",
+      "chapterId": "ch-05",
+      "code": "075",
+      "label": "海报展陈 · 075 右页",
+      "templateId": "editorial-posters-right",
+      "slotIds": [
+        "04-48",
+        "04-49",
+        "04-50"
+      ],
+      "slotRoles": [
+        "跨页巨幅海报（合并 074–075）",
+        "右上展览海报",
+        "右下主视觉海报"
+      ],
+      "background": {
+        "color": "#DEDEDE",
+        "inkMode": "dark"
+      },
+      "content": {
+        "title": "展览海报 A\n空间与图形系列",
+        "meta": "Personal / 2026",
+        "body": "Personal / 2026",
+        "secondary": "<span style=\"font-size:10pt\">主视觉海报</span><span style=\"font-size:8.5pt\"> B</span>\n<span style=\"font-size:10pt\">错位与层次实验</span>",
+        "toc": "",
+        "runningLeft": "PORTFOLIO",
+        "runningRight": "075"
+      },
+      "slotCaptions": {},
+      "fontSizeOverrides": {},
+      "textColorOverrides": {},
+      "textFrameGeometryOverrides": {
+        "p-04-post-r-title": {
+          "x": 152,
+          "y": 132,
+          "w": 44,
+          "h": 10
+        },
+        "p-04-post-r-meta": {
+          "x": 152,
+          "y": 143,
+          "w": 44,
+          "h": 6
+        },
+        "p-04-post-r-secondary": {
+          "x": 152,
+          "y": 256,
+          "w": 44,
+          "h": 12
+        },
+        "p-04-post-r-body": {
+          "x": 152,
+          "y": 269,
+          "w": 44,
+          "h": 6
+        }
+      }
+    }
+  ],
+  "crops": {
+    "01-04": {
+      "scale": 1,
+      "offsetX": -0.24694444444444447,
+      "offsetY": 0,
+      "naturalWidth": 1358,
+      "naturalHeight": 1158,
+      "fileName": "PersonNoGlass.png",
+      "mimeType": "image/png",
+      "updatedAt": 1798526760038,
+      "assetId": "01-04-01",
+      "sourceHash": "94e1928e298d62552ead5d043ed2034fb60da8916f3bf8157e3fe9f2cb8faf65"
+    },
+    "02-18": {
+      "scale": 1.16,
+      "offsetX": -0.008914874444465013,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "嘉禾剪影.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798546576759,
+      "assetId": "02-18-01",
+      "sourceHash": "9047b8f7cceaf8ec6a3c7ba463ec8a9261e7fc36ccc75545d230a859bdc5accd"
+    },
+    "02-21": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": -0.07870370370370366,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "_E7A1782.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527750418
+    },
+    "02-20": {
+      "scale": 1,
+      "offsetX": 0.0230074804186245,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "海浪鼓.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527371230,
+      "assetId": "02-20-01",
+      "sourceHash": "c1414c38df94e17415da32e61ba858912b1556a9fc8d494203c1239af35e22a6"
+    },
+    "02-23": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 6000,
+      "naturalHeight": 4000,
+      "fileName": "赤漪亭.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527324966,
+      "assetId": "02-23-01",
+      "sourceHash": "73efcb6776ca59801ef8bc8b841439b907a5eb984aa70ac2d99518b209de2d3f"
+    },
+    "02-22": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 1279,
+      "naturalHeight": 1706,
+      "fileName": "微信图片_20260107110856_517_1.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527347166,
+      "assetId": "02-22-01",
+      "sourceHash": "9c31f366ed45b666838bfee9d8d4f783fa0f64c2cc65de036d28b3e590ffde4f"
+    },
+    "02-30": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "镜厝.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527469005,
+      "assetId": "02-30-01",
+      "sourceHash": "5a524bd64a6d099b9c65bc635170bc0ea7bb4d2e5cda60cc7cc6a43307b8faf3"
+    },
+    "02-24": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "风之塔.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527400017,
+      "assetId": "02-24-01",
+      "sourceHash": "eccd471449054de9ddeee493eda19c6848ce448dc2ed01e49f973be97c01c4bb"
+    },
+    "02-25": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "海上礁石.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527405011,
+      "assetId": "02-25-01",
+      "sourceHash": "ded3cc86d7208ae243edf7a8ebbbceb17e94fff71a67a1f06c8386ee68e3da0a"
+    },
+    "02-26": {
+      "scale": 1,
+      "offsetX": 0.08523468256530077,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "凤凰花开的路口.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527414017,
+      "assetId": "02-26-01",
+      "sourceHash": "f8d592b40fe4bd9900f3869c67dbfb062de52e63e942fead2ab8efd5ae87112f"
+    },
+    "02-28": {
+      "scale": 1,
+      "offsetX": 0.042617341282650385,
+      "offsetY": 0,
+      "naturalWidth": 8553,
+      "naturalHeight": 5702,
+      "fileName": "微笑.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527425455,
+      "assetId": "02-28-01",
+      "sourceHash": "fd408fff6f38706c583fc22642da0fb499860d112ee1415eb60cff147a17510e"
+    },
+    "02-29": {
+      "scale": 1,
+      "offsetX": -0.09944028235655233,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "藕域.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527437105,
+      "assetId": "02-29-01",
+      "sourceHash": "9ba168221878cf06db0da4cc791ac0736ec0af4a52e0341706c7d359e73cd8b3"
+    },
+    "02-27": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 5650,
+      "naturalHeight": 8475,
+      "fileName": "_E7A0048.jpg",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798527705406
+    },
+    "02-32": {
+      "scale": 0.5852777777777778,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 3600,
+      "naturalHeight": 2107,
+      "fileName": "厦门城市设计周LOGO 最终确认.png",
+      "mimeType": "image/png",
+      "updatedAt": 1798530969384,
+      "opacity": 1,
+      "assetId": "02-32-01",
+      "sourceHash": "a8ed2857f9cabfce070e2ce37f0e66e1b14e51450e47cf268ea95188a0ed45ca"
+    },
+    "01-06": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": -0.1627218934911243,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "镜厝.jpg",
+      "assetId": "01-06-01",
+      "sourceHash": "5a524bd64a6d099b9c65bc635170bc0ea7bb4d2e5cda60cc7cc6a43307b8faf3",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798546635839,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "01-10": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": -0.15655818540433925,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "海浪鼓.jpg",
+      "assetId": "01-10-01",
+      "sourceHash": "c1414c38df94e17415da32e61ba858912b1556a9fc8d494203c1239af35e22a6",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798546634363,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "01-11": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": -0.10019762088090946,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "海上礁石.jpg",
+      "assetId": "01-11-01",
+      "sourceHash": "ded3cc86d7208ae243edf7a8ebbbceb17e94fff71a67a1f06c8386ee68e3da0a",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798546632314,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "01-08": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 1535,
+      "naturalHeight": 1024,
+      "fileName": "入口大厅.png",
+      "assetId": "01-08-01",
+      "sourceHash": "925bd7ec12f9dd205e66c090bd9d690d754f291fa1f859ca076bc35b3faf2eb1",
+      "mimeType": "image/png",
+      "updatedAt": 1798546765907,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "01-05": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": -0.007669257656963552,
+      "naturalWidth": 4096,
+      "naturalHeight": 3072,
+      "fileName": "微信图片_20261229111859_414_1.png",
+      "assetId": "01-05-01",
+      "sourceHash": "1a456a0f6f31edf78f0fd936ce58324778ee6a765e364694344c43e63c85def5",
+      "mimeType": "image/png",
+      "updatedAt": 1798547215674,
+      "opacity": 1,
+      "activeImageIndex": 0
+    },
+    "01-07": {
+      "scale": 0.99,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 864,
+      "naturalHeight": 1152,
+      "fileName": "Gemini_Generated_Image (4).jpeg",
+      "assetId": "01-07-01",
+      "sourceHash": "8728b36730877b291305c426e32aac65f623b4559ac9781b3d862d8f923cda2f",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547007818,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "01-12": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 4096,
+      "naturalHeight": 3072,
+      "fileName": "微信图片_20261229110649_405_1.png",
+      "assetId": "01-12-01",
+      "sourceHash": "ebef301be9c2d80ca3dab9f0ef94b4708c345aee619b2c59dcc6d6eb75769f64",
+      "mimeType": "image/png",
+      "updatedAt": 1798547021279,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "01-09": {
+      "scale": 0.98,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 1800,
+      "naturalHeight": 2400,
+      "fileName": "shawnxiong_quad_poster_1800x2400.png",
+      "assetId": "01-09-01",
+      "sourceHash": "064856a4058f12a8f2783f2a0e7af3a59b2418b3e989dda458edfca9d9788060",
+      "mimeType": "image/png",
+      "updatedAt": 1798547055717,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "01-13": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 4016,
+      "naturalHeight": 6016,
+      "fileName": "3.jpg",
+      "assetId": "01-13-01",
+      "sourceHash": "56489fb08618fd5c3432ed657ec045e2eefb06a5edbaf1816b227e77b6e6fc4b",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547049348,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-34": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "_E7A0912.jpg",
+      "assetId": "02-34-01",
+      "sourceHash": "0e0254943e1c6bbf1f010f2fb869cb439a9759883d52911b9221fbae89d4225c",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547362203,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-35": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "_E7A1412.jpg",
+      "assetId": "02-35-01",
+      "sourceHash": "a838d1f18526e82dff19b57e11bcce9bbcce00fad01e1082f665e9eb039697d3",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547377968,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-36": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "_E7A3173.jpg",
+      "assetId": "02-36-01",
+      "sourceHash": "c95bae1977968a856ea191d982439a531ef44f1feffa4ca498715bd885d10c9a",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547386552,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-37": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8708,
+      "naturalHeight": 7024,
+      "fileName": "_E7A7594-Pano.jpg",
+      "assetId": "02-37-01",
+      "sourceHash": "1064c31e1f5455d1dc34eac7c5b7ff95f0f8daae65d44f473239a6628252db61",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547397662,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-38": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "fileName": "_E7A1515.jpg",
+      "assetId": "02-38-01",
+      "sourceHash": "3c8156a0e9d74f5be63a8592b95c90045ae7706c26ee2f9170ac1b8776102684",
+      "mimeType": "image/jpeg",
+      "naturalWidth": 5792,
+      "naturalHeight": 8688,
+      "updatedAt": 1798547485101,
+      "opacity": 1,
+      "activeImageIndex": 0
+    },
+    "02-39": {
+      "scale": 1,
+      "offsetX": -0.14925218851138383,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "_E7A9898.jpg",
+      "assetId": "02-39-01",
+      "sourceHash": "ac76f008133a30c73d552bf225dc7e4902a31844af134c3dcda4ebf90a1e434c",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547529576,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-40": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8064,
+      "naturalHeight": 6048,
+      "fileName": "DJI_20261117101058_0349_D.jpg",
+      "assetId": "02-40-01",
+      "sourceHash": "8e31dc06eac03b7b6c45f4fbcbc5d29ee7927344283d485fdf181908ab4d192c",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547543756,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-41": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "_E7A0370.jpg",
+      "assetId": "02-41-01",
+      "sourceHash": "826233d7af5a075d5bf0ea7e4e8ec1e38c34506f3ecdeff9915424aad87487f3",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547551424,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-42": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "_E7A0393.jpg",
+      "assetId": "02-42-01",
+      "sourceHash": "f089483f55516c6f8991c7f84d599894a85af36e28d807af757d4fe2229ddb55",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547556739,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-43": {
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "naturalWidth": 8688,
+      "naturalHeight": 5792,
+      "fileName": "_E7A0398.jpg",
+      "assetId": "02-43-01",
+      "sourceHash": "2e5407d210fda39fbc7f03a5cde16fdcdc2cd6dee914308d9a49708abd458298",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547563188,
+      "activeImageIndex": 0,
+      "opacity": 1
+    },
+    "02-44": {
+      "scale": 1,
+      "offsetX": -0.11206333826458639,
+      "offsetY": 0,
+      "naturalWidth": 5792,
+      "naturalHeight": 8688,
+      "fileName": "_E7A9999.jpg",
+      "assetId": "02-44-01",
+      "sourceHash": "1b5ef39e44b62407b2afda7fc6e97ee84ea5a895aa5b6171293fa8ed7b8c3623",
+      "mimeType": "image/jpeg",
+      "updatedAt": 1798547582690,
+      "activeImageIndex": 0,
+      "opacity": 1
+    }
+  },
+  "settings": {
+    "showGuides": true,
+    "showCropGhost": true,
+    "printGuides": false,
+    "showMarginBox": true,
+    "jsxAssetsBasePath": "./assets",
+    "jsxFacingPages": true,
+    "jsxIncludeIdLayer": true,
+    "jsxIncludeEmptyFrames": true,
+    "zoom": 0.6,
+    "spreadMode": "spread",
+    "fonts": {
+      "latinFont": "Plus Jakarta Sans",
+      "displayFont": "",
+      "cjkFont": "Noto Sans SC"
+    }
+  },
+  "slotImageMetadata": {
+    "02-32": [
+      {
+        "scale": 0.5852777777777778,
+        "offsetX": 0,
+        "offsetY": 0,
+        "naturalWidth": 3600,
+        "naturalHeight": 2107,
+        "fileName": "厦门城市设计周LOGO 最终确认.png",
+        "mimeType": "image/png",
+        "updatedAt": 1798530969384,
+        "opacity": 1,
+        "assetId": "02-32-01",
+        "sourceHash": "a8ed2857f9cabfce070e2ce37f0e66e1b14e51450e47cf268ea95188a0ed45ca"
+      }
+    ],
+    "02-18": [
+      {
+        "scale": 1.16,
+        "offsetX": -0.008914874444465013,
+        "offsetY": 0,
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "fileName": "嘉禾剪影.jpg",
+        "mimeType": "image/jpeg",
+        "updatedAt": 1798546576759,
+        "assetId": "02-18-01",
+        "sourceHash": "9047b8f7cceaf8ec6a3c7ba463ec8a9261e7fc36ccc75545d230a859bdc5accd"
+      }
+    ],
+    "01-06": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -0.1627218934911243,
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "fileName": "镜厝.jpg",
+        "assetId": "01-06-01",
+        "sourceHash": "5a524bd64a6d099b9c65bc635170bc0ea7bb4d2e5cda60cc7cc6a43307b8faf3",
+        "mimeType": "image/jpeg",
+        "updatedAt": 1798546635839,
+        "opacity": 1
+      }
+    ],
+    "01-10": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -0.15655818540433925,
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "fileName": "海浪鼓.jpg",
+        "assetId": "01-10-01",
+        "sourceHash": "c1414c38df94e17415da32e61ba858912b1556a9fc8d494203c1239af35e22a6",
+        "mimeType": "image/jpeg",
+        "updatedAt": 1798546634363,
+        "opacity": 1
+      }
+    ],
+    "01-11": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -0.10019762088090946,
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "fileName": "海上礁石.jpg",
+        "assetId": "01-11-01",
+        "sourceHash": "ded3cc86d7208ae243edf7a8ebbbceb17e94fff71a67a1f06c8386ee68e3da0a",
+        "mimeType": "image/jpeg",
+        "updatedAt": 1798546632314,
+        "opacity": 1
+      }
+    ],
+    "01-08": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "入口大厅.png",
+        "assetId": "01-08-01",
+        "sourceHash": "925bd7ec12f9dd205e66c090bd9d690d754f291fa1f859ca076bc35b3faf2eb1",
+        "mimeType": "image/png",
+        "naturalWidth": 1535,
+        "naturalHeight": 1024,
+        "updatedAt": 1798546765907,
+        "opacity": 1
+      }
+    ],
+    "01-05": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -0.007669257656963552,
+        "naturalWidth": 4096,
+        "naturalHeight": 3072,
+        "fileName": "微信图片_20261229111859_414_1.png",
+        "assetId": "01-05-01",
+        "sourceHash": "1a456a0f6f31edf78f0fd936ce58324778ee6a765e364694344c43e63c85def5",
+        "mimeType": "image/png",
+        "updatedAt": 1798547215674,
+        "opacity": 1
+      }
+    ],
+    "01-07": [
+      {
+        "scale": 0.99,
+        "offsetX": 0,
+        "offsetY": 0,
+        "naturalWidth": 864,
+        "naturalHeight": 1152,
+        "fileName": "Gemini_Generated_Image (4).jpeg",
+        "assetId": "01-07-01",
+        "sourceHash": "8728b36730877b291305c426e32aac65f623b4559ac9781b3d862d8f923cda2f",
+        "mimeType": "image/jpeg",
+        "updatedAt": 1798547007818,
+        "opacity": 1
+      }
+    ],
+    "01-12": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "微信图片_20261229110649_405_1.png",
+        "assetId": "01-12-01",
+        "sourceHash": "ebef301be9c2d80ca3dab9f0ef94b4708c345aee619b2c59dcc6d6eb75769f64",
+        "mimeType": "image/png",
+        "naturalWidth": 4096,
+        "naturalHeight": 3072,
+        "updatedAt": 1798547021279,
+        "opacity": 1
+      }
+    ],
+    "01-09": [
+      {
+        "scale": 0.98,
+        "offsetX": 0,
+        "offsetY": 0,
+        "naturalWidth": 1800,
+        "naturalHeight": 2400,
+        "fileName": "shawnxiong_quad_poster_1800x2400.png",
+        "assetId": "01-09-01",
+        "sourceHash": "064856a4058f12a8f2783f2a0e7af3a59b2418b3e989dda458edfca9d9788060",
+        "mimeType": "image/png",
+        "updatedAt": 1798547055717,
+        "opacity": 1
+      }
+    ],
+    "01-13": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "3.jpg",
+        "assetId": "01-13-01",
+        "sourceHash": "56489fb08618fd5c3432ed657ec045e2eefb06a5edbaf1816b227e77b6e6fc4b",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 4016,
+        "naturalHeight": 6016,
+        "updatedAt": 1798547049348,
+        "opacity": 1
+      }
+    ],
+    "02-34": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "_E7A0912.jpg",
+        "assetId": "02-34-01",
+        "sourceHash": "0e0254943e1c6bbf1f010f2fb869cb439a9759883d52911b9221fbae89d4225c",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "updatedAt": 1798547362203,
+        "opacity": 1
+      }
+    ],
+    "02-35": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "_E7A1412.jpg",
+        "assetId": "02-35-01",
+        "sourceHash": "a838d1f18526e82dff19b57e11bcce9bbcce00fad01e1082f665e9eb039697d3",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "updatedAt": 1798547377968,
+        "opacity": 1
+      }
+    ],
+    "02-36": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "_E7A3173.jpg",
+        "assetId": "02-36-01",
+        "sourceHash": "c95bae1977968a856ea191d982439a531ef44f1feffa4ca498715bd885d10c9a",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "updatedAt": 1798547386552,
+        "opacity": 1
+      }
+    ],
+    "02-37": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "_E7A7594-Pano.jpg",
+        "assetId": "02-37-01",
+        "sourceHash": "1064c31e1f5455d1dc34eac7c5b7ff95f0f8daae65d44f473239a6628252db61",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 8708,
+        "naturalHeight": 7024,
+        "updatedAt": 1798547397662,
+        "opacity": 1
+      }
+    ],
+    "02-38": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "_E7A1515.jpg",
+        "assetId": "02-38-01",
+        "sourceHash": "3c8156a0e9d74f5be63a8592b95c90045ae7706c26ee2f9170ac1b8776102684",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 5792,
+        "naturalHeight": 8688,
+        "updatedAt": 1798547485101,
+        "opacity": 1
+      }
+    ],
+    "02-39": [
+      {
+        "scale": 1,
+        "offsetX": -0.14925218851138383,
+        "offsetY": 0,
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "fileName": "_E7A9898.jpg",
+        "assetId": "02-39-01",
+        "sourceHash": "ac76f008133a30c73d552bf225dc7e4902a31844af134c3dcda4ebf90a1e434c",
+        "mimeType": "image/jpeg",
+        "updatedAt": 1798547529576,
+        "opacity": 1
+      }
+    ],
+    "02-40": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "DJI_20261117101058_0349_D.jpg",
+        "assetId": "02-40-01",
+        "sourceHash": "8e31dc06eac03b7b6c45f4fbcbc5d29ee7927344283d485fdf181908ab4d192c",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 8064,
+        "naturalHeight": 6048,
+        "updatedAt": 1798547543756,
+        "opacity": 1
+      }
+    ],
+    "02-41": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "_E7A0370.jpg",
+        "assetId": "02-41-01",
+        "sourceHash": "826233d7af5a075d5bf0ea7e4e8ec1e38c34506f3ecdeff9915424aad87487f3",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "updatedAt": 1798547551424,
+        "opacity": 1
+      }
+    ],
+    "02-42": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "_E7A0393.jpg",
+        "assetId": "02-42-01",
+        "sourceHash": "f089483f55516c6f8991c7f84d599894a85af36e28d807af757d4fe2229ddb55",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "updatedAt": 1798547556739,
+        "opacity": 1
+      }
+    ],
+    "02-43": [
+      {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fileName": "_E7A0398.jpg",
+        "assetId": "02-43-01",
+        "sourceHash": "2e5407d210fda39fbc7f03a5cde16fdcdc2cd6dee914308d9a49708abd458298",
+        "mimeType": "image/jpeg",
+        "naturalWidth": 8688,
+        "naturalHeight": 5792,
+        "updatedAt": 1798547563188,
+        "opacity": 1
+      }
+    ],
+    "02-44": [
+      {
+        "scale": 1,
+        "offsetX": -0.11206333826458639,
+        "offsetY": 0,
+        "naturalWidth": 5792,
+        "naturalHeight": 8688,
+        "fileName": "_E7A9999.jpg",
+        "assetId": "02-44-01",
+        "sourceHash": "1b5ef39e44b62407b2afda7fc6e97ee84ea5a895aa5b6171293fa8ed7b8c3623",
+        "mimeType": "image/jpeg",
+        "updatedAt": 1798547582690,
+        "opacity": 1
+      }
+    ]
+  }
+}

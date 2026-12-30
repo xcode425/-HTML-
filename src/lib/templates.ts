@@ -403,13 +403,13 @@ export const LAYOUT_TEMPLATES: TemplateMeta[] = [
   {
     id: 'editorial-toc-left',
     name: '全书目录 · 左页（分栏索引 + 两图版）',
-    summary: '参考杂志目录跨页左页：细线垂直分割左右栏，左侧期刊头/索引列表/箭头导览与竖排标，右侧大小双图搭配大字页码',
+    summary: '参考杂志目录跨页左页：细线垂直分割左右栏，左侧目录与导览，右侧页码和四张图版',
     category: 'guide',
   },
   {
     id: 'editorial-toc-right',
-    name: '全书目录 · 右页（三组交错图文索引）',
-    summary: '参考杂志目录跨页右页：上左/中右/下左三张交错图版搭配醒目大字页码与章节小标',
+    name: '全书目录 · 右页（上下双竖版 + 交错图文索引）',
+    summary: '参考杂志目录跨页右页：顶部与底部各两张并置竖版图，中段图版搭配醒目页码',
     category: 'guide',
   },
   {
@@ -489,6 +489,10 @@ export function resolvePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
     .filter((frame) => !hiddenFrameIds.has(frame.id));
   return {
     ...base,
+      rules: base.rules.map((rule, index) => ({
+        ...rule,
+        ...page.ruleGeometryOverrides?.[index],
+      })),
     textFrames: frames.map((tf) => {
       const nextSize = sizeOverrides?.[tf.field];
       const nextColor = colorOverrides?.[tf.field];
@@ -5926,7 +5930,10 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
 
   if (t === 'editorial-toc-left') {
     const topThumb = pickSlot(page, 0);
-    const tallSlot = pickSlot(page, 1);
+    const stackedSlots = [pickSlot(page, 1), pickSlot(page, 2), pickSlot(page, 3)];
+    const stackedFrameY = 114;
+    const stackedFrameH = (173 - 2 * 2) / 3;
+    const stackedFrameGap = 2;
     return {
       textFrames: [
         {
@@ -6086,7 +6093,15 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
       ],
       imageSlots: [
         { id: topThumb.id, role: topThumb.role, caption: topThumb.caption, x: 127, y: 9, w: 73, h: 46 },
-        { id: tallSlot.id, role: tallSlot.role, caption: tallSlot.caption, x: 88, y: 114, w: 112, h: 173 },
+        ...stackedSlots.map((slot, index) => ({
+          id: slot.id,
+          role: slot.role,
+          caption: slot.caption,
+          x: 88,
+          y: stackedFrameY + index * (stackedFrameH + stackedFrameGap),
+          w: 112,
+          h: stackedFrameH,
+        })),
       ],
       rules: [
         { x1: 81, y1: 9, x2: 81, y2: 288, thicknessMm: 0.3, color: '#B8323B' },
@@ -6099,9 +6114,11 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
   }
 
   if (t === 'editorial-toc-right') {
-    const s0 = pickSlot(page, 0);
-    const s1 = pickSlot(page, 1);
-    const s2 = pickSlot(page, 2);
+    const topLeft = pickSlot(page, 0);
+    const topRight = pickSlot(page, 1);
+    const middle = pickSlot(page, 2);
+    const bottomLeft = pickSlot(page, 3);
+    const bottomRight = pickSlot(page, 4);
     return {
       textFrames: [
         {
@@ -6199,9 +6216,11 @@ function resolveBasePageGeometry(page: PortfolioPage): ResolvedPageGeometry {
         },
       ],
       imageSlots: [
-        { id: s0.id, role: s0.role, caption: s0.caption, x: 9, y: 9, w: 135, h: 102 },
-        { id: s1.id, role: s1.role, caption: s1.caption, x: 72, y: 120, w: 129, h: 88 },
-        { id: s2.id, role: s2.role, caption: s2.caption, x: 9, y: 215, w: 84, h: 72 },
+        { id: topLeft.id, role: topLeft.role, caption: topLeft.caption, x: 9, y: 9, w: 66.5, h: 102 },
+        { id: topRight.id, role: topRight.role, caption: topRight.caption, x: 77.5, y: 9, w: 66.5, h: 102 },
+        { id: middle.id, role: middle.role, caption: middle.caption, x: 72, y: 120, w: 129, h: 88 },
+        { id: bottomLeft.id, role: bottomLeft.role, caption: bottomLeft.caption, x: 9, y: 215, w: 41, h: 72 },
+        { id: bottomRight.id, role: bottomRight.role, caption: bottomRight.caption, x: 52, y: 215, w: 41, h: 72 },
       ],
       rules: [],
     };
