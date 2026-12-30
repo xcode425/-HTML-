@@ -71,7 +71,8 @@ export async function readFileAsThumbnailDataUrl(file: File, maxEdge = 1280): Pr
   }
 }
 
-async function makeThumbnailFromDataUrl(dataUrl: string): Promise<string> {
+/** Convert a restored original into the compact preview format stored by the workbench. */
+export async function makeThumbnailFromDataUrl(dataUrl: string): Promise<string> {
   const image = new Image();
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve();

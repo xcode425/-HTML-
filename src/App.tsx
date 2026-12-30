@@ -50,6 +50,8 @@ import {
   replaceSlotImageAt,
   readImageDimensions,
   readFileAsThumbnailDataUrl,
+  makeThumbnailFromDataUrl,
+  resolveProjectImageDataUrl,
   saveSlotImage,
 } from './lib/imageStore';
 import { resolveImagesForExport } from './lib/projectImages';
@@ -253,28 +255,121 @@ export default function App() {
   } | null>(null);
   const pageRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  // Load persisted uploaded images from IndexedDB on mount
+  // Load persisted uploads from IndexedDB. If a browser cache is missing, restore
+  // the selected spread's previews from the project asset folder using metadata
+  // saved in the project JSON.
   useEffect(() => {
     let active = true;
-    loadAllSlotImages()
-      .then((loadedCollections) => {
+    const loadAndRestoreImages = async () => {
+      try {
+        const loadedCollections = await loadAllSlotImages();
         if (!active) return;
-        setImageCollections(loadedCollections);
+        const currentState = stateRef.current;
+        let projectState: PortfolioDocumentState | null = null;
+        try {
+          const response = await fetch('/api/portfolio-snapshot', { cache: 'no-store' });
+          if (response.ok) {
+            const payload = await response.json() as { state?: PortfolioDocumentState };
+            projectState = payload.state ?? null;
+          }
+        } catch {
+          // Use the current in-memory state if the project snapshot is unavailable.
+        }
+        const orderedPages = getOrderedSelectedPages(currentState.chapters, currentState.pages);
+        const selectedIndex = orderedPages.findIndex((page) => page.id === selectedPageId);
+        const spreadStart = currentState.settings.spreadMode === 'spread' && selectedIndex >= 0
+          ? Math.floor(selectedIndex / 2) * 2
+          : selectedIndex;
+        const pagesToRestore = selectedIndex < 0
+          ? []
+          : orderedPages.slice(spreadStart, currentState.settings.spreadMode === 'spread' ? spreadStart + 2 : spreadStart + 1);
+        const restoreSlotIds = Array.from(new Set(pagesToRestore.flatMap((page) =>
+          resolvePageGeometry(page).imageSlots.map((slot) => slot.id)
+        )));
+        const collections = { ...loadedCollections };
         const loadedImages = Object.fromEntries(Object.entries(loadedCollections).flatMap(([slotId, collection]) => {
-          const savedIndex = stateRef.current.crops[slotId]?.activeImageIndex ?? 0;
-          const activeIndex = Math.max(0, Math.min(savedIndex, collection.length - 1));
+          const activeIndex = currentState.crops[slotId]?.activeImageIndex
+            ?? projectState?.crops[slotId]?.activeImageIndex
+            ?? 0;
           const dataUrl = collection[activeIndex];
           return dataUrl ? [[slotId, dataUrl]] : [];
         }));
+        const missingCrops: Record<string, CropState> = {};
+        const missingMetadata: Record<string, SlotImageMetadata[]> = {};
+
+        await Promise.all(restoreSlotIds.map(async (slotId) => {
+          const crop = currentState.crops[slotId] ?? projectState?.crops[slotId];
+          const activeIndex = crop?.activeImageIndex ?? 0;
+          const collection = collections[slotId] ?? [];
+          const metadata = currentState.slotImageMetadata?.[slotId]?.[activeIndex]
+            ?? projectState?.slotImageMetadata?.[slotId]?.[activeIndex]
+            ?? (activeIndex === 0 ? crop : undefined);
+          if (!currentState.crops[slotId] && crop) missingCrops[slotId] = crop;
+          if (!currentState.slotImageMetadata?.[slotId] && projectState?.slotImageMetadata?.[slotId]) {
+            missingMetadata[slotId] = projectState.slotImageMetadata[slotId];
+          }
+          if (collection[activeIndex]) {
+            loadedImages[slotId] = collection[activeIndex];
+            return;
+          }
+
+          if (!metadata?.fileName) return;
+          const source = await resolveProjectImageDataUrl(
+            metadata.fileName,
+            metadata.assetId,
+            metadata.sourceHash
+          );
+          if (!source) return;
+          const preview = await makeThumbnailFromDataUrl(source);
+          loadedImages[slotId] = preview;
+          if (activeIndex === 0 && collection.length === 0) {
+            try {
+              await saveSlotImage(slotId, preview);
+              collections[slotId] = [preview];
+            } catch {
+              collections[slotId] = [preview];
+            }
+          }
+        }));
+
+        if (!active) return;
+        imageCollectionsRef.current = collections;
+        setImageCollections(collections);
         setImages(loadedImages);
-      })
-      .catch(() => {
+        if (Object.keys(missingCrops).length || Object.keys(missingMetadata).length) {
+          setState((previous) => {
+            const crops = { ...previous.crops };
+            const slotImageMetadata = { ...(previous.slotImageMetadata ?? {}) };
+            let changed = false;
+            for (const [slotId, crop] of Object.entries(missingCrops)) {
+              if (!crops[slotId]) {
+                crops[slotId] = crop;
+                changed = true;
+              }
+            }
+            for (const [slotId, metadata] of Object.entries(missingMetadata)) {
+              if (!slotImageMetadata[slotId]) {
+                slotImageMetadata[slotId] = metadata;
+                changed = true;
+              }
+            }
+            return changed ? { ...previous, crops, slotImageMetadata } : previous;
+          });
+        }
+      } catch (error) {
         // Ignore IndexedDB unavailable error gracefully
-      });
+      }
+    };
+    void loadAndRestoreImages();
     return () => {
       active = false;
     };
-  }, []);
+  }, [
+    selectedPageId,
+    selectedSlotId,
+    selectedSlotId ? state.crops[selectedSlotId]?.activeImageIndex : 0,
+    state.settings.spreadMode,
+  ]);
 
   // Migrate the live 024 designer list from the former single-column text field
   // into the new aligned name and affiliation columns.
@@ -1721,7 +1816,8 @@ export default function App() {
   };
 
   const handleExportJson = async () => {
-    const content = JSON.stringify(state, null, 2);
+    const { crops: _localCrops, slotImageMetadata: _localImageMetadata, ...sharedSnapshot } = state;
+    const content = JSON.stringify(sharedSnapshot, null, 2);
     const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
     const backupName = `project-${timestamp}.json`;
     const savedToProject = await saveProjectBackup(
@@ -1729,7 +1825,7 @@ export default function App() {
       new Blob([content], { type: 'application/json;charset=utf-8' })
     );
     downloadTextFile(
-      'portfolio-layout-config.json',
+      'portfolioSnapshot.json',
       content,
       'application/json;charset=utf-8'
     );
@@ -1744,8 +1840,11 @@ export default function App() {
       const parsed = JSON.parse(text) as PortfolioDocumentState;
       if (Array.isArray(parsed.chapters) && Array.isArray(parsed.pages)) {
         setState({
+          ...state,
           ...INITIAL_PORTFOLIO_STATE,
           ...parsed,
+          crops: parsed.crops ?? state.crops ?? {},
+          slotImageMetadata: parsed.slotImageMetadata ?? state.slotImageMetadata ?? {},
           pages: normalizePagesByChapter(parsed.chapters, parsed.pages),
           settings: {
             ...INITIAL_PORTFOLIO_STATE.settings,

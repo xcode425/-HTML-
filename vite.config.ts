@@ -17,7 +17,7 @@ export default defineConfig(() => {
         configureServer(server) {
           const externalProjectRootPath = path.resolve(__dirname, '..', '个人zine');
           const externalProjectDataPath = path.join(externalProjectRootPath, '01-项目数据');
-          const externalSnapshotPath = path.join(externalProjectDataPath, 'project.json');
+          const externalSnapshotPath = path.join(externalProjectDataPath, 'portfolioSnapshot.json');
           const previewProjectRootPath = path.resolve(__dirname, 'src', 'data', 'preview-project');
           const previewProjectDataPath = path.join(previewProjectRootPath, '01-项目数据');
           const useExternalProjectData = process.env.WORKBENCH_USE_REPO_PREVIEW !== '1'
@@ -27,7 +27,8 @@ export default defineConfig(() => {
           // Keep the tracked repository snapshot authoritative so layouts move
           // between computers with Git. The adjacent personalzine project is
           // synchronized as a local mirror when it exists.
-          const snapshotPath = path.join(previewProjectDataPath, 'project.json');
+          const snapshotPath = path.join(previewProjectDataPath, 'portfolioSnapshot.json');
+          const localImageMapPath = path.join(previewProjectDataPath, 'local-image-map.json');
           const projectAssetLinksPath = path.join(projectDataPath, '素材链接');
           const projectOutputPath = path.join(projectRootPath, '02-产出');
           let cachedSnapshot: { signature: string; revision: string; state: unknown } | null = null;
@@ -38,16 +39,72 @@ export default defineConfig(() => {
             byHash: Map<string, string>;
           } | null = null;
 
+          type LocalImageEntry = {
+            path?: string;
+            assetId?: string;
+            fileName?: string;
+            sourceHash?: string;
+            [key: string]: unknown;
+          };
+          type LocalImageMap = {
+            version: number;
+            images: Record<string, LocalImageEntry[]>;
+            crops: Record<string, unknown>;
+          };
+
+          const emptyLocalImageMap = (): LocalImageMap => ({ version: 1, images: {}, crops: {} });
+          const readLocalImageMap = (): { map: LocalImageMap; raw: string; signature: string } => {
+            if (!fs.existsSync(localImageMapPath)) return { map: emptyLocalImageMap(), raw: '', signature: 'missing' };
+            const stat = fs.statSync(localImageMapPath);
+            const raw = fs.readFileSync(localImageMapPath, 'utf8');
+            const parsed = JSON.parse(raw) as Partial<LocalImageMap>;
+            const map: LocalImageMap = {
+              version: Number.isInteger(parsed.version) ? Number(parsed.version) : 1,
+              images: parsed.images && typeof parsed.images === 'object' ? parsed.images : {},
+              crops: parsed.crops && typeof parsed.crops === 'object' ? parsed.crops : {},
+            };
+            return { map, raw, signature: `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}` };
+          };
+
+          const resolveLocalImagePath = (entry: LocalImageEntry): string | null => {
+            if (!entry.path || typeof entry.path !== 'string') return null;
+            const candidate = path.isAbsolute(entry.path)
+              ? entry.path
+              : path.resolve(path.dirname(localImageMapPath), entry.path);
+            return fs.existsSync(candidate) && fs.statSync(candidate).isFile() ? candidate : null;
+          };
+
+          const metadataFromLocalMap = (map: LocalImageMap) => Object.fromEntries(
+            Object.entries(map.images).map(([slotId, entries]) => [
+              slotId,
+              entries.map(({ path: _localPath, ...metadata }) => metadata),
+            ])
+          );
+
+          const writeLocalImageMap = (map: LocalImageMap) => {
+            fs.mkdirSync(previewProjectDataPath, { recursive: true });
+            const temporary = `${localImageMapPath}.${process.pid}.tmp`;
+            fs.writeFileSync(temporary, `${JSON.stringify(map, null, 2)}\n`, 'utf8');
+            fs.renameSync(temporary, localImageMapPath);
+          };
+
           const readSnapshot = () => {
             const stat = fs.statSync(snapshotPath);
-            const signature = `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}`;
+            const localImageMap = readLocalImageMap();
+            const signature = `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}:${localImageMap.signature}`;
             if (cachedSnapshot?.signature === signature) return cachedSnapshot;
 
             const raw = fs.readFileSync(snapshotPath, 'utf8');
+            const sharedState = JSON.parse(raw) as Record<string, unknown>;
+            const localState = {
+              ...sharedState,
+              crops: localImageMap.map.crops,
+              slotImageMetadata: metadataFromLocalMap(localImageMap.map),
+            };
             cachedSnapshot = {
               signature,
-              revision: createHash('sha256').update(raw).digest('hex'),
-              state: JSON.parse(raw),
+              revision: createHash('sha256').update(raw).update(localImageMap.raw).digest('hex'),
+              state: localState,
             };
             return cachedSnapshot;
           };
@@ -112,6 +169,14 @@ export default defineConfig(() => {
                   response.writeHead(400).end('Invalid project asset ID');
                   return;
                 }
+                const mappedImage = Object.values(readLocalImageMap().map.images)
+                  .flat()
+                  .find((entry) => entry.assetId?.toLocaleLowerCase() === assetId.toLocaleLowerCase());
+                const mappedPath = mappedImage ? resolveLocalImagePath(mappedImage) : null;
+                if (mappedPath) {
+                  sendProjectImage(mappedPath, response);
+                  return;
+                }
                 const aliasFiles = fs.existsSync(projectAssetLinksPath)
                   ? fs.readdirSync(projectAssetLinksPath)
                     .filter((entry) => path.parse(entry).name.toLocaleLowerCase() === assetId.toLocaleLowerCase())
@@ -135,6 +200,14 @@ export default defineConfig(() => {
                   response.writeHead(400).end('Invalid SHA-256 image hash');
                   return;
                 }
+                const mappedImage = Object.values(readLocalImageMap().map.images)
+                  .flat()
+                  .find((entry) => entry.sourceHash?.toLocaleLowerCase() === sha256);
+                const mappedPath = mappedImage ? resolveLocalImagePath(mappedImage) : null;
+                if (mappedPath) {
+                  sendProjectImage(mappedPath, response);
+                  return;
+                }
                 const imagePath = readProjectImageIndex().byHash.get(sha256);
                 if (!imagePath) {
                   response.writeHead(404).end('Original image hash not found in the project folder');
@@ -146,6 +219,14 @@ export default defineConfig(() => {
               const name = url.searchParams.get('name')?.trim();
               if (!name || path.basename(name) !== name) {
                 response.writeHead(400).end('Image file name required');
+                return;
+              }
+              const mappedImage = Object.values(readLocalImageMap().map.images)
+                .flat()
+                .find((entry) => entry.fileName?.toLocaleLowerCase() === name.toLocaleLowerCase());
+              const mappedPath = mappedImage ? resolveLocalImagePath(mappedImage) : null;
+              if (mappedPath) {
+                sendProjectImage(mappedPath, response);
                 return;
               }
               const matches = readProjectImageIndex().byName.get(name.toLocaleLowerCase()) ?? [];
@@ -212,6 +293,14 @@ export default defineConfig(() => {
                   .filter((entry) => path.parse(entry).name.toLocaleLowerCase() === assetId.toLocaleLowerCase());
                 for (const entry of matchingAliases) fs.unlinkSync(path.join(projectAssetLinksPath, entry));
                 fs.linkSync(source, aliasPath);
+                const slotId = assetId.replace(/-\d{2}$/i, '');
+                if (slotId && slotId !== assetId) {
+                  const localMap = readLocalImageMap().map;
+                  const entries = [...(localMap.images[slotId] ?? [])].filter((entry) => entry.assetId !== assetId);
+                  entries.push({ assetId, fileName: path.basename(source), sourceHash: sha256 || undefined, path: aliasPath });
+                  localMap.images[slotId] = entries;
+                  writeLocalImageMap(localMap);
+                }
                 response.setHeader('Content-Type', 'application/json; charset=utf-8');
                 response.end(JSON.stringify({ ok: true, assetId, sourceName: path.basename(source) }));
               } catch (error) {
@@ -271,10 +360,53 @@ export default defineConfig(() => {
             request.on('end', () => {
               if (response.writableEnded) return;
               try {
-                const state = JSON.parse(Buffer.concat(bodyChunks, bodySize).toString('utf8'));
-                if (!Number.isInteger(state.version) || !Array.isArray(state.pages) || !Array.isArray(state.chapters) || !state.settings || !state.crops) {
+                const state = JSON.parse(Buffer.concat(bodyChunks, bodySize).toString('utf8')) as Record<string, unknown>;
+                if (!Number.isInteger(state.version) || !Array.isArray(state.pages) || !Array.isArray(state.chapters) || !state.settings) {
                   throw new Error('作品集数据格式无效');
                 }
+                const localMap = readLocalImageMap().map;
+                if (Object.prototype.hasOwnProperty.call(state, 'crops')) {
+                  localMap.crops = state.crops && typeof state.crops === 'object'
+                    ? state.crops as Record<string, unknown>
+                    : {};
+                }
+                if (Object.prototype.hasOwnProperty.call(state, 'slotImageMetadata')) {
+                  const incomingMetadata = state.slotImageMetadata && typeof state.slotImageMetadata === 'object'
+                    ? state.slotImageMetadata as Record<string, LocalImageEntry[]>
+                    : {};
+                  const imageIndex = readProjectImageIndex();
+                  const nextImages: Record<string, LocalImageEntry[]> = {};
+                  for (const [slotId, entries] of Object.entries(incomingMetadata)) {
+                    nextImages[slotId] = (Array.isArray(entries) ? entries : []).map((entry) => {
+                      const previous = (localMap.images[slotId] ?? []).find((candidate) =>
+                        (entry.assetId && candidate.assetId === entry.assetId)
+                        || (entry.sourceHash && candidate.sourceHash === entry.sourceHash)
+                        || (entry.fileName && candidate.fileName === entry.fileName)
+                      );
+                      const previousPath = previous ? resolveLocalImagePath(previous) : null;
+                      const aliasMatches = entry.assetId && fs.existsSync(projectAssetLinksPath)
+                        ? fs.readdirSync(projectAssetLinksPath)
+                          .filter((file) => path.parse(file).name.toLocaleLowerCase() === entry.assetId?.toLocaleLowerCase())
+                          .map((file) => path.join(projectAssetLinksPath, file))
+                        : [];
+                      const sourcePath = entry.sourceHash
+                        ? imageIndex.byHash.get(entry.sourceHash.toLocaleLowerCase())
+                        : undefined;
+                      const nameMatches = entry.fileName
+                        ? imageIndex.byName.get(entry.fileName.toLocaleLowerCase()) ?? []
+                        : [];
+                      const resolvedPath = previousPath
+                        ?? (aliasMatches.length === 1 ? aliasMatches[0] : null)
+                        ?? sourcePath
+                        ?? (nameMatches.length === 1 ? nameMatches[0] : undefined);
+                      return { ...entry, ...(resolvedPath ? { path: resolvedPath } : {}) };
+                    });
+                  }
+                  localMap.images = nextImages;
+                }
+                const sharedState = { ...state };
+                delete sharedState.crops;
+                delete sharedState.slotImageMetadata;
                 const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
                 const backupName = `project-${timestamp}.json`;
                 const repositoryBackupsPath = path.join(previewProjectDataPath, 'backups');
@@ -287,7 +419,12 @@ export default defineConfig(() => {
                   fs.mkdirSync(externalBackupsPath, { recursive: true });
                   fs.copyFileSync(externalSnapshotPath, path.join(externalBackupsPath, backupName));
                 }
-                const serializedState = `${JSON.stringify(state, null, 2)}\n`;
+                // Persist local-only image state first. If the shared snapshot write
+                // later fails, extra map entries are harmless and the old layout
+                // remains readable. This avoids a new layout pointing at a map that
+                // was never written.
+                writeLocalImageMap(localMap);
+                const serializedState = `${JSON.stringify(sharedState, null, 2)}\n`;
                 const writeSnapshot = (destination: string) => {
                   const temporary = `${destination}.${process.pid}.tmp`;
                   fs.writeFileSync(temporary, serializedState, 'utf8');
@@ -304,8 +441,9 @@ export default defineConfig(() => {
                 response.end(JSON.stringify({
                   ok: true,
                   paths: [
-                    'src/data/preview-project/01-项目数据/project.json',
-                    ...(useExternalProjectData ? ['个人zine/01-项目数据/project.json'] : []),
+                    'src/data/preview-project/01-项目数据/portfolioSnapshot.json',
+                    'src/data/preview-project/01-项目数据/local-image-map.json',
+                    ...(useExternalProjectData ? ['个人zine/01-项目数据/portfolioSnapshot.json'] : []),
                   ],
                   pages: state.pages.length,
                 }));

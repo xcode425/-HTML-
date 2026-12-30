@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+/src/data/preview-project/01-项目数据/local-image-map.json
+/src/data/preview-project/01-项目数据/local-image-map.backups/
+/src/data/preview-project/01-项目数据/素材链接/
+/src/data/preview-project/02-项目素材/
